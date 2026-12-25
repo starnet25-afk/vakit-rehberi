@@ -225,6 +225,7 @@ details.dc[open]{padding-bottom:14px}
 .dc .mn{color:var(--mut);font-size:15px;margin:0}
 h3.gh{font-size:15px;color:var(--mut);margin:16px 0 8px;font-weight:500}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.sig{text-align:center;font-size:12px;letter-spacing:.06em;opacity:.6;margin:18px 0 6px}
 </style>
 </head>
 <body>
@@ -272,6 +273,7 @@ h3.gh{font-size:15px;color:var(--mut);margin:16px 0 8px;font-weight:500}
       <button class="btn g" id="setBtn2">Ayarları aç</button>
     </div>
   </div>
+  <div class="sig" style="color:#8a99b0">Designed ByNoKTa</div>
 </section>
 
 <!-- RAMAZAN -->
@@ -1304,7 +1306,8 @@ function renderSet(){const S=set();
   <h3>Hakkında</h3>
   ${isApp()&&Android.appVersion?`<div class="set" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>Sürüm <b>${esc(Android.appVersion())}</b><br><small class="mut" id="upMsg">${esc(upState||'Yeni sürümler internet varken kendiliğinden iner.')}</small></span><button class="btn g" id="upBtn" style="flex:none">Güncellemeyi denetle</button></div>`:''}
   <p class="note" style="margin:4px 0">Ezan sesi: Muhammed Fatih Özyurt<br>Arapça metin ve Türkçe meal: quran-json (CC BY 4.0)<br>İl ve ilçe koordinatları: Harita Genel Müdürlüğü verisi<br>Vakitler Diyanet ölçütleriyle cihazda hesaplanır.<br><a href="https://claude.ai/artifact/UpbJKSCyCaiSFKh4Lc6Rtb" target="_blank" rel="noopener" style="color:var(--acc2);font-weight:700">Gizlilik politikası</a></p>
-  ${isApp()?'<div class="row" style="margin-top:12px"><button class="btn g" id="permBtn">İzinleri kontrol et</button><button class="btn g" id="testBtn">Deneme bildirimi</button></div>':''}`}
+  ${isApp()?'<div class="row" style="margin-top:12px"><button class="btn g" id="permBtn">İzinleri kontrol et</button><button class="btn g" id="testBtn">Deneme bildirimi</button></div>':''}
+  <div class="sig">Designed ByNoKTa</div>`}
 $('setList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=ld('set',{});s.n=s.n||{};
   if(b.dataset.add){Android.addSound();return}
   if(b.dataset.play){if(b.textContent==='Durdur'){Android.stopAdhan();b.textContent='Dinle'}else{document.querySelectorAll('[data-play]').forEach(x=>x.textContent='Dinle');Android.playSound(b.dataset.play);b.textContent='Durdur'}return}
