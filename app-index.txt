@@ -274,6 +274,8 @@ h3.gh{font-size:15px;color:var(--mut);margin:16px 0 8px;font-weight:500}
 .pgf{padding-right:58px;display:flex;justify-content:space-between;gap:8px;margin:8px 0 4px}.pgf .btn{min-height:38px;font-size:13.5px;padding:0 12px}
 .bml{margin:0 0 10px;border:1px solid var(--line);border-radius:14px;padding:4px 12px}.bml summary{padding:8px 0;font-weight:700;cursor:pointer}.bmr{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}.bmg{flex:1;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:8px 0;min-height:44px}.bmg small{display:block;opacity:.7;font-size:12px}.bmx{background:none;border:0;color:inherit;opacity:.6;font-size:16px;min-width:40px;min-height:40px}
 .ay.bm .rz{background:radial-gradient(circle,#c62828 0 56%,#ffe0dc 57% 63%,transparent 64%),repeating-conic-gradient(#c62828 0 12deg,#ef8a80 12deg 24deg)}#rdB>.ay.bm{box-shadow:inset 3px 0 0 #c62828}.ayb [data-bm][aria-pressed=true]{background:#c62828;border-color:#c62828}.ay.fl,.pgt .ay.fl{background:color-mix(in srgb,#e0463c 24%,transparent);border-radius:6px}
+#wbw{display:flex;flex-wrap:wrap;direction:rtl;gap:6px;margin:6px 0}#wbw span{display:flex;flex-direction:column;align-items:center;padding:3px 8px;border:1px solid var(--line);border-radius:10px;max-width:100%}#wbw i,#rdWm i,.wmp i{font-style:normal;font-family:'Amiri Quran',Amiri,serif;direction:rtl;font-size:20px;line-height:1.9}#wbw b{font-weight:500;font-size:13px;direction:ltr;text-align:center}#wbw span.on{background:#16a34a;border-color:#16a34a;color:#fff}#wbw span.on b{font-weight:800}
+#rdWm{position:absolute;left:10px;right:74px;z-index:3;display:flex;align-items:center;justify-content:center;gap:12px;background:#15803d;color:#fff;border-radius:14px;padding:2px 12px;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.3)}#rdWm[hidden]{display:none}#rdWm b{font-size:16px}.wmp{display:flex;align-items:center;gap:12px;background:#15803d;color:#fff;border-radius:12px;padding:2px 12px;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -1422,35 +1424,48 @@ const rd=document.createElement('div');rd.id='rdr';rd.hidden=true;
 rd.innerHTML=`<div id="rdJz"><div><b id="jzT"></b><span id="jzP"></span></div><i><em id="jzB"></em></i></div><div id="rdTop"><div class="rdh"><button id="rdX" aria-label="Kapat">‹</button><div id="rdT"></div><button id="rdTm" aria-label="Sayaç">⏱</button><button id="rdBm" aria-label="Ayraçlar">🔖</button><button id="rdAa" aria-label="Görünüm ayarları">Aa</button></div>
 <div class="seg" id="rdV"><button data-rv="page">Tam sayfa</button><button data-rv="meal">Mealli</button></div>
 <div id="rdSet" hidden><div class="ol"><span>Yazı boyutu</span><span class="fsz"><button data-fs="-1" aria-label="Küçült">A−</button><b id="fsV"></b><button data-fs="1" aria-label="Büyüt">A+</button></span></div>
-<div class="ol"><span>Sayfa rengi</span><span class="chips2" id="rdPp"><button data-pp="">Beyaz</button><button data-pp="sepya">Sepya</button><button data-pp="gece">Gece</button></span></div></div><div class="tmHost" id="rdTmH" hidden></div></div><div id="rdB"></div>
-<button id="rdFab" aria-label="Oynat">▶</button><div id="rdPop" hidden></div>
+<div class="ol"><span>Sayfa rengi</span><span class="chips2" id="rdPp"><button data-pp="">Beyaz</button><button data-pp="sepya">Sepya</button><button data-pp="gece">Gece</button></span></div>
+<div class="ol"><span>Kelime anlamı</span><span class="chips2"><button id="rdWmB">Açık</button></span></div></div><div class="tmHost" id="rdTmH" hidden></div></div><div id="rdB"></div>
+<button id="rdFab" aria-label="Oynat">▶</button><div id="rdPop" hidden></div><div id="rdWm" hidden></div>
 <div id="rdNav"><label><select id="nvP" aria-label="Sayfa seç"></select></label><input type="range" id="nvR" aria-label="Cüz içinde sayfa"><label><select id="nvJ" aria-label="Cüz seç"></select></label></div>
 <div id="afBar"><div id="afInfo"></div><div class="afb"><button id="afPr" aria-label="Önceki ayet">⏮</button><button id="afBk" aria-label="10 saniye geri">−10</button><button id="afPl" class="big" aria-label="Oynat">▶</button><button id="afFw" aria-label="10 saniye ileri">+10</button><button id="afNx" aria-label="Sonraki ayet">⏭</button><button id="afCfg" aria-label="Ses ayarları">⚙</button></div><div id="afOpt" hidden></div></div>`;
 document.body.appendChild(rd);
 const rdPg=()=>H.opt.view==='page';
-async function rdOpen(g){if(!await kaLoad()){hToast('Kur\'an metni açılamadı');return}const fresh=rd.hidden;rd.hidden=false;wtLoad();rdView();rdImm(true);document.body.classList.add('noscroll');rdTouch=Date.now();
+async function rdOpen(g){if(!await kaLoad()){hToast('Kur\'an metni açılamadı');return}const fresh=rd.hidden;rd.hidden=false;wtLoad();wmLoad();rdView();rdImm(true);document.body.classList.add('noscroll');rdTouch=Date.now();
   if(fresh)rdChrome(!rdPg());rdShow(g);rdHead(g);afUI();
   requestAnimationFrame(()=>rdGoto(g));
   if(fresh&&rdPg()&&!ld('ipucu2')){sv('ipucu2',1);hToast('Menü için boş yere dokunun · sayfa için yana kaydırın')}}
 // ekrandaki içerik g ayetini kapsasın
 function rdShow(g){$('rdPop').hidden=true;if(rdPg()){if(rdP!==pageOf(g)||!$('rv'+g))rdPage(pageOf(g));else rdMarks()}else{const s=sOfG(g);if(rdS!==s||rdP>=0)rdRender(s);else rdMarks()}}
 function rdGoto(g){const e=$('rv'+g);if(!e)return;const first=rdPg()?g===PG[rdP]:g===SOFF[rdS];if(first)rdScroll(0);else if(!rdPg()||$('rdB').scrollHeight>$('rdB').clientHeight+4)rdScroll(e.offsetTop-rdPad())}
-function rdClose(){rd.hidden=true;$('rdPop').hidden=true;$('rdSet').hidden=true;rdImm(false);document.body.classList.remove('noscroll');hatRefresh()}
+function rdClose(){rd.hidden=true;wOff();$('rdPop').hidden=true;$('rdSet').hidden=true;rdImm(false);document.body.classList.remove('noscroll');hatRefresh()}
 function rdHead(g){rdJuz(g);rdNavUpd(g);const [s]=sa(g);$('rdT').innerHTML=`<b>${s+1}. ${SURE[s]} Suresi</b><small>sayfa ${pageOf(g)+1} · cüz ${juzOf(g)+1}</small>`}
 // kelimeler: boşlukla ayrılır; yalnız durak işaretinden oluşan parçalar kelime sayılmaz
 const wSpans=t=>{let n=0;return t.split(/[ \n]+/).map(w=>/^[\u06d6-\u06ed\u0615-\u061a]+$/.test(w)?w:`<span class="w${/^[وفبتأء]*[ٱا]?لله(م)?$/.test(w.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,''))?' al':''}" data-w="${n++}">${w}</span>`).join(' ')};
 let WT=null,wtBusy=false;
 function wtLoad(){if(WT||wtBusy)return;wtBusy=true;fetch('wt.json').then(r=>r.json()).then(j=>{WT=j}).catch(()=>{}).finally(()=>{wtBusy=false})}
-let wEl=null;
-function wOff(){if(wEl){wEl.classList.remove('on');wEl=null}}
-function wTick(){if(rd.hidden||document.hidden||!AF.on||!WT)return wOff();
+// kelime meali: okunan kelimenin anlamı da yeşil yanar
+let WM=null,wmBusy=false;
+function wmLoad(){if(WM||wmBusy)return;wmBusy=true;fetch('wbw.json').then(r=>r.json()).then(j=>{WM=j}).catch(()=>{}).finally(()=>{wmBusy=false})}
+let wEl=null,wmHold=0;
+function wOff(){if(wEl){wEl.classList.remove('on');wEl=null}wmHold=0;wmHide()}
+function wmHide(){const s=$('wbw');if(s)s.remove();$('rdWm').hidden=true}
+// mealli görünüm: ayetin altında kelime kelime; tam sayfa: altta tek satır
+function wmShow(ay,g,el){const m=H.opt.wm!==0&&WM&&WM[g];if(!m||!el)return wmHide();const w=+el.dataset.w,ws=[...ay.querySelectorAll('.w[data-w]')];
+  if(rdPg()){const s=$('wbw');if(s)s.remove();const b=$('rdWm');b.hidden=!m[w];b.innerHTML=`<i>${el.textContent}</i><b>${esc(m[w]||'')}</b>`;b.style.bottom=(rd.classList.contains('clean')?54:$('afBar').offsetHeight+52)+'px';return}
+  $('rdWm').hidden=true;let s=$('wbw');if(!s||s.dataset.g!=g){if(s)s.remove();s=document.createElement('div');s.id='wbw';s.dataset.g=g;s.innerHTML=ws.map((x,i)=>`<span data-k="${i}"><i>${x.textContent}</i><b>${esc(m[i]||'·')}</b></span>`).join('');ay.querySelector('.ar').after(s)}
+  s.querySelectorAll('span').forEach(c=>c.classList.toggle('on',+c.dataset.k===w));return s.querySelector('.on')}
+// dinlemiyorken bir kelimeye dokununca anlamını göster
+function wmTap(el){const ay=el.closest('.ay');if(!ay||H.opt.wm===0||!WM||!WM[+ay.dataset.g])return false;if(wEl)wEl.classList.remove('on');el.classList.add('on');wEl=el;wmHold=Date.now()+8000;wmShow(ay,+ay.dataset.g,el);return true}
+function wTick(){if(!rd.hidden&&!(AF.on&&AF.play)&&Date.now()<wmHold&&wEl&&wEl.isConnected)return;
+  if(rd.hidden||document.hidden||!AF.on||!WT)return wOff();
   let ms;if(afNative()){if(!AF.raw)return wOff();ms=AF.raw*1000+(AF.play?Math.min(800,Date.now()-AF.at)*H.opt.rate:0)}else{if(afPre)return wOff();ms=afA?afA.currentTime*1000:0}
   const t=WT[AF.g],ay=$('rv'+AF.g);if(!t||!ay)return wOff();
   let w=-1;for(let i=0;i<t.length;i+=3){if(t[i+1]<=ms+60)w=t[i];else break}
   const el=w<0?null:ay.querySelector('.w[data-w="'+w+'"]')||[...ay.querySelectorAll('.w')].pop();
-  if(el===wEl)return;wOff();if(!el)return;el.classList.add('on');wEl=el;
+  if(el===wEl){if(el&&WM&&H.opt.wm!==0&&!$('wbw')&&$('rdWm').hidden)wmShow(ay,AF.g,el);return}wOff();if(!el)return;el.classList.add('on');wEl=el;const chip=wmShow(ay,AF.g,el);
   // uzun ayette okunan kelime ekrandan çıkmasın
-  const B=$('rdB'),r=el.getBoundingClientRect(),b=B.getBoundingClientRect();if(AF.play&&Date.now()>rdAuto&&(r.bottom>b.bottom-(rd.classList.contains('clean')?60:200)||r.top<b.top+40))rdScroll(B.scrollTop+r.top-b.top-b.height/3,true)}
+  const B=$('rdB'),r=el.getBoundingClientRect(),b=B.getBoundingClientRect(),low=chip?chip.getBoundingClientRect().bottom:r.bottom;if(AF.play&&Date.now()>rdAuto&&(low>b.bottom-(rd.classList.contains('clean')?60:200)||r.top<b.top+40))rdScroll(B.scrollTop+r.top-b.top-b.height/(chip?5:3),true)}
 (function wLoop(){try{wTick()}catch(e){}setTimeout(wLoop,80)})();
 // üstteki cüz şeridi: o an baktığın / dinlediğin cüzün tamamlanma oranı
 function rdJuz(g){const j=juzOf(g),t=AF.on&&AF.play?'l':'r',p=cuzPct(j,t)*100;rdJg=g;$('jzT').textContent=(j+1)+'. cüz · sayfa '+(pageOf(g)+1);$('jzP').textContent=(t==='l'?'dinlendi ':'okundu ')+pctTxt(p);$('jzB').style.width=p+'%'}
@@ -1459,7 +1474,7 @@ let rdJg=0;
 const rz=i=>`<span class="rz">${(i+1).toLocaleString('ar-EG')}</span>`;
 const arTxt=(s,i)=>`${wSpans(KUR[s][i][0])}\u00a0${rz(i)}`;
 const sureHead=s=>`<div class="sbn"><div><b>سُورَةُ ${SAR[s].replace(/^سورة\s*/,'')}</b><small>${SURE[s]} · ${MEK[s]?'Mekkî':'Medenî'} · ${AYC[s]} ayet</small></div></div>`+(s!==0&&s!==8?`<div class="ar bsm">${wSpans(KUR[0][0][0]).replace(/data-w/g,'data-b')}</div>`:'');
-const SRC='<p class="note">Arapça metin ve meal: quran-json (CC BY 4.0). Ses: Mişari Raşid el-Afasi, everyayah.com. Kelime zamanları: quran-align (CC BY 4.0).</p>';
+const SRC='<p class="note">Kelime anlamları: Quranic Universal Library (Tarteel) Türkçe kelime meali, furkancemalcaliskan düzeltmeleriyle. Arapça metin ve meal: quran-json (CC BY 4.0). Ses: Mişari Raşid el-Afasi, everyayah.com. Kelime zamanları: quran-align (CC BY 4.0).</p>';
 let rdP=-1;
 function rdRender(s){rdS=s;rdP=-1;wOff();const [a,z]=sureRange(s);let h=sureHead(s),pg=-1,jz=-1;
   for(let g=a;g<z;g++){const i=g-a,p=pageOf(g),j=juzOf(g);
@@ -1494,7 +1509,7 @@ $('nvR').onchange=()=>rdJump(pgStart(+$('nvR').value));
 $('nvP').onchange=()=>rdJump(pgStart(+$('nvP').value));
 $('nvJ').onchange=()=>rdJump(JZ[+$('nvJ').value]);
 // ayete dokununca küçük menü
-function rdPop(g){const [s,i]=sa(g),m=$('rdPop');m.hidden=false;m.innerHTML=`<b>${SURE[s]} ${i+1}</b><p>${esc(KUR[s][i][1])}</p><div class="row"><button class="btn" data-pl="${g}">▶ Buradan dinle</button><button class="btn g" data-upto="${g}">✓ Buraya kadar okudum</button></div><div class="row"><button class="btn g" data-bm="${g}">🔖 ${bmHas(g)?'Ayracı kaldır':'Ayraç koy'}</button></div>`}
+function rdPop(g,k){const [s,i]=sa(g),m=$('rdPop');m.hidden=false;const t=k&&H.opt.wm!==0&&WM&&WM[g]&&WM[g][+k.dataset.w];m.innerHTML=`${t?`<div class="wmp"><i>${k.textContent}</i><b>${esc(t)}</b></div>`:''}<b>${SURE[s]} ${i+1}</b><p>${esc(KUR[s][i][1])}</p><div class="row"><button class="btn" data-pl="${g}">▶ Buradan dinle</button><button class="btn g" data-upto="${g}">✓ Buraya kadar okudum</button></div><div class="row"><button class="btn g" data-bm="${g}">🔖 ${bmHas(g)?'Ayracı kaldır':'Ayraç koy'}</button></div>`}
 // ayraca git: ayeti kısaca vurgula
 function bmFlash(g){const e=$('rv'+g);if(e){e.classList.add('fl');setTimeout(()=>e.classList.remove('fl'),2500)}}
 async function bmOpen(g){await rdOpen(g);requestAnimationFrame(()=>bmFlash(g))}
@@ -1502,7 +1517,7 @@ function bmPanel(){const m=$('rdPop');m.hidden=false;m.innerHTML=`<b>Ayraçları
 $('rdBm').onclick=()=>{$('rdSet').hidden=true;$('rdTmH').hidden=true;if($('rdPop').hidden)bmPanel();else $('rdPop').hidden=true};
 $('rdPop').onclick=e=>{const b=e.target.closest('button');if(!b)return;const inList=!!$('rdPop').querySelector('[data-x]');$('rdPop').hidden=true;if(b.dataset.x)return;if(b.dataset.bm!=null){bmToggle(+b.dataset.bm);if(inList)bmPanel();return}if(b.dataset.go!=null){const g=+b.dataset.go;rdJump(g);requestAnimationFrame(()=>requestAnimationFrame(()=>bmFlash(g)));return}if(b.dataset.pl!=null)afPlayFrom(+b.dataset.pl);else{const g=+b.dataset.upto;mark('r',pgStart(pageOf(g)),g+1,1);rdMarks();hToast('Okundu olarak işaretlendi ✓')}};
 function rdMarks(){if(rd.hidden||rdS<0)return;rdJuz($('rv'+rdJg)?rdJg:rdP>=0?PG[rdP]:SOFF[rdS]);$('rdB').querySelectorAll('.ay').forEach(e=>{const g=+e.dataset.g,r=bGet(BT.r,g),l=bGet(BT.l,g);e.classList.toggle('rd',!!r);e.classList.toggle('ls',!!l);const bm=bmHas(g);e.classList.toggle('bm',bm);const k=e.querySelector('[data-bm]');if(k)k.setAttribute('aria-pressed',bm);const q=e.querySelector('[data-rd]');if(q)q.setAttribute('aria-pressed',!!r);e.classList.toggle('now',AF.on&&AF.g===g)});$('rdB').classList.toggle('follow',AF.on&&AF.play&&!rdPg()&&!!$('rv'+AF.g))}
-$('rdB').onclick=e=>{const b=e.target.closest('button');if(!b){const a=rdPg()&&e.target.closest('.ay');$('rdSet').hidden=true;if(a){rdPop(+a.dataset.g);return}if(!$('rdPop').hidden){$('rdPop').hidden=true;return}rdChrome(rd.classList.contains('clean'));return}rdTouch=Date.now();const d=b.dataset;
+$('rdB').onclick=e=>{const b=e.target.closest('button');if(!b){const a=rdPg()&&e.target.closest('.ay'),k=e.target.closest('.w[data-w]');$('rdSet').hidden=true;if(a){rdPop(+a.dataset.g,k);return}if(k&&wmTap(k))return;if(!$('rdPop').hidden){$('rdPop').hidden=true;return}rdChrome(rd.classList.contains('clean'));return}rdTouch=Date.now();const d=b.dataset;
   if(d.bm!=null){bmToggle(+d.bm);return}
   if(d.pp2!=null){rdTurn(+d.pp2);return}
   if(d.pgn!=null){const [a,z]=pageRange(+d.pgn);mark('r',a,z,1);hToast('Sayfa '+(+d.pgn+1)+' okundu ✓');if(+d.pgn<603)rdTurn(1);else rdMarks();return}
@@ -1513,7 +1528,7 @@ $('rdB').onclick=e=>{const b=e.target.closest('button');if(!b){const a=rdPg()&&e
   if(d.su!=null){rdOpen(SOFF[+d.su]);return}};
 // yazı boyutu, sayfa rengi, tam ekran
 function rdView(){const o=H.opt;o.fs=o.fs||30;o.ps=o.ps||1;o.view=o.view||'meal';rd.style.setProperty('--fs',o.fs+'px');rd.style.setProperty('--ms',Math.round(Math.max(14,o.fs*.55))+'px');rd.dataset.pp=o.pp||'';rd.dataset.v=o.view;
-  $('fsV').textContent=o.view==='page'?'%'+Math.round(o.ps*100):o.fs;document.querySelectorAll('#rdPp button').forEach(b=>b.classList.toggle('on',b.dataset.pp===(o.pp||'')));document.querySelectorAll('#rdV button').forEach(b=>b.classList.toggle('on',b.dataset.rv===o.view))}
+  $('fsV').textContent=o.view==='page'?'%'+Math.round(o.ps*100):o.fs;document.querySelectorAll('#rdPp button').forEach(b=>b.classList.toggle('on',b.dataset.pp===(o.pp||'')));document.querySelectorAll('#rdV button').forEach(b=>b.classList.toggle('on',b.dataset.rv===o.view));$('rdWmB').textContent=o.wm===0?'Kapalı':'Açık'}
 const rdPad=()=>$('rdJz').offsetHeight+$('rdTop').offsetHeight+8;
 function rdImm(v){try{window.Android&&Android.readMode&&Android.readMode(v)}catch(e){}}
 function rdChrome(v){rd.classList.toggle('clean',!v)}
@@ -1525,7 +1540,7 @@ $('rdB').addEventListener('scroll',()=>{const y=$('rdB').scrollTop,d=y-rdY;rdY=y
 function rdTopEl(){const line=$('rdB').getBoundingClientRect().top+(rd.classList.contains('clean')?60:rdPad()+22);for(const e of $('rdB').querySelectorAll('.ay'))if(e.getBoundingClientRect().bottom>line)return e;return null}
 $('rdAa').onclick=()=>{$('rdSet').hidden=!$('rdSet').hidden;$('rdTmH').hidden=true};
 $('rdSet').onclick=e=>{const b=e.target.closest('button');if(!b)return;const keep=rdTopEl();
-  if(b.dataset.fs){if(rdPg())H.opt.ps=Math.max(.7,Math.min(1.8,Math.round(((H.opt.ps||1)+.1*b.dataset.fs)*10)/10));else H.opt.fs=Math.max(22,Math.min(58,(H.opt.fs||30)+4*b.dataset.fs))}else if(b.dataset.pp!=null)H.opt.pp=b.dataset.pp;else return;
+  if(b.dataset.fs){if(rdPg())H.opt.ps=Math.max(.7,Math.min(1.8,Math.round(((H.opt.ps||1)+.1*b.dataset.fs)*10)/10));else H.opt.fs=Math.max(22,Math.min(58,(H.opt.fs||30)+4*b.dataset.fs))}else if(b.dataset.pp!=null)H.opt.pp=b.dataset.pp;else if(b.id==='rdWmB'){H.opt.wm=H.opt.wm===0?1:0;wOff()}else return;
   hSave();rdView();if(rdPg())rdFit();else if(keep)rdScroll(keep.offsetTop-rdPad())};
 $('rdV').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.rv===H.opt.view)return;const t=AF.on&&AF.play?AF.g:rdPg()?PG[rdP]:+(rdTopEl()||{dataset:{g:SOFF[rdS]}}).dataset.g;
   H.opt.view=b.dataset.rv;hSave();rdView();rdS=-1;rdP=-1;$('rdSet').hidden=true;rdChrome(!rdPg());rdJump(t)};
