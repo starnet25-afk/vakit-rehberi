@@ -1171,9 +1171,10 @@ $('kNext').onclick=()=>kGo(kSt.i+1);
 $('kList').onclick=e=>{const b=e.target.closest('button');if(!b)return;kGo(+b.dataset.i);window.scrollTo({top:0,behavior:'smooth'})};
 $('kQ').oninput=kList;
 $('kFs').onclick=()=>{const f=kReady&&kP.getIframe?kP.getIframe():null;if(!f){kWant=true;kOpen();return}const r=f.requestFullscreen||f.webkitRequestFullscreen;if(r)try{r.call(f)}catch(e){}};
-const kSegGo=x=>{document.querySelector('.kcard').hidden=x!=='m';if(x!=='m')window.kPause&&kPause();document.querySelectorAll('#kSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===x));$('kmPane').hidden=x!=='m';$('khPane').hidden=x!=='h';$('kaPane').hidden=x!=='a';$('ktPane').hidden=x!=='t';sv('kurSeg',x);if(x==='a')kaLoad();if(x==='t')hatRender();if(x==='h')afList()};
+const kSegGo=x=>{document.querySelector('.kcard').hidden=x!=='m';if(x!=='m')ytPause();document.querySelectorAll('#kSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===x));$('kmPane').hidden=x!=='m';$('khPane').hidden=x!=='h';$('kaPane').hidden=x!=='a';$('ktPane').hidden=x!=='t';sv('kurSeg',x);if(x==='a')kaLoad();if(x==='t')hatRender();if(x==='h')afList()};
 $('kSeg').onclick=e=>{const b=e.target.closest('button');if(b)kSegGo(b.dataset.s)};
-window.kPause=()=>{try{if(kReady&&kP.getPlayerState()===1){kSt.t=kP.getCurrentTime();sv('kur',kSt);kP.pauseVideo()}}catch(e){}};
+window.kPause=()=>{if(window.afBg)afBg(true);ytPause()};
+const ytPause=()=>{try{if(kReady&&kP.getPlayerState()===1){kSt.t=kP.getCurrentTime();sv('kur',kSt);kP.pauseVideo()}}catch(e){}};
 // --- Ayet arama (quran-json, CC BY 4.0) ---
 let KUR=null,kaT=0;const SN=SURE.map(kN);
 async function kaLoad(){if(KUR)return KUR;$('kaInfo').textContent='Meal yükleniyor…';try{KUR=await (await fetch('kuran.json')).json();$('kaInfo').textContent='Örnek: "sabır", "Yasin 1", "2:255", "huzur". İnternet gerekmez.';kaRun()}catch(e){$('kaInfo').textContent='Meal dosyası açılamadı.'}return KUR}
@@ -1481,7 +1482,7 @@ function webInit(){if(afA)return;afA=new Audio();afA.preload='auto';
   afA.onerror=()=>{if(!AF.on)return;AF.play=false;AF.err=navigator.onLine?'Ses dosyası açılamadı.':'İnternet yok. İndirilmemiş ayet çalınamaz.';afUI()};
   afA.onended=()=>{const [s,a]=sa(AF.g);
     if(afPre){afPre=false;afLastT=0;afA.src=afFile(s,a);afA.playbackRate=H.opt.rate;afA.play().catch(()=>{});return}
-    if(!afA.duration||afHeard>=afA.duration*0.8)afDone([AF.g]);
+    if(!afA.duration||afHeard>=afA.duration*0.8)afDone([AF.g],true);
     const n=afNextG(AF.g);if(n<0){AF.play=false;hSave();afUI();return}
     if(n===AF.g){afHeard=0;afLastT=0;afA.currentTime=0;afA.play().catch(()=>{});return}
     webLoad(n);afFollow()}}
@@ -1489,8 +1490,12 @@ function afNextG(g){const o=H.opt,[s,a]=sa(g);if(o.rep==='ayah')return g;
   if(a+1<AYC[s])return o.an?g+1:-1;
   if(o.rep==='sure')return SOFF[s];
   return o.as&&o.an&&s<113?g+1:-1}
-function afDone(list){let n=0;for(const g of list)n+=mark('l',g,g+1,1);if(n){rdMarks();if(!rd.hidden&&list.length){const s=sOfG(list[list.length-1]);if(bCount(BT.l,...sureRange(s))===AYC[s])hToast(SURE[s]+' Suresi dinlendi ✓')}}}
-function ytStop(){try{window.kPause&&window.kPause()}catch(e){}}
+// ekran açık ve okuma ekranı izleniyorsa okundu da sayılır; ekran kapalıyken yalnız dinlendi
+function afDone(list,fresh){let n=0;const watch=fresh&&H.opt.oto!==0&&!AF.bg&&!document.hidden&&!rd.hidden;for(const g of list){n+=mark('l',g,g+1,1);if(watch&&sOfG(g)===rdS)n+=mark('r',g,g+1,1)}if(n){rdMarks();if(!rd.hidden&&list.length){const s=sOfG(list[list.length-1]);if(bCount(BT.l,...sureRange(s))===AYC[s])hToast(SURE[s]+' Suresi dinlendi ✓')}}}
+function ytStop(){ytPause()}
+window.afBg=v=>{AF.bg=v};
+// geri dönünce: kapalıyken birikenler yalnız dinlendi olarak aktarılır, sonra normal takibe dönülür
+window.afBack=()=>{AF.bg=true;afPoll();AF.bg=false};
 function afPlayFrom(g,ms){ytStop();tsbStopAll();AF.on=true;AF.g=g;AF.err='';
   if(afNative()){Android.afOpts(JSON.stringify(H.opt));Android.afPlay(g,ms||0);AF.play=true}else{webInit();webLoad(g,ms)}
   if(H.opt.auto)tmAuto('l');afFollow();afUI();rdHideSoon()}
@@ -1503,7 +1508,7 @@ function rdTopG(){const e=rdTopEl();return e?+e.dataset.g:SOFF[rdS]}
 function afStep(d){if(!AF.on){afToggle();return}const g=Math.max(0,Math.min(AYT-1,AF.g+d));if(afNative()){Android.afPlay(g,0);AF.g=g;AF.play=true}else{webInit();webLoad(g)}AF.g=g;afFollow();afUI()}
 function afSeek(sec){if(!AF.on)return;if(afNative()){Android.afSeek(sec);return}
   if(sec<0&&afA.currentTime+sec<0&&AF.g>0&&afA.currentTime<1.5){afStep(-1);return}
-  if(sec>0&&afA.duration&&afA.currentTime+sec>=afA.duration){afDone(afHeard>=afA.duration*0.8?[AF.g]:[]);afStep(1);return}
+  if(sec>0&&afA.duration&&afA.currentTime+sec>=afA.duration){afDone(afHeard>=afA.duration*0.8?[AF.g]:[],true);afStep(1);return}
   afA.currentTime=Math.max(0,afA.currentTime+sec);afLastT=afA.currentTime}
 function afFollow(){if(rd.hidden)return;const s=sOfG(AF.g);if(s!==rdS){rdRender(s)}rdHead(AF.g);rdMarks();const e=$('rv'+AF.g);if(e){const h=$('rdB').clientHeight;rdScroll(e.offsetTop-Math.max(70,(h-e.offsetHeight)/3),true)}}
 let afLastG=-1;
@@ -1516,18 +1521,20 @@ const afDlHtml=()=>{if(!(window.Android&&Android.afDownload))return'<p class="no
   return`<div class="row" style="margin-top:6px">${have?`<span class="mut">✓ Bu sure telefonda</span><button class="btn g" id="dlDel">Sil</button>`:`<button class="btn g" id="dlGo" ${d.busy?'disabled':''}>⬇ Bu sureyi indir</button>`}</div>${d.err&&d.s===s?'<p class="note">İndirilemedi, internetini kontrol et.</p>':''}`};
 function afOptRender(){const o=H.opt;$('afOpt').innerHTML=`<div class="ol"><span>Hız</span><span class="chips2">${[0.75,1,1.25,1.5].map(v=>`<button data-rate="${v}" class="${o.rate===v?'on':''}">${String(v).replace('.',',')}x</button>`).join('')}</span></div>
   <div class="ol"><span>Tekrar</span><span class="chips2">${[['none','Yok'],['ayah','Ayet'],['sure','Sure']].map(([v,l])=>`<button data-rep="${v}" class="${o.rep===v?'on':''}">${l}</button>`).join('')}</span></div>
+  <div class="ol"><span>Ekranda izlerken okundu say</span><span class="chips2"><button data-oto="1" class="${o.oto!==0?'on':''}">Açık</button><button data-oto="0" class="${o.oto!==0?'':'on'}">Kapalı</button></span></div>
   <div class="ol"><span>Sonraki ayete geç</span><span class="chips2"><button data-an="1" class="${o.an?'on':''}">Açık</button><button data-an="0" class="${o.an?'':'on'}">Kapalı</button></span></div>
   <div class="ol"><span>Sonraki sureye geç</span><span class="chips2"><button data-as="1" class="${o.as?'on':''}">Açık</button><button data-as="0" class="${o.as?'':'on'}">Kapalı</button></span></div>${afDlHtml()}`}
 $('afOpt').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='dlGo'){Android.afDownload(rdS);setTimeout(afOptRender,300);return}
   if(b.id==='dlDel'){Android.afDelete(rdS);afOptRender();return}
-  if(d.rate)H.opt.rate=+d.rate;else if(d.rep)H.opt.rep=d.rep;else if(d.an!=null)H.opt.an=+d.an;else if(d.as!=null)H.opt.as=+d.as;else return;
+  if(d.rate)H.opt.rate=+d.rate;else if(d.rep)H.opt.rep=d.rep;else if(d.an!=null)H.opt.an=+d.an;else if(d.oto!=null)H.opt.oto=+d.oto;else if(d.as!=null)H.opt.as=+d.as;else return;
   hSave();if(afNative())Android.afOpts(JSON.stringify(H.opt));else if(afA)afA.playbackRate=H.opt.rate;afOptRender()};
 $('afCfg').onclick=()=>{$('afOpt').hidden=!$('afOpt').hidden;if(!$('afOpt').hidden)afOptRender()};
 $('afPl').onclick=afToggle;$('afPr').onclick=()=>afStep(-1);$('afNx').onclick=()=>afStep(1);$('afBk').onclick=()=>afSeek(-10);$('afFw').onclick=()=>afSeek(10);
 // telefonda çalma arka planda sürer; dinlenen ayetler buradan toplanır
 function afPoll(){if(!afNative())return;let st;try{st=JSON.parse(Android.afState())}catch(e){return}
-  if(st.ms)addListenSec(Math.round(st.ms/1000));if(st.done&&st.done.length)afDone(st.done);
+  if(st.ms)addListenSec(Math.round(st.ms/1000));const t=Date.now(),fresh=t-(AF.lp||0)<2500;AF.lp=t;
+  if(st.done&&st.done.length)afDone(st.done,fresh);
   if(st.g>=0){const moved=st.g!==AF.g;AF.on=!!st.on;AF.g=st.g;AF.play=!!st.play;AF.pos=st.pos||0;if(AF.pos!==AF.raw||moved){AF.raw=AF.pos;AF.at=Date.now()}if(!AF.play)AF.at=Date.now();AF.dur=st.dur||0;AF.err=st.err||'';H.pos={g:st.g,ms:Math.floor((st.pos||0)*1000)};if(moved){sv('h2',H);afFollow()}afUI(true)}else{AF.on=false;AF.play=false;afUI(true)}}
 setInterval(()=>{if(document.hidden)return;if(!afNative()||rd.hidden||!AF.play)afPoll();if(!rd.hidden&&!$('afOpt').hidden&&$('dlSt'))afOptRender()},700);
 setInterval(()=>{if(!document.hidden&&!rd.hidden&&AF.play&&afNative())afPoll()},250);
@@ -1652,7 +1659,7 @@ const openSet=()=>{renderSet();$('setModal').classList.add('on')};
 $('setBtn').onclick=openSet;$('setBtn2').onclick=openSet;$('setClose').onclick=()=>$('setModal').classList.remove('on');
 window.androidBack=()=>{if($('hModal')&&$('hModal').classList.contains('on')){$('hModal').classList.remove('on');return true}if($('rdr')&&!$('rdr').hidden){if(!$('rdSet').hidden){$('rdSet').hidden=true;return true}rdClose();return true}for(const m of ['cardModal','dailyModal','setModal','cityModal'])if($(m).classList.contains('on')){$(m).classList.remove('on');return true}if(!$('v-vakit').classList.contains('on')){show('vakit');return true}return false};
 
-window.vrResume=()=>{tick(true);vrCheckOpen();if($('v-kible').classList.contains('on')&&window.Android&&Android.startCompass)Android.startCompass()};
+window.vrResume=()=>{if(window.afBack)afBack();tick(true);vrCheckOpen();if($('v-kible').classList.contains('on')&&window.Android&&Android.startCompass)Android.startCompass()};
 function applyTheme(){const t=set().theme,r=document.documentElement;let v=t;
   if(t==='auto'){if(isApp()&&Android.isNight)v=Android.isNight()?'dark':'light';else{if(r.dataset.vrSet){delete r.dataset.vrSet;r.removeAttribute('data-theme')}v=null}}
   if(v){r.dataset.theme=v;r.dataset.vrSet=1}
