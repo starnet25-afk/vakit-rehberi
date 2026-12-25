@@ -230,11 +230,13 @@ h3.gh{font-size:15px;color:var(--mut);margin:16px 0 8px;font-weight:500}
 #rdr{position:fixed;inset:0;z-index:8;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}#rdr[hidden]{display:none}
 .rdh{display:flex;align-items:center;gap:8px;padding:8px 10px}.rdh button{border:0;background:var(--line);color:var(--ink);border-radius:12px;min-width:44px;min-height:44px;font-size:15px;font-weight:700}#rdX{font-size:28px}#rdT{flex:1;min-width:0}#rdT small{display:block;color:var(--mut)}
 #rdr{--fs:30px;--ms:16px}#rdr[data-pp=sepya]{--bg:#f3e9d2;--card:#efe3c6;--ink:#3b2f1c;--mut:#7a684a;--line:#dccca6;--acc2:#8a5a10}#rdr[data-pp=gece]{--bg:#000;--card:#0d0f12;--ink:#d9d4c7;--mut:#8b877d;--line:#23262c;--acc2:#e6b84f}
-#rdTop{position:absolute;left:0;right:0;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);transition:transform .25s}#afBar{position:absolute;left:0;right:0;bottom:0;z-index:2;transition:transform .25s}
-#rdr.clean #rdTop{transform:translateY(-101%)}#rdr.clean #afBar{transform:translateY(101%)}
+#rdJz{position:absolute;left:0;right:0;top:0;z-index:3;background:var(--card);padding:5px 14px 6px;font-size:12.5px}#rdJz div{display:flex;justify-content:space-between;gap:8px}#rdJz span{color:#22a35c;font-weight:800}#rdJz i{display:block;height:5px;border-radius:9px;background:var(--line);margin-top:3px;overflow:hidden}#rdJz em{display:block;height:100%;background:#22c55e;transition:width .4s}
+.w{border-radius:8px;transition:color .1s,background .1s}.w.on{color:#22c55e;background:rgba(34,197,94,.2);box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+#rdTop{position:absolute;left:0;right:0;top:38px;z-index:2;background:var(--card);border-bottom:1px solid var(--line);transition:transform .25s}#afBar{position:absolute;left:0;right:0;bottom:0;z-index:2;transition:transform .25s}
+#rdr.clean #rdTop{transform:translateY(calc(-100% - 40px))}#rdr.clean #afBar{transform:translateY(101%)}
 #rdSet{padding:4px 14px 8px;max-width:520px;margin:0 auto}.fsz{display:flex;align-items:center;gap:10px}.fsz button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:10px;min-width:52px;min-height:40px;font-weight:800;font-size:16px}
 #rdTmH{padding:0 12px 8px}#rdTmH .card{margin-bottom:0;background:var(--bg)}
-#rdB{position:relative;flex:1;overflow-y:auto;padding:72px 16px 190px;width:100%;max-width:760px;margin:0 auto;box-sizing:border-box}
+#rdB{position:relative;flex:1;overflow-y:auto;padding:108px 16px 190px;width:100%;max-width:760px;margin:0 auto;box-sizing:border-box}
 .bsm{text-align:center;font-size:var(--fs);color:var(--acc2)}
 .sep{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0 2px;font-size:13px;color:var(--mut)}.sep button{border:1px solid var(--line);background:none;color:var(--mut);border-radius:99px;padding:4px 12px;min-height:34px;font-size:12.5px}.sep.jz{justify-content:center;color:var(--acc2);font-weight:800}
 .ay{padding:10px 8px 8px;border-bottom:1px solid var(--line);border-left:3px solid transparent;transition:opacity .3s}.ay.rd{border-left-color:#1e9e5a}.ay .ar{font-family:'Amiri Quran',Amiri,serif;font-size:var(--fs);line-height:2.15;margin:0}.ay p{margin:4px 0 6px;font-size:var(--ms);line-height:1.55}.noml .ml{display:none}
@@ -1396,26 +1398,44 @@ window.vrRestore=vrRestore;window.vrBackupDone=ok=>bkMsg(ok?'Yedek kaydedildi �
 let rdS=-1,rdTouch=0;
 const rdFirst=s=>{const [a,z]=sureRange(s);for(let g=a;g<z;g++)if(!bGet(BT.r,g))return g;return a};
 const rd=document.createElement('div');rd.id='rdr';rd.hidden=true;
-rd.innerHTML=`<div id="rdTop"><div class="rdh"><button id="rdX" aria-label="Kapat">‹</button><div id="rdT"></div><button id="rdTm" aria-label="Sayaç">⏱</button><button id="rdAa" aria-label="Görünüm ayarları">Aa</button></div>
+rd.innerHTML=`<div id="rdJz"><div><b id="jzT"></b><span id="jzP"></span></div><i><em id="jzB"></em></i></div><div id="rdTop"><div class="rdh"><button id="rdX" aria-label="Kapat">‹</button><div id="rdT"></div><button id="rdTm" aria-label="Sayaç">⏱</button><button id="rdAa" aria-label="Görünüm ayarları">Aa</button></div>
 <div id="rdSet" hidden><div class="ol"><span>Yazı boyutu</span><span class="fsz"><button data-fs="-1" aria-label="Küçült">A−</button><b id="fsV"></b><button data-fs="1" aria-label="Büyüt">A+</button></span></div>
 <div class="ol"><span>Sayfa rengi</span><span class="chips2" id="rdPp"><button data-pp="">Uygulama</button><button data-pp="sepya">Sepya</button><button data-pp="gece">Gece</button></span></div>
 <div class="ol"><span>Türkçe meal</span><span class="chips2"><button id="rdMl">Açık</button></span></div></div><div class="tmHost" id="rdTmH" hidden></div></div><div id="rdB"></div>
 <div id="afBar"><div id="afInfo"></div><div class="afb"><button id="afPr" aria-label="Önceki ayet">⏮</button><button id="afBk" aria-label="10 saniye geri">−10</button><button id="afPl" class="big" aria-label="Oynat">▶</button><button id="afFw" aria-label="10 saniye ileri">+10</button><button id="afNx" aria-label="Sonraki ayet">⏭</button><button id="afCfg" aria-label="Ses ayarları">⚙</button></div><div id="afOpt" hidden></div></div>`;
 document.body.appendChild(rd);
-async function rdOpen(g){if(!await kaLoad()){hToast('Kur\'an metni açılamadı');return}const s=sOfG(g);rd.hidden=false;rdView();rdChrome(1);rdImm(true);document.body.classList.add('noscroll');rdTouch=Date.now();if(rdS!==s)rdRender(s);else rdMarks();rdHead(g);afUI();
-  requestAnimationFrame(()=>{const e=$('rv'+g);if(e){if(g===SOFF[s])rdScroll(0);else rdScroll(e.offsetTop-$('rdTop').offsetHeight-8)}})}
+async function rdOpen(g){if(!await kaLoad()){hToast('Kur\'an metni açılamadı');return}const s=sOfG(g);rd.hidden=false;wtLoad();rdView();rdChrome(1);rdImm(true);document.body.classList.add('noscroll');rdTouch=Date.now();if(rdS!==s)rdRender(s);else rdMarks();rdHead(g);afUI();
+  requestAnimationFrame(()=>{const e=$('rv'+g);if(e){if(g===SOFF[s])rdScroll(0);else rdScroll(e.offsetTop-rdPad())}})}
 function rdClose(){rd.hidden=true;$('rdSet').hidden=true;rdImm(false);document.body.classList.remove('noscroll');hatRefresh()}
-function rdHead(g){const [s]=sa(g);$('rdT').innerHTML=`<b>${s+1}. ${SURE[s]} Suresi</b><small>sayfa ${pageOf(g)+1} · cüz ${juzOf(g)+1}</small>`}
-function rdRender(s){rdS=s;const [a,z]=sureRange(s);let h='';
+function rdHead(g){rdJuz(g);const [s]=sa(g);$('rdT').innerHTML=`<b>${s+1}. ${SURE[s]} Suresi</b><small>sayfa ${pageOf(g)+1} · cüz ${juzOf(g)+1}</small>`}
+// kelimeler: boşlukla ayrılır; yalnız durak işaretinden oluşan parçalar kelime sayılmaz
+const wSpans=t=>{let n=0;return t.split(/[ \n]+/).map(w=>/^[\u06d6-\u06ed\u0615-\u061a]+$/.test(w)?w:`<span class="w" data-w="${n++}">${w}</span>`).join(' ')};
+let WT=null,wtBusy=false;
+function wtLoad(){if(WT||wtBusy)return;wtBusy=true;fetch('wt.json').then(r=>r.json()).then(j=>{WT=j}).catch(()=>{}).finally(()=>{wtBusy=false})}
+let wEl=null;
+function wOff(){if(wEl){wEl.classList.remove('on');wEl=null}}
+function wTick(){if(rd.hidden||document.hidden||!AF.on||!WT)return wOff();
+  let ms;if(afNative()){if(!AF.raw)return wOff();ms=AF.raw*1000+(AF.play?Math.min(800,Date.now()-AF.at)*H.opt.rate:0)}else{if(afPre)return wOff();ms=afA?afA.currentTime*1000:0}
+  const t=WT[AF.g],ay=$('rv'+AF.g);if(!t||!ay)return wOff();
+  let w=-1;for(let i=0;i<t.length;i+=3){if(t[i+1]<=ms+60)w=t[i];else break}
+  const el=w<0?null:ay.querySelector('.w[data-w="'+w+'"]')||[...ay.querySelectorAll('.w')].pop();
+  if(el===wEl)return;wOff();if(!el)return;el.classList.add('on');wEl=el;
+  // uzun ayette okunan kelime ekrandan çıkmasın
+  const B=$('rdB'),r=el.getBoundingClientRect(),b=B.getBoundingClientRect();if(AF.play&&Date.now()>rdAuto&&(r.bottom>b.bottom-(rd.classList.contains('clean')?60:200)||r.top<b.top+40))rdScroll(B.scrollTop+r.top-b.top-b.height/3,true)}
+(function wLoop(){try{wTick()}catch(e){}setTimeout(wLoop,80)})();
+// üstteki cüz şeridi: o an baktığın / dinlediğin cüzün tamamlanma oranı
+function rdJuz(g){const j=juzOf(g),t=AF.on&&AF.play?'l':'r',p=cuzPct(j,t)*100;rdJg=g;$('jzT').textContent=(j+1)+'. cüz · sayfa '+(pageOf(g)+1);$('jzP').textContent=(t==='l'?'dinlendi ':'okundu ')+pctTxt(p);$('jzB').style.width=p+'%'}
+let rdJg=0;
+function rdRender(s){rdS=s;wOff();const [a,z]=sureRange(s);let h='';
   if(s!==0&&s!==8)h+=`<div class="ar bsm">${KUR[0][0][0]}</div>`;
   let pg=-1,jz=-1;
   for(let g=a;g<z;g++){const i=g-a,p=pageOf(g),j=juzOf(g);
     if(j!==jz){if(jz>=0||g===JZ[j])h+=`<div class="sep jz">${j+1}. cüz</div>`;jz=j}
     if(p!==pg){h+=`<div class="sep"><span>Sayfa ${p+1}</span><button data-pg="${p}">Sayfayı okudum</button></div>`;pg=p}
-    h+=`<div class="ay" id="rv${g}" data-g="${g}"><div class="ar">${KUR[s][i][0]} ﴿${(i+1).toLocaleString('ar-EG')}﴾</div><p class="ml">${i+1}. ${esc(KUR[s][i][1])}</p><div class="ayb"><button data-rd="${g}" aria-label="Okudum işareti">✓</button><button data-pl="${g}" aria-label="Bu ayetten dinle">▶</button><span class="lsn">🎧 dinlendi</span></div></div>`}
-  h+=`<div class="rdn">${s>0?`<button class="btn g" data-su="${s-1}">‹ ${SURE[s-1]}</button>`:'<span></span>'}${s<113?`<button class="btn" data-su="${s+1}">Sonraki: ${SURE[s+1]} ›</button>`:''}</div><p class="note">Arapça metin ve meal: quran-json (CC BY 4.0). Ses: Mişari Raşid el-Afasi, everyayah.com.</p>`;
+    h+=`<div class="ay" id="rv${g}" data-g="${g}"><div class="ar">${wSpans(KUR[s][i][0])}\u00a0﴿${(i+1).toLocaleString('ar-EG')}﴾</div><p class="ml">${i+1}. ${esc(KUR[s][i][1])}</p><div class="ayb"><button data-rd="${g}" aria-label="Okudum işareti">✓</button><button data-pl="${g}" aria-label="Bu ayetten dinle">▶</button><span class="lsn">🎧 dinlendi</span></div></div>`}
+  h+=`<div class="rdn">${s>0?`<button class="btn g" data-su="${s-1}">‹ ${SURE[s-1]}</button>`:'<span></span>'}${s<113?`<button class="btn" data-su="${s+1}">Sonraki: ${SURE[s+1]} ›</button>`:''}</div><p class="note">Arapça metin ve meal: quran-json (CC BY 4.0). Ses: Mişari Raşid el-Afasi, everyayah.com. Kelime zamanları: quran-align (CC BY 4.0).</p>`;
   $('rdB').innerHTML=h;rdScroll(0);rdMarks()}
-function rdMarks(){if(rd.hidden||rdS<0)return;$('rdB').querySelectorAll('.ay').forEach(e=>{const g=+e.dataset.g,r=bGet(BT.r,g),l=bGet(BT.l,g);e.classList.toggle('rd',!!r);e.classList.toggle('ls',!!l);e.querySelector('[data-rd]').setAttribute('aria-pressed',!!r);e.classList.toggle('now',AF.on&&AF.g===g)});$('rdB').classList.toggle('follow',AF.on&&AF.play&&sOfG(AF.g)===rdS)}
+function rdMarks(){if(rd.hidden||rdS<0)return;rdJuz(rdJg>=SOFF[rdS]&&rdJg<SOFF[rdS]+AYC[rdS]?rdJg:SOFF[rdS]);$('rdB').querySelectorAll('.ay').forEach(e=>{const g=+e.dataset.g,r=bGet(BT.r,g),l=bGet(BT.l,g);e.classList.toggle('rd',!!r);e.classList.toggle('ls',!!l);e.querySelector('[data-rd]').setAttribute('aria-pressed',!!r);e.classList.toggle('now',AF.on&&AF.g===g)});$('rdB').classList.toggle('follow',AF.on&&AF.play&&sOfG(AF.g)===rdS)}
 $('rdB').onclick=e=>{const b=e.target.closest('button');if(!b){$('rdSet').hidden=true;rdChrome(rd.classList.contains('clean'));return}rdTouch=Date.now();const d=b.dataset;
   if(d.rd!=null){const g=+d.rd,v=!bGet(BT.r,g),s=sOfG(g);mark('r',g,g+1,v);rdMarks();
     if(v&&bCount(BT.r,...sureRange(s))===AYC[s]&&s<113)hToast(SURE[s]+' Suresi tamam ✓ Sırada '+SURE[s+1]);return}
@@ -1425,6 +1445,7 @@ $('rdB').onclick=e=>{const b=e.target.closest('button');if(!b){$('rdSet').hidden
 // yazı boyutu, sayfa rengi, tam ekran
 function rdView(){const o=H.opt;o.fs=o.fs||30;rd.style.setProperty('--fs',o.fs+'px');rd.style.setProperty('--ms',Math.round(Math.max(14,o.fs*.55))+'px');rd.dataset.pp=o.pp||'';
   $('fsV').textContent=o.fs;$('rdB').classList.toggle('noml',!o.meal);$('rdMl').textContent=o.meal?'Açık':'Kapalı';$('rdMl').classList.toggle('on',!!o.meal);document.querySelectorAll('#rdPp button').forEach(b=>b.classList.toggle('on',b.dataset.pp===(o.pp||'')))}
+const rdPad=()=>$('rdJz').offsetHeight+$('rdTop').offsetHeight+8;
 function rdImm(v){try{window.Android&&Android.readMode&&Android.readMode(v)}catch(e){}}
 function rdChrome(v){rd.classList.toggle('clean',!v)}
 let rdHt=0;function rdHideSoon(){clearTimeout(rdHt);rdHt=setTimeout(()=>{if(AF.play&&!rd.hidden&&$('rdSet').hidden&&$('rdTmH').hidden&&$('afOpt').hidden){rdChrome(0);if(!ld('ipucu',0)){sv('ipucu',1);hToast('Düğmeler için ekrana dokun')}}},4000)}
@@ -1432,11 +1453,11 @@ let rdSc=0,rdY=0,rdAuto=0;
 function rdScroll(y,smooth){rdAuto=Date.now()+900;$('rdB').scrollTo({top:Math.max(0,y),behavior:smooth?'smooth':'auto'})}
 $('rdB').addEventListener('scroll',()=>{const y=$('rdB').scrollTop,d=y-rdY;rdY=y;rdTouch=Date.now();if(Date.now()>rdAuto&&$('rdSet').hidden&&$('rdTmH').hidden){if(d>6&&y>60)rdChrome(0);else if(d<-6||y<30)rdChrome(1)}
   clearTimeout(rdSc);rdSc=setTimeout(()=>{const e=rdTopEl();if(e)rdHead(+e.dataset.g)},200)});
-function rdTopEl(){const line=$('rdB').getBoundingClientRect().top+(rd.classList.contains('clean')?40:$('rdTop').offsetHeight+30);for(const e of $('rdB').querySelectorAll('.ay'))if(e.getBoundingClientRect().bottom>line)return e;return null}
+function rdTopEl(){const line=$('rdB').getBoundingClientRect().top+(rd.classList.contains('clean')?60:rdPad()+22);for(const e of $('rdB').querySelectorAll('.ay'))if(e.getBoundingClientRect().bottom>line)return e;return null}
 $('rdAa').onclick=()=>{$('rdSet').hidden=!$('rdSet').hidden;$('rdTmH').hidden=true};
 $('rdSet').onclick=e=>{const b=e.target.closest('button');if(!b)return;const keep=rdTopEl();
   if(b.dataset.fs)H.opt.fs=Math.max(22,Math.min(58,(H.opt.fs||30)+4*b.dataset.fs));else if(b.dataset.pp!=null)H.opt.pp=b.dataset.pp;else if(b.id==='rdMl')H.opt.meal=H.opt.meal?0:1;else return;
-  hSave();rdView();if(keep)rdScroll(keep.offsetTop-$('rdTop').offsetHeight-8)};
+  hSave();rdView();if(keep)rdScroll(keep.offsetTop-rdPad())};
 $('rdX').onclick=rdClose;
 $('rdTm').onclick=()=>{$('rdTmH').hidden=!$('rdTmH').hidden;$('rdSet').hidden=true;tmRender()};
 // okuma süresi: okuma ekranı açık, ses çalmıyor ve son 3 dakikada dokunulmuşsa
@@ -1507,8 +1528,9 @@ $('afPl').onclick=afToggle;$('afPr').onclick=()=>afStep(-1);$('afNx').onclick=()
 // telefonda çalma arka planda sürer; dinlenen ayetler buradan toplanır
 function afPoll(){if(!afNative())return;let st;try{st=JSON.parse(Android.afState())}catch(e){return}
   if(st.ms)addListenSec(Math.round(st.ms/1000));if(st.done&&st.done.length)afDone(st.done);
-  if(st.g>=0){const moved=st.g!==AF.g;AF.on=!!st.on;AF.g=st.g;AF.play=!!st.play;AF.pos=st.pos||0;AF.dur=st.dur||0;AF.err=st.err||'';H.pos={g:st.g,ms:Math.floor((st.pos||0)*1000)};if(moved){sv('h2',H);afFollow()}afUI(true)}else{AF.on=false;AF.play=false;afUI(true)}}
-setInterval(()=>{if(document.hidden)return;afPoll();if(!rd.hidden&&!$('afOpt').hidden&&$('dlSt'))afOptRender()},700);
+  if(st.g>=0){const moved=st.g!==AF.g;AF.on=!!st.on;AF.g=st.g;AF.play=!!st.play;AF.pos=st.pos||0;if(AF.pos!==AF.raw||moved){AF.raw=AF.pos;AF.at=Date.now()}if(!AF.play)AF.at=Date.now();AF.dur=st.dur||0;AF.err=st.err||'';H.pos={g:st.g,ms:Math.floor((st.pos||0)*1000)};if(moved){sv('h2',H);afFollow()}afUI(true)}else{AF.on=false;AF.play=false;afUI(true)}}
+setInterval(()=>{if(document.hidden)return;if(!afNative()||rd.hidden||!AF.play)afPoll();if(!rd.hidden&&!$('afOpt').hidden&&$('dlSt'))afOptRender()},700);
+setInterval(()=>{if(!document.hidden&&!rd.hidden&&AF.play&&afNative())afPoll()},250);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hSave()}else{afPoll();tmTick();hatRefresh()}});
 
 // ---- geri sayım sayacı (gerçek saat damgasıyla; arka planda ve kilitliyken doğru kalır)
@@ -1603,7 +1625,7 @@ function renderSet(){const S=set();
   <div class="row"><a class="btn ytb" style="flex:1;margin:0" href="https://www.youtube.com/@dijital_dervis" target="_blank" rel="noopener">Kanala git</a></div>
   <h3>Hakkında</h3>
   ${isApp()&&Android.appVersion?`<div class="set" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>Sürüm <b>${esc(Android.appVersion())}</b><br><small class="mut" id="upMsg">${esc(upState||'Yeni sürümler internet varken kendiliğinden iner.')}</small></span><button class="btn g" id="upBtn" style="flex:none">Güncellemeyi denetle</button></div>`:''}
-  <p class="note" style="margin:4px 0">Ezan sesi: Muhammed Fatih Özyurt<br>Kur'an sesi: Mişari Raşid el-Afasi (everyayah.com)<br>Arapça metin ve Türkçe meal: quran-json (CC BY 4.0)<br>Sayfa ve cüz bilgisi: quran-meta (MIT)<br>İl ve ilçe koordinatları: Harita Genel Müdürlüğü verisi<br>Vakitler Diyanet ölçütleriyle cihazda hesaplanır.<br><a href="https://claude.ai/artifact/UpbJKSCyCaiSFKh4Lc6Rtb" target="_blank" rel="noopener" style="color:var(--acc2);font-weight:700">Gizlilik politikası</a></p>
+  <p class="note" style="margin:4px 0">Ezan sesi: Muhammed Fatih Özyurt<br>Kur'an sesi: Mişari Raşid el-Afasi (everyayah.com)<br>Arapça metin ve Türkçe meal: quran-json (CC BY 4.0)<br>Sayfa ve cüz bilgisi: quran-meta (MIT)<br>Kelime zamanları: quran-align (CC BY 4.0)<br>İl ve ilçe koordinatları: Harita Genel Müdürlüğü verisi<br>Vakitler Diyanet ölçütleriyle cihazda hesaplanır.<br><a href="https://claude.ai/artifact/UpbJKSCyCaiSFKh4Lc6Rtb" target="_blank" rel="noopener" style="color:var(--acc2);font-weight:700">Gizlilik politikası</a></p>
   ${isApp()?'<div class="row" style="margin-top:12px"><button class="btn g" id="permBtn">İzinleri kontrol et</button><button class="btn g" id="testBtn">Deneme bildirimi</button></div>':''}
   <div class="sig">Designed ByNoKTa</div>`}
 $('setList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=ld('set',{});s.n=s.n||{};
