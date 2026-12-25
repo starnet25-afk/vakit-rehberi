@@ -272,6 +272,8 @@ h3.gh{font-size:15px;color:var(--mut);margin:16px 0 8px;font-weight:500}
 .pgt{direction:rtl;text-align:justify;text-align-last:center;font-family:'Amiri Quran',Amiri,serif;font-size:var(--pfs);line-height:2.05}.pgt .ay{display:inline;padding:0;border:0;background:none;opacity:1;transition:none}.pgt .ay.now{background:color-mix(in srgb,#e9b949 28%,transparent);border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
  #rdr[data-v=page] .sbn{margin:3px 0 5px;padding:3px}#rdr[data-v=page] .sbn div{display:flex;flex-direction:row-reverse;justify-content:center;align-items:center;gap:10px;width:88%;padding:0 8px}#rdr[data-v=page] .sbn b{font-size:16px;line-height:1.75}#rdr[data-v=page] .sbn small{font-size:11px}
 .pgf{padding-right:58px;display:flex;justify-content:space-between;gap:8px;margin:8px 0 4px}.pgf .btn{min-height:38px;font-size:13.5px;padding:0 12px}
+.bml{margin:0 0 10px;border:1px solid var(--line);border-radius:14px;padding:4px 12px}.bml summary{padding:8px 0;font-weight:700;cursor:pointer}.bmr{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}.bmg{flex:1;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:8px 0;min-height:44px}.bmg small{display:block;opacity:.7;font-size:12px}.bmx{background:none;border:0;color:inherit;opacity:.6;font-size:16px;min-width:40px;min-height:40px}
+.ay.bm .rz{background:radial-gradient(circle,#c62828 0 56%,#ffe0dc 57% 63%,transparent 64%),repeating-conic-gradient(#c62828 0 12deg,#ef8a80 12deg 24deg)}#rdB>.ay.bm{box-shadow:inset 3px 0 0 #c62828}.ayb [data-bm][aria-pressed=true]{background:#c62828;border-color:#c62828}.ay.fl,.pgt .ay.fl{background:color-mix(in srgb,#e0463c 24%,transparent);border-radius:6px}
 </style>
 </head>
 <body>
@@ -1257,7 +1259,7 @@ const bDec=s=>{const b=bNew();try{const x=atob(s||'');for(let i=0;i<x.length&&i<
 const bCount=(b,from=0,to=AYT)=>{let n=0;for(let g=from;g<to;g++)n+=bGet(b,g);return n};
 const bNext=b=>{for(let g=0;g<AYT;g++)if(!bGet(b,g))return g;return AYT};
 
-const H_DEF=()=>({v:2,r:{no:1,st:Date.now(),b:''},l:{no:1,st:Date.now(),b:''},done:[],log:{},side:[],
+const H_DEF=()=>({v:2,r:{no:1,st:Date.now(),b:''},l:{no:1,st:Date.now(),b:''},done:[],log:{},side:[],marks:[],
   plan:{goal:0,gst:0,start:0,end:0,pages:0,min:0,rem:1},opt:{rate:1,rep:'none',an:1,as:1,meal:1,cut:0,auto:0,min:15},view:'r',list:'s'});
 function hLoad(){const x=ld('h2',null);if(x&&x.v===2){const d=H_DEF();x.plan=Object.assign(d.plan,x.plan);x.opt=Object.assign(d.opt,x.opt);return Object.assign(d,x)}
   const h=H_DEF(),old=ld('hatim',null); // eski tik kayıtları DİNLEME'ye aktarılır; eski anahtar silinmez
@@ -1392,6 +1394,11 @@ function hCongrats(rec){let m=$('hModal');if(!m){m=document.createElement('div')
 async function hShareCard(rec,msgEl){try{const url=await makeCard('hatim',[`Elhamdülillah, ${rec.no}. hatmimi ${rec.t==='r'?'okuyarak':'dinleyerek'} tamamladım. Rabbim kabul eylesin.`,fmtMs(rec.s)+' – '+fmtMs(rec.e)+' · '+(rec.days||1)+' günde']);
   if(window.Android&&Android.sharePng)Android.sharePng(url.slice(url.indexOf(',')+1),'hatim');else{$('cardImg').src=url;$('cardModal').classList.add('on')}}catch(e){if(msgEl)msgEl.textContent='Belge oluşturulamadı.';else hToast('Belge oluşturulamadı.')}}
 
+// ---- ayraçlar
+const bmHas=g=>H.marks.some(m=>m.g===g);
+function bmToggle(g){const on=!bmHas(g);if(on)H.marks.unshift({g,t:Date.now()});else H.marks=H.marks.filter(m=>m.g!==g);hSave();const [s,i]=sa(g);hToast(on?'🔖 Ayraç kondu: '+SURE[s]+' '+(i+1):'Ayraç kaldırıldı');if(!rd.hidden)rdMarks();afList()}
+const bmRows=()=>H.marks.map(m=>{const [s,i]=sa(m.g);return`<div class="bmr"><button class="bmg" data-go="${m.g}"><b>🔖 ${SURE[s]} ${i+1}</b><small>sayfa ${pageOf(m.g)+1} · cüz ${juzOf(m.g)+1}</small></button><button class="bmx" data-bm="${m.g}" aria-label="${SURE[s]} ${i+1} ayracını sil">✕</button></div>`}).join('');
+
 // ---- yedekleme
 function bkData(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('vr_')&&k!=='vr_bk_prev')d[k]=localStorage.getItem(k)}return JSON.stringify({app:'vakit-rehberi',v:1,date:new Date().toISOString(),data:d})}
 const bkMsg=m=>{const e=$('bkMsg');if(e)e.textContent=m;else hToast(m)};
@@ -1412,7 +1419,7 @@ window.vrRestore=vrRestore;window.vrBackupDone=ok=>bkMsg(ok?'Yedek kaydedildi �
 let rdS=-1,rdTouch=0;
 const rdFirst=s=>{const [a,z]=sureRange(s);for(let g=a;g<z;g++)if(!bGet(BT.r,g))return g;return a};
 const rd=document.createElement('div');rd.id='rdr';rd.hidden=true;
-rd.innerHTML=`<div id="rdJz"><div><b id="jzT"></b><span id="jzP"></span></div><i><em id="jzB"></em></i></div><div id="rdTop"><div class="rdh"><button id="rdX" aria-label="Kapat">‹</button><div id="rdT"></div><button id="rdTm" aria-label="Sayaç">⏱</button><button id="rdAa" aria-label="Görünüm ayarları">Aa</button></div>
+rd.innerHTML=`<div id="rdJz"><div><b id="jzT"></b><span id="jzP"></span></div><i><em id="jzB"></em></i></div><div id="rdTop"><div class="rdh"><button id="rdX" aria-label="Kapat">‹</button><div id="rdT"></div><button id="rdTm" aria-label="Sayaç">⏱</button><button id="rdBm" aria-label="Ayraçlar">🔖</button><button id="rdAa" aria-label="Görünüm ayarları">Aa</button></div>
 <div class="seg" id="rdV"><button data-rv="page">Tam sayfa</button><button data-rv="meal">Mealli</button></div>
 <div id="rdSet" hidden><div class="ol"><span>Yazı boyutu</span><span class="fsz"><button data-fs="-1" aria-label="Küçült">A−</button><b id="fsV"></b><button data-fs="1" aria-label="Büyüt">A+</button></span></div>
 <div class="ol"><span>Sayfa rengi</span><span class="chips2" id="rdPp"><button data-pp="">Beyaz</button><button data-pp="sepya">Sepya</button><button data-pp="gece">Gece</button></span></div></div><div class="tmHost" id="rdTmH" hidden></div></div><div id="rdB"></div>
@@ -1458,7 +1465,7 @@ function rdRender(s){rdS=s;rdP=-1;wOff();const [a,z]=sureRange(s);let h=sureHead
   for(let g=a;g<z;g++){const i=g-a,p=pageOf(g),j=juzOf(g);
     if(j!==jz){if(jz>=0||g===JZ[j])h+=`<div class="sep jz">${j+1}. cüz</div>`;jz=j}
     if(p!==pg){h+=`<div class="sep"><span>Sayfa ${p+1}</span><button data-pg="${p}">Sayfayı okudum</button></div>`;pg=p}
-    h+=`<div class="ay" id="rv${g}" data-g="${g}"><div class="ar">${arTxt(s,i)}</div><p class="ml">${i+1}. ${esc(KUR[s][i][1])}</p><div class="ayb"><button data-rd="${g}" aria-label="Okudum işareti">✓</button><button data-pl="${g}" aria-label="Bu ayetten dinle">▶</button><span class="lsn">🎧 dinlendi</span></div></div>`}
+    h+=`<div class="ay" id="rv${g}" data-g="${g}"><div class="ar">${arTxt(s,i)}</div><p class="ml">${i+1}. ${esc(KUR[s][i][1])}</p><div class="ayb"><button data-rd="${g}" aria-label="Okudum işareti">✓</button><button data-pl="${g}" aria-label="Bu ayetten dinle">▶</button><button data-bm="${g}" aria-label="Ayraç koy">🔖</button><span class="lsn">🎧 dinlendi</span></div></div>`}
   h+=`<div class="rdn">${s>0?`<button class="btn g" data-su="${s-1}">‹ ${SURE[s-1]}</button>`:'<span></span>'}${s<113?`<button class="btn" data-su="${s+1}">Sonraki: ${SURE[s+1]} ›</button>`:''}</div>${SRC}`;
   $('rdB').innerHTML=h;rdScroll(0);rdMarks()}
 // tam sayfa (mealsiz): Medine mushafının sayfa sayfa düzeni
@@ -1487,10 +1494,16 @@ $('nvR').onchange=()=>rdJump(pgStart(+$('nvR').value));
 $('nvP').onchange=()=>rdJump(pgStart(+$('nvP').value));
 $('nvJ').onchange=()=>rdJump(JZ[+$('nvJ').value]);
 // ayete dokununca küçük menü
-function rdPop(g){const [s,i]=sa(g),m=$('rdPop');m.hidden=false;m.innerHTML=`<b>${SURE[s]} ${i+1}</b><p>${esc(KUR[s][i][1])}</p><div class="row"><button class="btn" data-pl="${g}">▶ Buradan dinle</button><button class="btn g" data-upto="${g}">✓ Buraya kadar okudum</button></div>`}
-$('rdPop').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('rdPop').hidden=true;if(b.dataset.pl!=null)afPlayFrom(+b.dataset.pl);else{const g=+b.dataset.upto;mark('r',pgStart(pageOf(g)),g+1,1);rdMarks();hToast('Okundu olarak işaretlendi ✓')}};
-function rdMarks(){if(rd.hidden||rdS<0)return;rdJuz($('rv'+rdJg)?rdJg:rdP>=0?PG[rdP]:SOFF[rdS]);$('rdB').querySelectorAll('.ay').forEach(e=>{const g=+e.dataset.g,r=bGet(BT.r,g),l=bGet(BT.l,g);e.classList.toggle('rd',!!r);e.classList.toggle('ls',!!l);const q=e.querySelector('[data-rd]');if(q)q.setAttribute('aria-pressed',!!r);e.classList.toggle('now',AF.on&&AF.g===g)});$('rdB').classList.toggle('follow',AF.on&&AF.play&&!rdPg()&&!!$('rv'+AF.g))}
+function rdPop(g){const [s,i]=sa(g),m=$('rdPop');m.hidden=false;m.innerHTML=`<b>${SURE[s]} ${i+1}</b><p>${esc(KUR[s][i][1])}</p><div class="row"><button class="btn" data-pl="${g}">▶ Buradan dinle</button><button class="btn g" data-upto="${g}">✓ Buraya kadar okudum</button></div><div class="row"><button class="btn g" data-bm="${g}">🔖 ${bmHas(g)?'Ayracı kaldır':'Ayraç koy'}</button></div>`}
+// ayraca git: ayeti kısaca vurgula
+function bmFlash(g){const e=$('rv'+g);if(e){e.classList.add('fl');setTimeout(()=>e.classList.remove('fl'),2500)}}
+async function bmOpen(g){await rdOpen(g);requestAnimationFrame(()=>bmFlash(g))}
+function bmPanel(){const m=$('rdPop');m.hidden=false;m.innerHTML=`<b>Ayraçlarım</b>${bmRows()||'<p>Henüz ayraç yok. Ayraç koymak için ayete dokunun (tam sayfa) ya da ayetin altındaki 🔖 düğmesine basın (mealli).</p>'}<div class="row"><button class="btn g" data-x="1">Kapat</button></div>`}
+$('rdBm').onclick=()=>{$('rdSet').hidden=true;$('rdTmH').hidden=true;if($('rdPop').hidden)bmPanel();else $('rdPop').hidden=true};
+$('rdPop').onclick=e=>{const b=e.target.closest('button');if(!b)return;const inList=!!$('rdPop').querySelector('[data-x]');$('rdPop').hidden=true;if(b.dataset.x)return;if(b.dataset.bm!=null){bmToggle(+b.dataset.bm);if(inList)bmPanel();return}if(b.dataset.go!=null){const g=+b.dataset.go;rdJump(g);requestAnimationFrame(()=>requestAnimationFrame(()=>bmFlash(g)));return}if(b.dataset.pl!=null)afPlayFrom(+b.dataset.pl);else{const g=+b.dataset.upto;mark('r',pgStart(pageOf(g)),g+1,1);rdMarks();hToast('Okundu olarak işaretlendi ✓')}};
+function rdMarks(){if(rd.hidden||rdS<0)return;rdJuz($('rv'+rdJg)?rdJg:rdP>=0?PG[rdP]:SOFF[rdS]);$('rdB').querySelectorAll('.ay').forEach(e=>{const g=+e.dataset.g,r=bGet(BT.r,g),l=bGet(BT.l,g);e.classList.toggle('rd',!!r);e.classList.toggle('ls',!!l);const bm=bmHas(g);e.classList.toggle('bm',bm);const k=e.querySelector('[data-bm]');if(k)k.setAttribute('aria-pressed',bm);const q=e.querySelector('[data-rd]');if(q)q.setAttribute('aria-pressed',!!r);e.classList.toggle('now',AF.on&&AF.g===g)});$('rdB').classList.toggle('follow',AF.on&&AF.play&&!rdPg()&&!!$('rv'+AF.g))}
 $('rdB').onclick=e=>{const b=e.target.closest('button');if(!b){const a=rdPg()&&e.target.closest('.ay');$('rdSet').hidden=true;if(a){rdPop(+a.dataset.g);return}if(!$('rdPop').hidden){$('rdPop').hidden=true;return}rdChrome(rd.classList.contains('clean'));return}rdTouch=Date.now();const d=b.dataset;
+  if(d.bm!=null){bmToggle(+d.bm);return}
   if(d.pp2!=null){rdTurn(+d.pp2);return}
   if(d.pgn!=null){const [a,z]=pageRange(+d.pgn);mark('r',a,z,1);hToast('Sayfa '+(+d.pgn+1)+' okundu ✓');if(+d.pgn<603)rdTurn(1);else rdMarks();return}
   if(d.rd!=null){const g=+d.rd,v=!bGet(BT.r,g),s=sOfG(g);mark('r',g,g+1,v);rdMarks();
@@ -1633,12 +1646,15 @@ function afList(){const e=$('khAf');if(!e||$('khPane').hidden)return;const g=Mat
   e.innerHTML=`<div class="qhero"><small>KALDIĞIN YER</small><div class="qn"><b>${SURE[s]}</b><span class="ar">${SAR[s]}</span></div><span>${a+1}. ayet · sayfa ${pageOf(g)+1} · cüz ${juzOf(g)+1}</span>
     <div class="row"><button class="btn" data-play="${g}">▶ Dinle ve takip et</button><button class="btn qg" data-read="${g}">📖 Oku</button></div>
     <div class="qbars"><span>Okuma ${pctTxt(rn/AYT*100)}</span>${bar(rn/AYT*100)}<span>Dinleme ${pctTxt(ln/AYT*100)}</span>${bar(ln/AYT*100)}</div></div>
+  ${H.marks.length?`<details class="bml"${H.bmo?' open':''} id="bmD"><summary>🔖 Ayraçlarım (${H.marks.length})</summary>${bmRows()}</details>`:''}
   <input id="qQ" class="kin" placeholder="Sure adı ya da numarası…" autocomplete="off"><div class="ql" id="qList"></div>`;
-  $('qQ').value=q;$('qQ').oninput=qList;qList()}
+  $('qQ').value=q;$('qQ').oninput=qList;qList();const D=$('bmD');if(D)D.ontoggle=()=>{H.bmo=D.open?1:0;hSave()}}
 function qList(){const q=kN($('qQ').value.trim());
   $('qList').innerHTML=SURE.map((n,i)=>{if(q&&!kN(n).includes(q)&&String(i+1)!==q)return'';const [x,z]=sureRange(i),r=bCount(BT.r,x,z),l=bCount(BT.l,x,z);
     return`<div class="qi"><button class="qm" data-read="${x}"><em>${i+1}</em><span><b>${n}</b><small>${MEK[i]?'Mekke':'Medine'} · ${AYC[i]} ayet${r===AYC[i]?' · 📖✓':r?' · 📖 %'+Math.floor(r/AYC[i]*100):''}${l===AYC[i]?' · 🎧✓':l?' · 🎧 %'+Math.floor(l/AYC[i]*100):''}</small></span><i class="ar">${SAR[i]}</i></button><button class="qp" data-play="${x}" aria-label="${n} suresini dinle">▶</button></div>`}).join('')||'<p class="note">Bu adda sure yok.</p>'}
 $('khAf').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.bm!=null){bmToggle(+d.bm);return}
+  if(d.go!=null){bmOpen(+d.go);return}
   if(d.read!=null){rdOpen(+d.read);return}
   if(d.play!=null){const g=+d.play;rdOpen(g);afPlayFrom(g,H.pos&&H.pos.g===g?H.pos.ms:0)}};
 if($('rdTmH'))$('rdTmH').hidden=true;
