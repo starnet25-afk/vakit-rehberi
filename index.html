@@ -367,18 +367,18 @@ h3.gh{font-size:15px;color:var(--mut);margin:16px 0 8px;font-weight:500}
 <!-- KUR'AN -->
 <section class="view" id="v-kuran">
   <div class="sec">
-    <div class="card kcard">
+    <div class="card kcard" hidden>
       <div class="kp" id="kWrap"><div id="kPl" class="kpoff">Yükleniyor…</div></div>
       <p style="margin:0 0 8px;font-weight:700" id="kNow"></p>
       <div class="row"><button class="btn g" id="kPrev" aria-label="Önceki" style="min-width:64px">⏮</button><button class="btn" id="kPlay" style="flex:1">▶ Dinle</button><button class="btn g" id="kNext" aria-label="Sonraki" style="min-width:64px">⏭</button><button class="btn g" id="kFs" aria-label="Tam ekran, yan çevir" style="min-width:56px">⛶</button></div>
     </div>
-    <div class="seg seg4" id="kSeg"><button data-s="m" class="on">Meal</button><button data-s="h">Tüm Kur'an</button><button data-s="a">Ayet ara</button><button data-s="t">Hatim</button></div>
-    <div id="kmPane">
+    <div class="seg seg4" id="kSeg"><button data-s="h" class="on">Kur'an</button><button data-s="m">Meal</button><button data-s="a">Ayet ara</button><button data-s="t">Hatim</button></div>
+    <div id="kmPane" hidden>
       <p class="note" style="margin-top:0">Sure sure Türkçe meal (toplam yaklaşık 21 saat). Sağdaki süreler her surenin dinleme süresidir. Sure bitince sıradaki başlar, kaldığın yer hatırlanır. Kayıtlar YouTube'daki "Kuran-ı Kerim Meâli" listesinden.</p>
       <input id="kQ" class="kin" placeholder="Sure ara…" autocomplete="off">
       <div class="kl" id="kList"></div>
     </div>
-    <div id="khPane" hidden><div id="khAf"></div></div>
+    <div id="khPane"><div id="khAf"></div></div>
     <div id="ktPane" hidden></div>
     <div id="kaPane" hidden>
       <input id="kaQ" class="kin" placeholder="Kelime, Arapça, sure adı/no ya da 2:255" autocomplete="off" inputmode="search">
@@ -1154,7 +1154,7 @@ function kList(){const q=kN($('kQ').value||'');
   $('kList').innerHTML=SURE.map((n,i)=>(!q||kN(n).includes(q)||String(i+1)===q)?`<button data-i="${i}" class="${i===kSt.i?'on':''}"><em>${i+1}</em><span>${n} Suresi${i===kSt.i&&kSt.t>5?'<small style="display:block;margin:0;color:var(--acc2)">kaldığın yer '+mmss(kSt.t)+'</small>':''}</span><small>${dk(KDUR[i])}</small></button>`:'').join('')}
 const hms=t=>{t=Math.floor(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 function kNowTxt(t){$('kNow').innerHTML=esc((kSt.i+1)+'. '+SURE[kSt.i]+' Suresi meali')+(t?'<br><small class="mut" style="font-weight:400">'+esc(t)+'</small>':'')}
-function kOpen(){kList();kNowTxt();if(kApi)return;
+function kOpen(){kList();kNowTxt();afList();if(kApi)return;
   if(!navigator.onLine){$('kPl').textContent='İnternet bağlantısı yok. Bağlanınca bu sayfayı yeniden aç. Ayet arama internetsiz çalışır.';return}
   kApi=true;window.onYouTubeIframeAPIReady=kMake;const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';
   sc.onerror=()=>{kApi=false;$('kPl').textContent='Oynatıcı yüklenemedi. İnternet bağlantını kontrol et.'};document.head.appendChild(sc)}
