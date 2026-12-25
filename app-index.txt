@@ -226,6 +226,29 @@ details.dc[open]{padding-bottom:14px}
 h3.gh{font-size:15px;color:var(--mut);margin:16px 0 8px;font-weight:500}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .sig{text-align:center;font-size:12px;letter-spacing:.06em;opacity:.6;margin:18px 0 6px}
+.noscroll{overflow:hidden}
+#rdr{position:fixed;inset:0;z-index:8;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}#rdr[hidden]{display:none}
+.rdh{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--card)}.rdh button{border:0;background:var(--line);color:var(--ink);border-radius:12px;min-width:44px;min-height:44px;font-size:15px;font-weight:700}#rdX{font-size:28px}#rdT{flex:1;min-width:0}#rdT small{display:block;color:var(--mut)}
+#rdTmH{padding:8px 12px 0}#rdTmH .card{margin-bottom:0}
+#rdB{flex:1;overflow-y:auto;padding:10px 14px 20px;max-width:720px;width:100%;margin:0 auto;box-sizing:border-box}
+.bsm{text-align:center;font-size:24px;color:var(--acc2)}
+.sep{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 6px;font-size:13px;color:var(--mut);border-top:1px dashed var(--line);padding-top:8px}.sep button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:6px 12px;min-height:36px;font-size:13px}.sep.jz{justify-content:center;color:var(--acc2);font-weight:800;border:0}
+.ay{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}.ay.rd{border-color:#1e9e5a}.ay.now{outline:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}.ay .ar{font-family:'Amiri Quran',Amiri,serif;font-size:26px;line-height:2;margin:2px 0}.ay p{margin:6px 0 8px}.noml .ml{display:none}
+.ayb{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ayb button{border:0;background:var(--line);color:var(--ink);border-radius:10px;padding:0 12px;min-height:38px;font-size:14px}.ay.rd [data-rd]{background:#1e9e5a;color:#fff}.lsn{display:none;font-size:13px;color:#2fb6a3;font-weight:700}.ay.ls .lsn{display:inline}
+.rdn{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
+#afBar{border-top:1px solid var(--line);background:var(--card);padding:6px 8px calc(8px + env(safe-area-inset-bottom))}#afInfo{font-size:13px;text-align:center;margin-bottom:4px}.afb{display:flex;justify-content:center;gap:6px}.afb button{flex:1;max-width:64px;border:0;background:var(--line);color:var(--ink);border-radius:12px;min-height:46px;font-size:15px;font-weight:700}.afb .big{background:var(--acc);color:#1b1406;font-size:20px;max-width:84px}
+#afOpt{padding:8px 4px 0;max-width:520px;margin:0 auto}.ol{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:14px}
+.chips2{display:flex;flex-wrap:wrap;gap:6px}.chips2 button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:0 12px;min-height:36px;font-size:14px}.chips2 button.on{background:var(--acc);border-color:var(--acc);color:#1b1406;font-weight:700}
+.rings{display:flex;justify-content:space-around}.rg{width:132px;height:132px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:14.5px;margin-bottom:10px}.kv span{color:var(--mut)}.kv b{text-align:right}
+.hg button{border:1px solid var(--line)}
+.hr .st2{display:flex;gap:14px;font-size:13px;color:var(--mut);margin-top:2px}.hr .st2 em{font-style:normal}.hr .st2 em.ok{color:#2e9e62;font-weight:800}.hr .nm{display:block;width:100%}.hr .nm small{display:inline}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.act .btn{min-height:40px;font-size:14px;padding:0 8px}
+.hx{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.pf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.pf label{font-size:13px;color:var(--mut);min-width:0}.pf input,.tmIn{display:block;width:100%;min-width:0;box-sizing:border-box;font:inherit;font-size:16px;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.tm small{color:var(--mut);font-weight:700;letter-spacing:.06em}.tm .chips2{margin-top:6px}.tmr{display:flex;align-items:center;gap:8px}.tmr>div{flex:1}.tmr b{display:block;font-size:30px;font-variant-numeric:tabular-nums}
+.chk{display:flex;gap:8px;align-items:center;font-size:13.5px;margin-top:8px}.chk input{width:auto;flex:none;margin:0}.tm .row .tmIn{flex:1}.tm .row .btn{flex:none}
+#tmPill{position:fixed;right:10px;bottom:84px;z-index:7;border:1px solid var(--acc);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font-weight:800;font-variant-numeric:tabular-nums}#tmPill[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -346,13 +369,17 @@ h3.gh{font-size:15px;color:var(--mut);margin:16px 0 8px;font-weight:500}
       <div class="kl" id="kList"></div>
     </div>
     <div id="khPane" hidden>
+      <div class="seg" id="khSrc"><button data-k="v" class="on">Tek parça video</button><button data-k="a">Afasi · 114 sure</button></div>
+      <div id="khAf" hidden></div>
+      <div id="khVid">
       <p class="note" style="margin-top:0">114 sure kesintisiz Arapça tilavet (yaklaşık 20 saat, tam hatim). Sağdaki süreler her bölümün uzunluğudur. Bir bölüme dokununca oradan başlar, kaldığın yer hatırlanır. Kayıt: YouTube, "fussilet Kuran Merkezi".</p>
       <button class="btn" id="khCont" style="width:100%;margin-bottom:10px">▶ Kaldığın yerden devam et</button>
       <div class="kl" id="khList"></div>
+      </div>
     </div>
     <div id="ktPane" hidden></div>
     <div id="kaPane" hidden>
-      <input id="kaQ" class="kin" placeholder="Kelime, sure adı ya da 2:255 yaz…" autocomplete="off" inputmode="search">
+      <input id="kaQ" class="kin" placeholder="Kelime, Arapça, sure adı/no ya da 2:255" autocomplete="off" inputmode="search">
       <div class="chips" id="kaChips"></div>
       <p class="note" id="kaInfo">Örnek: "sabır", "Yasin 1", "2:255", "huzur". İnternet gerekmez.</p>
       <div id="kaRes"></div>
@@ -1080,7 +1107,7 @@ function calcZ(){const z={};$('tPaneZ').querySelectorAll('input').forEach(i=>z[i
   $('ftRes').innerHTML=`Fitre: <b>${tl(ft*k)}</b>`+(gn?`<br>Fidye (${gn} gün): <b>${tl(ft*gn)}</b>`:'')}
 $('tPaneZ').addEventListener('input',calcZ);
 $('toZekat').onclick=()=>{show('takip');openAcc('acZek')};
-function vrOpenTo(x){if(x==='kible'){show('kible');return}if(x==='hatim'){show('kuran');kSegGo('t');return}if(x==='takip'){show('takip');openAcc('acHafta')}else if(x==='kehf'){show('zikir');zSeg('d');const d=$('kehfD');if(d){d.open=true;setTimeout(()=>d.scrollIntoView(),50)}}}
+function vrOpenTo(x){if(x==='kible'){show('kible');return}if(x==='hatim'){show('kuran');kSegGo('t');return}if(x==='kuran'){show('kuran');return}if(x==='takip'){show('takip');openAcc('acHafta')}else if(x==='kehf'){show('zikir');zSeg('d');const d=$('kehfD');if(d){d.open=true;setTimeout(()=>d.scrollIntoView(),50)}}}
 window.vrCheckOpen=()=>{try{const o=window.Android&&Android.takeOpen&&Android.takeOpen();if(o)vrOpenTo(o)}catch(e){}};
 function pushKil(){if(!isApp()||!Android.setKil)return;const k=key(now()),c=Object.values(kil[k]||{}).filter(Boolean).length;let last='';for(const d in kil)if(Object.values(kil[d]).some(Boolean)&&d>last)last=d;try{Android.setKil(k,c,last)}catch(e){}}
 
@@ -1136,9 +1163,9 @@ function kOpen(){kList();khList();kNowTxt();if(kApi)return;
   sc.onerror=()=>{kApi=false;$('kPl').textContent='Oynatıcı yüklenemedi. İnternet bağlantını kontrol et.'};document.head.appendChild(sc)}
 function kMake(){const h=kMode==='h';kP=new YT.Player('kPl',{width:'100%',height:'100%',videoId:h?KH:KID[kSt.i],playerVars:{start:Math.floor((h?kH.t:kSt.t)||0),playsinline:1,rel:0,modestbranding:1,fs:1,origin:location.origin},
   events:{onReady:()=>{kReady=true;if(kWant)kP.playVideo();kUI()},onPlaybackQualityChange:()=>{},
-    onStateChange:e=>{if(e.data===1&&kMode==='h'){try{const D=Math.round(kP.getDuration());if(D>60000&&D!==ld('khDur',0)){sv('khDur',D);khList()}}catch(x){}}if(e.data===0&&kMode==='m'){hatAuto(kSt.i,AYC[kSt.i],'meal');kGo(kSt.i+1);return}if(e.data===0&&kMode==='h'){hatAutoH(KHC.length-1,1e9)}if(e.data===1&&kMode==='m'){try{kNowTxt(kP.getVideoData().title)}catch(x){}}kUI()},
+    onStateChange:e=>{if(e.data===1)afPause();if(e.data===1&&kMode==='h'){try{const D=Math.round(kP.getDuration());if(D>60000&&D!==ld('khDur',0)){sv('khDur',D);khList()}}catch(x){}}if(e.data===0&&kMode==='m'){hatAuto(kSt.i,AYC[kSt.i],'meal');kGo(kSt.i+1);return}if(e.data===0&&kMode==='h'){hatAutoH(KHC.length-1,1e9)}if(e.data===1&&kMode==='m'){try{kNowTxt(kP.getVideoData().title)}catch(x){}}kUI()},
     onError:()=>{$('kNow').textContent='Bu kayıt şu an açılamıyor, sonrakine geçebilirsin.'}}});
-  clearInterval(kSave);kSave=setInterval(()=>{if(!kReady||!kP.getCurrentTime||kP.getPlayerState()!==1)return;const t=kP.getCurrentTime();
+  clearInterval(kSave);kSave=setInterval(()=>{if(!kReady||!kP.getCurrentTime||kP.getPlayerState()!==1)return;const t=kP.getCurrentTime();addListenSec(3);
     if(kMode==='h'){const o=khIdx(kH.t),pt=kH.t;kH.t=t;sv('kurH',kH);kNowTxt();if(khIdx(t)!==o){if(t>pt&&t-pt<12)hatAutoH(o,t);khList()}}else{kSt.t=t;sv('kur',kSt)}},3000)}
 function kUI(){const pl=kReady&&kP.getPlayerState&&kP.getPlayerState()===1;$('kPlay').textContent=pl?'❚❚ Duraklat':'▶ Dinle'}
 function kSetMode(m){if(kMode!==m){kMode=m;sv('kurM',m)}}
@@ -1161,7 +1188,12 @@ async function kaLoad(){if(KUR)return KUR;$('kaInfo').textContent='Meal yükleni
 $('kaChips').innerHTML=['sabır','dua','namaz','rahmet','tövbe','anne baba','2:255','Yasin'].map(x=>`<button class="chip" data-q="${x}">${x}</button>`).join('');
 $('kaChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('kaQ').value=b.dataset.q;kaRun()};
 $('kaQ').oninput=()=>{clearTimeout(kaT);kaT=setTimeout(kaRun,250)};
+const arN=(x,d)=>x.replace(/\u0670/g,d).replace(/[\u064B-\u065F\u06D6-\u06ED\u0640\u08D3-\u08FF\u0610-\u061A]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
+let KAR=null;
 function kaFind(q){const R=[];q=q.trim();if(!q)return R;
+  if(/[\u0621-\u064A\u0671]/.test(q)){const n=arN(q,'ا');if(n.length<2)return R;if(!KAR)KAR=KUR.map(x=>x.map(v=>[arN(v[0],''),arN(v[0],'ا')]));
+    for(let s=0;s<114&&R.length<80;s++)for(let i=0;i<KAR[s].length&&R.length<80;i++)if(KAR[s][i][0].includes(n)||KAR[s][i][1].includes(n))R.push([s,i]);return R}
+  if(/^\d{1,3}$/.test(q)){const s=+q-1;if(KUR[s])for(let i=0;i<Math.min(10,KUR[s].length);i++)R.push([s,i]);return R}
   let m=q.match(/^(\d{1,3})\s*[:.\/ ]\s*(\d{1,3})(?:\s*-\s*(\d{1,3}))?$/);
   if(m){const s=+m[1]-1,a=+m[2]-1,b=m[3]?+m[3]-1:a;if(KUR[s])for(let i=a;i<=Math.min(b,a+29);i++)if(KUR[s][i])R.push([s,i]);return R}
   const nq=kN(q);m=nq.match(/^([a-z\- ]+?)\s*(?:suresi)?\s*(\d{1,3})?(?:\s*-\s*(\d{1,3}))?$/);
@@ -1179,85 +1211,348 @@ function kaRun(){if(!KUR)return;const q=$('kaQ').value,R=kaFind(q);
   const ref=/^\d/.test(q.trim())||R.length&&R.every(r=>r[0]===R[0][0]);
   $('kaInfo').textContent=R.length?(R.length>=80?'İlk 80 sonuç gösteriliyor, aramayı daralt.':R.length+' ayet bulundu.'):'Sonuç yok. Başka bir kelime dene.';
   $('kaRes').innerHTML=R.map(([s,i])=>`<div class="ka"><h4><span>${SURE[s]} ${s+1}:${i+1}</span></h4><div class="ar">${KUR[s][i][0]} ﴿${(i+1).toLocaleString('ar-EG')}﴾</div><p>${ref?esc(KUR[s][i][1]):kaMark(KUR[s][i][1],q)}</p>
-   <div class="row"><button class="btn g" data-sh="${s}:${i}">Paylaş</button><button class="btn g" data-pl="${s}">▶ ${SURE[s]} mealini dinle</button></div></div>`).join('')+(R.length?'<p class="note">Arapça metin ve Türkçe meal: quran-json projesi (CC BY 4.0).</p>':'')}
+   <div class="row"><button class="btn" data-op="${gid(s,i)}">📖 Aç</button><button class="btn g" data-af="${gid(s,i)}">🎧 Dinle</button><button class="btn g" data-ok="${gid(s,i)}">${bGet(BT.r,gid(s,i))?'✓ Okundu':'Okundu işaretle'}</button><button class="btn g" data-sh="${s}:${i}">Paylaş</button><button class="btn g" data-pl="${s}">Sure meali</button></div></div>`).join('')+(R.length?'<p class="note">Arapça metin ve Türkçe meal: quran-json projesi (CC BY 4.0).</p>':'')}
 $('kaRes').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.op!=null){rdOpen(+b.dataset.op);return}
+  if(b.dataset.af!=null){const g=+b.dataset.af;rdOpen(g);afPlayFrom(g);return}
+  if(b.dataset.ok!=null){const g=+b.dataset.ok,v=!bGet(BT.r,g);mark('r',g,g+1,v);b.textContent=v?'✓ Okundu':'Okundu işaretle';return}
   if(b.dataset.pl!=null){kSegGo('m');kGo(+b.dataset.pl);window.scrollTo({top:0,behavior:'smooth'});return}
   if(b.dataset.sh){const [s,i]=b.dataset.sh.split(':').map(Number),t=KUR[s][i][1]+' ('+SURE[s]+' Suresi, '+(s+1)+':'+(i+1)+')';
     if(window.Android&&Android.shareText)Android.shareText(t);else if(navigator.share)navigator.share({text:t}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(t);b.textContent='Kopyalandı'}}};
-// ===== HATİM TAKİBİ =====
-const AYC=[7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52, 99, 128, 111, 110, 98, 135, 112, 78, 118, 64, 77, 227, 93, 88, 69, 60, 34, 30, 73, 54, 45, 83, 182, 88, 75, 85, 54, 53, 89, 59, 37, 35, 38, 29, 18, 45, 60, 49, 62, 55, 78, 96, 29, 22, 24, 13, 14, 11, 11, 18, 12, 12, 30, 52, 52, 44, 28, 28, 20, 56, 40, 31, 50, 40, 46, 42, 29, 19, 36, 25, 22, 17, 19, 26, 30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6],AYT=6236;
-const CUZ=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+// Medine mushafı (Hafs) sayfa ve cüz başlangıçları: quran-meta 7.1.0 (MIT)
+const PG=[0,7,12,23,31,36,44,55,64,68,76,83,90,95,100,108,112,119,126,133,141,148,152,160,170,176,183,188,193,197,203,209,217,222,226,231,237,240,244,252,255,259,263,266,271,276,281,288,289,293,302,308,315,322,330,338,345,354,363,370,376,384,393,401,408,414,425,433,441,446,450,458,466,473,479,487,493,499,504,507,512,516,519,526,530,537,544,552,558,567,572,579,584,587,594,598,606,614,620,627,633,640,647,655,663,668,671,674,678,682,686,692,700,705,710,714,719,726,733,739,745,751,758,764,772,777,782,789,797,807,816,824,833,841,848,857,862,870,879,883,890,899,907,913,920,926,931,935,940,946,954,965,976,984,991,997,1005,1011,1021,1027,1035,1041,1049,1058,1074,1084,1091,1097,1103,1109,1113,1117,1124,1132,1141,1149,1160,1168,1176,1185,1193,1200,1205,1212,1221,1229,1235,1241,1248,1255,1261,1266,1271,1275,1282,1289,1296,1303,1307,1314,1321,1328,1334,1341,1346,1352,1357,1364,1370,1378,1384,1389,1397,1406,1417,1425,1434,1442,1452,1461,1470,1478,1485,1492,1501,1510,1518,1526,1535,1544,1554,1561,1570,1581,1590,1600,1610,1618,1626,1633,1639,1648,1659,1665,1674,1682,1691,1699,1707,1712,1720,1725,1735,1741,1749,1755,1760,1768,1774,1783,1792,1802,1817,1833,1853,1872,1892,1907,1915,1927,1935,1943,1955,1965,1973,1980,1988,1994,2003,2011,2019,2029,2036,2046,2056,2067,2078,2087,2095,2104,2115,2125,2133,2144,2155,2160,2167,2174,2185,2193,2201,2214,2223,2237,2250,2261,2275,2288,2301,2314,2326,2345,2360,2385,2399,2412,2424,2435,2446,2461,2473,2483,2493,2507,2518,2527,2540,2555,2564,2573,2584,2595,2600,2610,2618,2625,2633,2641,2650,2659,2667,2673,2690,2700,2715,2732,2747,2762,2777,2791,2801,2811,2818,2822,2827,2834,2844,2849,2852,2857,2866,2875,2887,2898,2910,2922,2932,2951,2971,2992,3015,3043,3068,3091,3115,3138,3159,3172,3181,3194,3203,3214,3222,3235,3247,3257,3265,3273,3280,3287,3295,3302,3311,3322,3329,3336,3346,3354,3363,3370,3378,3385,3392,3403,3414,3424,3433,3441,3450,3459,3469,3480,3488,3497,3503,3514,3523,3533,3539,3548,3555,3563,3568,3576,3583,3587,3595,3606,3613,3620,3628,3637,3645,3654,3663,3671,3678,3690,3698,3704,3717,3732,3745,3759,3775,3788,3812,3839,3864,3890,3914,3941,3970,3986,3996,4012,4031,4053,4063,4068,4079,4089,4098,4105,4114,4125,4132,4140,4149,4158,4166,4173,4182,4191,4199,4210,4218,4229,4238,4247,4256,4264,4272,4282,4287,4294,4303,4316,4323,4335,4347,4358,4372,4385,4398,4414,4432,4453,4473,4486,4495,4505,4515,4524,4530,4538,4545,4556,4564,4574,4583,4592,4598,4606,4611,4616,4623,4630,4645,4665,4681,4705,4726,4749,4766,4784,4810,4828,4852,4873,4895,4917,4941,4968,4995,5029,5055,5078,5086,5093,5099,5104,5110,5115,5125,5129,5135,5142,5150,5155,5161,5168,5177,5185,5192,5199,5208,5217,5222,5229,5236,5241,5253,5267,5286,5313,5331,5357,5385,5414,5429,5447,5460,5475,5494,5512,5542,5570,5596,5616,5641,5672,5702,5727,5758,5800,5829,5854,5882,5909,5931,5963,5993,6016,6043,6072,6098,6125,6137,6155,6176,6193,6207,6221],JZ=[0,148,259,385,516,640,750,899,1041,1200,1327,1478,1648,1802,2029,2214,2483,2673,2875,3214,3385,3563,3732,4089,4264,4510,4705,5104,5241,5672];
+
+// ===== HATİM MODÜLÜ 2: okuma ve dinleme AYRI tutulur =====
+const AYC=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6],AYT=6236,NB=780;
+const SOFF=[];AYC.reduce((a,n)=>(SOFF.push(a),a+n),0);
+const gid=(s,a)=>SOFF[s]+a;
+const sOfG=g=>{let lo=0,hi=113;while(lo<hi){const m=(lo+hi+1)>>1;if(SOFF[m]<=g)lo=m;else hi=m-1}return lo};
+const sa=g=>{const s=sOfG(g);return[s,g-SOFF[s]]};
+const pageOf=g=>{let lo=0,hi=603;while(lo<hi){const m=(lo+hi+1)>>1;if(PG[m]<=g)lo=m;else hi=m-1}return lo};
+const juzOf=g=>{let j=29;while(JZ[j]>g)j--;return j};
+const pageRange=p=>[PG[p],p<603?PG[p+1]:AYT], juzRange=j=>[JZ[j],j<29?JZ[j+1]:AYT], sureRange=s=>[SOFF[s],SOFF[s]+AYC[s]];
+const refTxt=g=>{const [s,a]=sa(g);return SURE[s]+' '+(a+1)};
+const nf=n=>n.toLocaleString('tr-TR');
+const pctTxt=p=>'%'+(p>0&&p<10?p.toFixed(1).replace('.',','):Math.floor(p));
+const dayN=ms=>Math.floor((ms+3*3600e3)/864e5);
+function dToO(d){const t=new Date(d*864e5);return{y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate()}}
+const fmtMs=ms=>{const t=new Date(ms+3*3600e3);return t.getUTCDate()+' '+AY[t.getUTCMonth()]+' '+t.getUTCFullYear()};
+const isoD=ms=>new Date(ms+3*3600e3).toISOString().slice(0,10);
+const msIso=v=>{const t=Date.parse(v+'T12:00:00+03:00');return isNaN(t)?0:t};
+const todayK=()=>key(now());
+
+// ---- bit kayıtları (aynı ayet iki kez sayılmaz)
+const bNew=()=>new Uint8Array(NB);
+const bGet=(b,g)=>(b[g>>3]>>(g&7))&1;
+const bSet=(b,g,v)=>{if(v)b[g>>3]|=1<<(g&7);else b[g>>3]&=~(1<<(g&7))};
+const bEnc=b=>btoa(String.fromCharCode.apply(null,b));
+const bDec=s=>{const b=bNew();try{const x=atob(s||'');for(let i=0;i<x.length&&i<NB;i++)b[i]=x.charCodeAt(i)}catch(e){}return b};
+const bCount=(b,from=0,to=AYT)=>{let n=0;for(let g=from;g<to;g++)n+=bGet(b,g);return n};
+const bNext=b=>{for(let g=0;g<AYT;g++)if(!bGet(b,g))return g;return AYT};
+
+const H_DEF=()=>({v:2,r:{no:1,st:Date.now(),b:''},l:{no:1,st:Date.now(),b:''},done:[],log:{},side:[],
+  plan:{goal:0,gst:0,start:0,end:0,pages:0,min:0,rem:1},opt:{rate:1,rep:'none',an:1,as:1,meal:1,cut:0,auto:0,min:15},view:'r',list:'s'});
+function hLoad(){const x=ld('h2',null);if(x&&x.v===2){const d=H_DEF();x.plan=Object.assign(d.plan,x.plan);x.opt=Object.assign(d.opt,x.opt);return Object.assign(d,x)}
+  const h=H_DEF(),old=ld('hatim',null); // eski tik kayıtları DİNLEME'ye aktarılır; eski anahtar silinmez
+  if(old&&old.cur){const b=bNew();for(const k in old.cur.p){const s=+k;for(let a=0;a<Math.min(old.cur.p[k],AYC[s]);a++)bSet(b,gid(s,a),1)}
+    h.l={no:(old.done||[]).length+1,st:old.cur.st||Date.now(),b:bEnc(b)};
+    h.done=(old.done||[]).map((x,i)=>({t:'l',no:i+1,s:x.s,e:x.e,n:AYT,o:0,full:1}));
+    for(const k in old.log||{})h.log[k]={r:0,l:old.log[k]};
+    h.plan.goal=old.goal||0;h.plan.gst=old.gst||0;h.plan.rem=old.rem==null?1:old.rem;h.view='l'}
+  sv('h2',h);return h}
+let H=hLoad();
+const BT={r:bDec(H.r.b),l:bDec(H.l.b)};
+const hSave=()=>{H.r.b=bEnc(BT.r);H.l.b=bEnc(BT.l);sv('h2',H)};
+const dayLog=(k=todayK())=>{const d=H.log[k]||(H.log[k]={});for(const f of['r','l','rs','ls','ses','rp','lp'])d[f]=d[f]||0;return d};
+const TN={r:'Okuma',l:'Dinleme'};
+// günlük hedef sayacı: aynı gün yeni hatim başlarsa önceki hatmin sayfaları sayılmaz
+const tdyOf=t=>{const d=dayLog();return{a:Math.max(0,d[t]-(d[t+'b']||0)),p:Math.max(0,d[t+'p']-(d[t+'pb']||0))}};
+const dayBase=t=>{const d=dayLog();d[t+'b']=d[t];d[t+'pb']=d[t+'p']};
+
+// bir aralıktaki ayetleri işaretle / geri al. t: 'r' okuma, 'l' dinleme
+function mark(t,from,to,val,opt={}){const b=BT[t],ch=[];for(let g=from;g<to;g++)if(bGet(b,g)!==(val?1:0))ch.push(g);
+  if(!ch.length){return 0}
+  const pages=[...new Set(ch.map(pageOf))],full=p=>{const [a,z]=pageRange(p);return bCount(b,a,z)===z-a},before=pages.map(full);
+  ch.forEach(g=>bSet(b,g,val));
+  const d=dayLog();d[t]=Math.max(0,d[t]+(val?ch.length:-ch.length));
+  pages.forEach((p,i)=>{const after=full(p);if(after!==before[i])d[t+'p']=Math.max(0,d[t+'p']+(after?1:-1))});
+  if(val){H[t].last={g:ch[ch.length-1],t:Date.now()};
+    // ana sıranın ilerisinde işaretlenen ayet: sıra dışı kayıt (ana sırayı değiştirmez)
+    const nx=bNext(b);if(ch[0]>nx){const s=sOfG(ch[0]),k=todayK();if(!H.side.some(x=>x.s===s&&x.t===t&&x.d===k)){H.side.push({s,t,d:k});if(H.side.length>100)H.side.shift()}}}
+  hSave();
+  if(val&&bCount(b)>=AYT&&!opt.noDone)setTimeout(()=>complete(t),50);
+  pushNative();return ch.length}
+function hRec(t,full){const b=BT[t],n=bCount(b),o=bCount(BT[t==='r'?'l':'r']),days=Math.max(1,dayN(Date.now())-dayN(H[t].st)+1);
+  return{t,no:H[t].no,s:H[t].st,e:Date.now(),n,o,days,avg:Math.round(n/days),full:full?1:0}}
+function complete(t){if(bCount(BT[t])<AYT)return;const rec=hRec(t,true);H.done.push(rec);dayBase(t);H[t]={no:H[t].no+1,st:Date.now(),b:''};BT[t]=bNew();hSave();hatRefresh();hCongrats(rec)}
+function newHatim(t){dayBase(t);if(bCount(BT[t])){H.done.push(hRec(t,false));H[t]={no:H[t].no+1,st:Date.now(),b:''}}else H[t].st=Date.now();BT[t]=bNew();hSave();pushNative();hatRefresh()}
+
+// ---- eski arayüzün çağırdıkları (YouTube meal / hatim videosu otomatik işaretleri -> dinleme)
+let hTT=0;function hToast(m){let t=$('hToast');if(!t){t=document.createElement('div');t.id='hToast';t.style.cssText='position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#1e9e5a;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;box-shadow:0 4px 14px rgba(0,0,0,.3);max-width:88vw;width:max-content;text-align:center';document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(hTT);hTT=setTimeout(()=>t.hidden=true,3200)}
+function hatAuto(si,v,src){const n=mark('l',SOFF[si],SOFF[si]+Math.min(v,AYC[si]),1);if(n){hatRefresh();hToast((src==='meal'?SURE[si]+' Suresi meali':SURE[si]+' Suresi')+' dinleme kaydına işlendi ✓')}}
 // KHC bölümünün kapsadığı sure/ayet: [sure index, bu bölüm bitince o surede ulaşılan ayet]
 function khEnd(ci){const nm=KHC[ci][1],nx=KHC[ci+1];if(ci>=KHC.length-1)return'amme';
   const sOf=n=>{const m=n.match(/\((\D+?)\s(\d+)\)/);if(m){const i=SN.indexOf(kN(m[1]));return[i,+m[2]]}const i=SN.findIndex(x=>kN(n).startsWith(x));return[i,1]};
   const [ns,na]=sOf(nx[1]),[cs]=sOf(nm);if(ns===cs)return[cs,na-1];return[cs,AYC[cs]]}
-const todayK=()=>key(now());
-let HT=ld('hatim',null);if(!HT)HT={cur:{st:Date.now(),p:{}},done:[],log:{},goal:0,gst:0,rem:1};
-const hSave=()=>{sv('hatim',HT);pushNative()};
-const hSum=()=>{let n=0;for(const k in HT.cur.p)n+=Math.min(HT.cur.p[k],AYC[k]);return n};
-function hSet(si,v,src){v=Math.max(0,Math.min(AYC[si],v|0));const old=HT.cur.p[si]||0;if(v===old)return 0;if(v)HT.cur.p[si]=v;else delete HT.cur.p[si];
-  const d=v-old;if(d>0){const k=todayK();HT.log[k]=(HT.log[k]||0)+d}hSave();if(hSum()>=AYT)hDone();return d}
-function hatAuto(si,v,src){if((HT.cur.p[si]||0)>=v)return;hSet(si,v,src);if(!$('ktPane').hidden)hatRender();hToast((src==='meal'?SURE[si]+' Suresi meali':SURE[si]+' Suresi')+' hatim listesine işlendi ✓')}
-function hatAutoH(ci,t){const e=khEnd(ci);if(e==='amme'){let add=0;const n0=HT.done.length;for(let i=77;i<114&&HT.done.length===n0;i++)add+=hSet(i,AYC[i]);if(add){hToast('Amme cüzü hatim listesine işlendi ✓');if(!$('ktPane').hidden)hatRender()}return}
+function hatAutoH(ci){const e=khEnd(ci);if(e==='amme'){if(mark('l',SOFF[77],AYT,1)){hToast('Amme cüzü dinleme kaydına işlendi ✓');hatRefresh()}return}
   const [si,a]=e;if(si>=0)hatAuto(si,a,'h')}
-let hTT=0;function hToast(m){let t=$('hToast');if(!t){t=document.createElement('div');t.id='hToast';t.style.cssText='position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#1e9e5a;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;box-shadow:0 4px 14px rgba(0,0,0,.3);max-width:88vw;text-align:center';document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(hTT);hTT=setTimeout(()=>t.hidden=true,3200)}
-function hDone(){const n=HT.done.length+1;HT.done.push({s:HT.cur.st,e:Date.now()});HT.cur={st:Date.now(),p:{}};hSave();hatRender();hCongrats(n)}
-function cuzPct(j){const [s0,a0]=CUZ[j],[s1,a1]=CUZ[j+1]||[115,1];let tot=0,got=0;for(let s=s0;s<=Math.min(s1,114);s++){const from=s===s0?a0:1,to=s===s1?a1-1:AYC[s-1];if(to<from)continue;tot+=to-from+1;const p=HT.cur.p[s-1]||0;got+=Math.max(0,Math.min(p,to)-from+1)}return tot?got/tot:0}
-function cuzFill(j){const [s0,a0]=CUZ[j],[s1,a1]=CUZ[j+1]||[115,1];const k=todayK();let add=0;for(let s=s0;s<=Math.min(s1,114);s++){const to=s===s1?a1-1:AYC[s-1];if(to<1)continue;const from=s===s0?a0:1,o=HT.cur.p[s-1]||0;
-    if(o>=from-1&&o<to){add+=to-o;HT.cur.p[s-1]=to}}if(add){HT.log[k]=(HT.log[k]||0)+add;hSave();if(hSum()>=AYT){hDone();return}}hatRender()}
-const dayN=ms=>Math.floor((ms+3*3600e3)/864e5);
-function hStats(){const L=HT.log,today=dayN(Date.now());let streak=0;for(let d=today;;d--){const k=key(dToO(d));if(L[k]>0)streak++;else if(d===today)continue;else break}
-  const wk=[];for(let i=6;i>=0;i--){const o=dToO(today-i);wk.push([o,L[key(o)]||0])}const w7=wk.reduce((a,b)=>a+b[1],0);
-  const days=Math.max(1,today-dayN(HT.cur.st)+1),done=hSum(),pace=Math.max(w7/7,done/days);return{streak,wk,w7,pace,days,done}}
-function dToO(d){const t=new Date(d*864e5);return{y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate()}}
-const fmtMs=ms=>{const t=new Date(ms+3*3600e3);return t.getUTCDate()+' '+AY[t.getUTCMonth()]+' '+t.getUTCFullYear()};
-function hGoalInfo(st){if(!HT.goal)return null;const per=Math.ceil(AYT/HT.goal),dd=Math.max(1,dayN(Date.now())-dayN(HT.gst||HT.cur.st)+1),exp=Math.min(AYT,per*dd),diff=st.done-exp,tdy=HT.log[todayK()]||0;
-  return{per,exp,diff,tdy,end:(HT.gst||HT.cur.st)+(HT.goal-1)*864e5}}
-function hatPush(){if(!HT||!HT.goal||!HT.rem)return null;return{d:todayK(),n:HT.log[todayK()]||0,t:Math.ceil(AYT/HT.goal)}}
+function addListenSec(s){if(s>0&&s<600){const d=dayLog();d.ls+=s;sv('h2',H)}}
+
+// ---- istatistik
+function hStats(t){const b=BT[t],done=bCount(b),today=dayN(Date.now()),val=d=>((H.log[key(dToO(d))]||{})[t])||0;
+  let streak=0;for(let d=today;d>today-4000;d--){if(val(d)>0)streak++;else if(d!==today)break}
+  const wk=[];for(let i=6;i>=0;i--)wk.push([dToO(today-i),val(today-i)]);
+  const days=Math.max(1,today-dayN(H[t].st)+1),w7=wk.reduce((a,x)=>a+x[1],0),pace=w7>0?w7/Math.min(7,days):0;
+  let juz=0;for(let j=0;j<30;j++){const [a,z]=juzRange(j);if(bCount(b,a,z)===z-a)juz++}
+  let sure=0;for(let s=0;s<114;s++){const [a,z]=sureRange(s);if(bCount(b,a,z)===z-a)sure++}
+  let pages=0;for(let p=0;p<604;p++){const [a,z]=pageRange(p);if(bCount(b,a,z)===z-a)pages++}
+  return{done,left:AYT-done,pct:done/AYT*100,streak,wk,w7,days,pace,juz,sure,pages,next:bNext(b),eta:pace>0?Date.now()+Math.ceil((AYT-done)/pace)*864e5:0}}
+function planInfo(t){const P=H.plan,today=dayN(Date.now());let end=0,start=0;
+  if(P.goal>0){start=P.gst||H[t].st;end=start+(P.goal-1)*864e5}else if(P.goal===-1){start=P.start||H[t].st;end=P.end}
+  if(!end&&!P.pages&&!P.min)return null;
+  const b=BT[t],st={done:bCount(b)};let pagesLeft=0;for(let p=0;p<604;p++){const [a,z]=pageRange(p);if(bCount(b,a,z)<z-a)pagesLeft++}
+  const d=dayLog(),td=tdyOf(t),daysLeft=end?Math.max(1,dayN(end)-today+1):0;
+  const needP=daysLeft?Math.ceil((pagesLeft+td.p)/daysLeft):0, pageGoal=P.pages||needP;
+  const needA=daysLeft?Math.ceil((AYT-st.done+td.a)/daysLeft):0;
+  let diff=0;if(end){const tot=Math.max(1,dayN(end)-dayN(start)+1),gone=Math.min(tot,Math.max(0,today-dayN(start)));diff=st.done-Math.floor(AYT*gone/tot)}
+  return{start,end,daysLeft,needP,needA,pageGoal,todayP:td.p,todayA:td.a,diff,min:P.min,todayMin:Math.floor((t==='l'?d.ls:d.rs)/60),late:end&&dayN(end)<today}}
+function hatPush(){if(!H.plan.rem)return null;const t=H.view,p=planInfo(t);if(!p)return null;
+  if(p.pageGoal)return{d:todayK(),n:p.todayP,t:p.pageGoal,u:'sayfa'};
+  return p.needA?{d:todayK(),n:p.todayA,t:p.needA,u:'ayet'}:null}
 function ramDay(){try{const h=hij(now());return h.m===9?h.d:0}catch(e){return 0}}
-let hOpen=-1,hView=ld('hatV','s');
-function hatRender(){const st=hStats(),done=st.done,pct=done/AYT,R=50,C=2*Math.PI*R,g=hGoalInfo(st),rd=ramDay();
-  const left=AYT-done,eta=st.pace>0?Date.now()+Math.ceil(left/st.pace)*864e5:0;
-  let h=`<div class="card"><div class="ht"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C*pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)">%${(pct*100).toFixed(pct<0.1&&pct>0?1:0)}</text><text x="60" y="78" text-anchor="middle" font-size="11" fill="var(--mut)">${HT.done.length+1}. hatim</text></svg>
-    <div class="l"><span><b>${done.toLocaleString('tr-TR')}</b> / 6.236 ayet dinlendi</span><span><b>${left.toLocaleString('tr-TR')}</b> ayet kaldı</span><span>Tamamlanan hatim: <b>${HT.done.length}</b></span><span class="mut" style="font-size:13px">Başlangıç: ${fmtMs(HT.cur.st)}</span></div></div>
-    <div class="hs"><div><b>${st.streak}</b><small>gün seri</small></div><div><b>${st.w7.toLocaleString('tr-TR')}</b><small>bu hafta ayet</small></div><div><b>${Math.round(st.w7/7)}</b><small>günlük ort.</small></div></div>
-    <div class="hw">${st.wk.map(([o,n])=>{const mx=Math.max(1,...st.wk.map(x=>x[1]));return`<div><i style="height:${Math.round(n/mx*48)}px"></i>${['Pz','Pt','Sa','Ça','Pe','Cu','Ct'][new Date(Date.UTC(o.y,o.m-1,o.d)).getUTCDay()]}</div>`}).join('')}</div>
-    <p class="note" style="margin-bottom:0">${eta&&done?'Bu hızla hatim <b>'+fmtMs(eta)+'</b> civarında biter.':'Dinlediğin sureleri işaretle; meal ya da Tüm Kur\'an\'da sonuna kadar dinlediğin sureler kendiliğinden işaretlenir.'}</p></div>`;
-  if(rd)h+=`<div class="card" style="border:1px solid var(--acc)"><h2 style="margin-top:0">🌙 Ramazan mukabelesi</h2><p style="margin:0 0 8px">Bugün Ramazan'ın ${rd}. günü: <b>${rd}. cüz</b> ${cuzPct(rd-1)>=1?'✓ tamamlandı':'(%'+Math.round(cuzPct(rd-1)*100)+')'}</p><div class="row"><button class="btn" data-hcz="${rd-1}">▶ ${rd}. cüzü dinle</button><button class="btn g" data-hcf="${rd-1}">Okudum ✓</button></div></div>`;
-  h+=`<div class="card"><h2 style="margin-top:0">Hedef</h2><div class="hg" id="hGoal">${[[0,'Hedef yok'],[30,'30 günde hatim'],[60,'60 günde'],[90,'90 günde'],[120,'4 ayda'],[365,'1 yılda']].map(([d,l])=>`<button data-g="${d}" class="${HT.goal===d?'on':''}">${l}</button>`).join('')}</div>`;
-  if(g){h+=`<p style="margin:10px 0 4px">Günlük hedef <b>${g.per} ayet</b> (yaklaşık ${(g.per/208).toFixed(1).replace('.',',')} cüz). Bugün: <b>${g.tdy}</b> / ${g.per}</p><div class="hbar"><i style="width:${Math.min(100,g.tdy/g.per*100)}%"></i></div>
-    <p class="note">${g.diff>=0?'Hedefin önündesin ('+g.diff+' ayet). ':'Hedefin <b>'+(-g.diff)+' ayet</b> gerisindesin. '}Bitiş hedefi: ${fmtMs(g.end)}.</p>
-    ${isApp()?`<div class="set" style="display:flex;justify-content:space-between;align-items:center"><span>Akşam 20:30 hatırlatma<br><small class="mut">Günlük hedef tamamlanmadıysa</small></span><button class="tog ${HT.rem?'on':''}" id="hRem" role="switch" aria-label="Hatim hatırlatma"></button></div>`:''}`}
-  h+=`</div><div class="seg" id="hVw" style="margin-top:4px"><button data-v="s" class="${hView==='s'?'on':''}">Sureler</button><button data-v="c" class="${hView==='c'?'on':''}">Cüzler</button></div>`;
-  if(hView==='c')h+=`<div class="hj">${CUZ.map((_,j)=>{const p=cuzPct(j);return`<button data-cz="${j}" class="${p>=1?'done':''} ${rd===j+1?'today':''}"><b>${j+1}</b>${p>=1?'✓':'%'+Math.round(p*100)}<i style="width:${p*100}%"></i></button>`}).join('')}</div><p class="note">Bir cüze dokun: o cüzü okudum/dinledim diye işaretleyebilir ya da Tüm Kur'an'da dinleyebilirsin.</p><div id="hCzAct"></div>`;
-  else h+=`<div class="hl">${SURE.map((n,i)=>{const p=Math.min(HT.cur.p[i]||0,AYC[i]),c=p>=AYC[i]?'full':p?'part':'';return`<div class="hr ${c}" data-i="${i}"><div class="t"><button class="ck2" data-ck="${i}" aria-label="${n} tamamlandı">${c==='full'?'✓':c==='part'?Math.round(p/AYC[i]*100)+'%':''}</button><button class="nm" data-ed="${i}">${i+1}. ${n} Suresi<small>${AYC[i]} ayet · meal ${dk(KDUR[i])}${c==='part'?' · '+p+'. ayete kadar':''}</small></button></div>${c==='part'?`<div class="hbar"><i style="width:${p/AYC[i]*100}%"></i></div>`:''}${hOpen===i?`<div class="pe"><input type="range" min="0" max="${AYC[i]}" value="${p}" data-rg="${i}"><input type="number" min="0" max="${AYC[i]}" value="${p}" data-nb="${i}" inputmode="numeric"><button class="btn" data-sv="${i}" style="min-height:40px;padding:0 12px">Kaydet</button></div><p class="note" style="margin:4px 0 0">Kaçıncı ayete kadar dinledin/okudun?</p>`:''}</div>`}).join('')}</div>`;
-  if(HT.done.length)h+=`<div class="card" style="margin-top:12px"><h2 style="margin-top:0">Hatim geçmişi</h2>${HT.done.map((x,i)=>`<div class="tr" style="display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)"><span><b>${i+1}. hatim</b></span><span class="mut">${fmtMs(x.s)} → ${fmtMs(x.e)}</span><b>${dayN(x.e)-dayN(x.s)+1} gün</b></div>`).reverse().join('')}<button class="btn g" id="hShare" style="width:100%;margin-top:8px">Son hatmi paylaş</button></div>`;
-  h+=`<button class="btn g" id="hReset" style="width:100%;margin-top:12px">Bu hatmi sıfırla</button>`;
-  $('ktPane').innerHTML=h}
-function hCongrats(n){let m=$('hModal');if(!m){m=document.createElement('div');m.className='modal';m.id='hModal';document.body.appendChild(m)}
-  m.innerHTML=`<div class="sheet" style="text-align:center"><div style="font-size:54px">🕋</div><h2 style="margin:4px 0">Hatim tamamlandı</h2><p style="font-size:17px">Tebrikler, <b>${n}. hatmini</b> tamamladın.<br>Rabbim kabul eylesin.</p><p class="note">Yeni hatim boş listeyle başladı.</p><div class="row" style="justify-content:center"><button class="btn" id="hmShare">Paylaş</button><button class="btn g" id="hmClose">Kapat</button></div><p class="note" id="hmMsg"></p></div>`;
-  m.classList.add('on');$('hmClose').onclick=()=>m.classList.remove('on');$('hmShare').onclick=()=>hShareCard(n,$('hmMsg'));vib([100,60,100,60,200])}
-async function hShareCard(n,msgEl){try{const last=HT.done[n-1]||HT.done[HT.done.length-1];const url=await makeCard('hatim',[`Elhamdülillah, ${n}. hatmimi tamamladım. Rabbim kabul eylesin.`,last?fmtMs(last.e)+' · '+(dayN(last.e)-dayN(last.s)+1)+' günde':'']);
-  if(window.Android&&Android.sharePng)Android.sharePng(url.slice(url.indexOf(',')+1),'hatim');else{$('cardImg').src=url;$('cardModal').classList.add('on')}}catch(e){if(msgEl)msgEl.textContent='Kart oluşturulamadı.'}}
-function czListen(j){const [s1,a0]=CUZ[j],s0=s1-1;let t=0;
-  if(s0>=77)t=KHC[KHC.length-1][0];else{const si=i=>SN.findIndex(x=>kN(KHC[i][1]).startsWith(x));let ci=KHC.findIndex((_,i)=>si(i)===s0&&!/\(/.test(KHC[i][1]));if(ci<0)ci=0;
-    let nx=ci+1;while(nx<KHC.length&&(si(nx)===s0||/\(/.test(KHC[nx][1])))nx++;const t0=KHC[ci][0],t1=nx<KHC.length?KHC[nx][0]:t0;t=Math.floor(t0+(a0-1)/AYC[s0]*(t1-t0))}
-  kSegGo('h');hGo(t);window.scrollTo({top:0,behavior:'smooth'})}
-$('ktPane').addEventListener('input',e=>{const t=e.target;if(t.dataset.rg!=null){const nb=$('ktPane').querySelector(`[data-nb="${t.dataset.rg}"]`);if(nb)nb.value=t.value}else if(t.dataset.nb!=null){const rg=$('ktPane').querySelector(`[data-rg="${t.dataset.nb}"]`);if(rg)rg.value=t.value}});
-$('ktPane').onclick=e=>{const b=e.target.closest('button');if(!b)return;const y=window.scrollY,keep=()=>window.scrollTo(0,y);
-  if(b.dataset.ck!=null){const i=+b.dataset.ck;hSet(i,(HT.cur.p[i]||0)>=AYC[i]?0:AYC[i]);hOpen=-1;hatRender();keep();return}
-  if(b.dataset.ed!=null){const i=+b.dataset.ed;hOpen=hOpen===i?-1:i;hatRender();keep();return}
-  if(b.dataset.sv!=null){const i=+b.dataset.sv,v=+$('ktPane').querySelector(`[data-nb="${i}"]`).value;hSet(i,v);hOpen=-1;hatRender();keep();return}
-  if(b.dataset.g!=null){HT.goal=+b.dataset.g;HT.gst=Date.now();hSave();hatRender();keep();return}
-  if(b.id==='hRem'){HT.rem=HT.rem?0:1;hSave();hatRender();keep();return}
-  if(b.dataset.v){hView=b.dataset.v;sv('hatV',hView);hatRender();keep();return}
-  if(b.dataset.cz!=null){const j=+b.dataset.cz,p=cuzPct(j);$('hCzAct').innerHTML=`<div class="card" style="margin-top:8px"><b>${j+1}. cüz</b> · ${SURE[CUZ[j][0]-1]} ${CUZ[j][0]}:${CUZ[j][1]} ile başlar · %${Math.round(p*100)}<div class="row" style="margin-top:8px"><button class="btn" data-hcz="${j}">▶ Dinle</button>${p<1?`<button class="btn g" data-hcf="${j}">Okudum ✓</button>`:''}</div></div>`;return}
-  if(b.dataset.hcf!=null){cuzFill(+b.dataset.hcf);keep();return}
-  if(b.dataset.hcz!=null){czListen(+b.dataset.hcz);return}
-  if(b.id==='hShare'){hShareCard(HT.done.length,null);return}
-  if(b.id==='hReset'){if(b.textContent!=='Emin misin? Tekrar dokun'){b.textContent='Emin misin? Tekrar dokun';setTimeout(()=>{if(b.isConnected)b.textContent='Bu hatmi sıfırla'},3000);return}HT.cur={st:Date.now(),p:{}};hSave();hatRender();return}};
-kSegGo(ld('kurSeg','m'));
-$('tsbRe').onclick=()=>{clearInterval(tsbC);tsbC=0;if(!tsbA)return;tsbA.pause();tsbA.currentTime=0;tsbI=0;tsbWait=false;clearInterval(tsbT);$('tsbMsg').hidden=true;tsbUI()};
+const cuzPct=(j,t=H.view)=>{const [a,z]=juzRange(j);return bCount(BT[t],a,z)/(z-a)};
+
+// ---- panel
+let hOpen=-1,hCz=-1,hArm='';
+const bar=p=>`<div class="hbar"><i style="width:${Math.min(100,p)}%"></i></div>`;
+const ring=(p,lbl,col)=>{const R=46,C=2*Math.PI*R;return`<svg viewBox="0 0 110 110" class="rg"><circle cx="55" cy="55" r="${R}" fill="none" stroke="var(--line)" stroke-width="10"/>${p>0?`<circle cx="55" cy="55" r="${R}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C*p/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 55 55)"/>`:''}<text x="55" y="55" text-anchor="middle" font-size="20" font-weight="800" fill="var(--ink)">${pctTxt(p)}</text><text x="55" y="73" text-anchor="middle" font-size="12" fill="var(--mut)">${lbl}</text></svg>`};
+function hatRender(){const t=H.view,st=hStats(t),rp=bCount(BT.r)/AYT*100,lp=bCount(BT.l)/AYT*100,p=planInfo(t),rd=ramDay(),P=H.plan;
+  const n=st.next<AYT?st.next:AYT-1,[ns,na]=sa(n),after=n+1<AYT?sa(n+1):null,nextS=ns<113?ns+1:null;
+  let h=`<div class="card"><div class="rings">${ring(rp,'okuma','var(--acc)')}${ring(lp,'dinleme','#2fb6a3')}</div>
+    <div class="row" style="margin-top:10px"><button class="btn" data-go="r" style="flex:1">📖 Okumaya devam</button><button class="btn" data-go="l" style="flex:1">🎧 Dinlemeye devam</button></div>
+    <p class="note" style="margin:8px 0 0">Okuma: ${refTxt(Math.min(bNext(BT.r),AYT-1))} · Dinleme: ${refTxt(Math.min(bNext(BT.l),AYT-1))}</p></div>
+  <div class="seg" id="hT"><button data-t="r" class="${t==='r'?'on':''}">📖 Okuma hatmi</button><button data-t="l" class="${t==='l'?'on':''}">🎧 Dinleme hatmi</button></div>
+  <div class="card"><h2 style="margin-top:0">${H[t].no}. ${TN[t].toLocaleLowerCase('tr')} hatmi</h2>
+    <div class="kv"><span>Başlangıç</span><b>${fmtMs(H[t].st)}</b><span>Hedef bitiş</span><b>${p&&p.end?fmtMs(p.end):'Belirlenmedi'}</b>
+    <span>Tamamlanan ayet</span><b>${nf(st.done)} / 6.236</b><span>Kalan ayet</span><b>${nf(st.left)}</b>
+    <span>Şu anki sure</span><b>${ns+1}. ${SURE[ns]}</b><span>Şu anki ayet</span><b>${na+1}</b>
+    <span>Sonraki sure</span><b>${nextS==null?'—':(nextS+1)+'. '+SURE[nextS]}</b><span>Sonraki ayet</span><b>${after?refTxt(n+1):'—'}</b>
+    <span>Tamamlanan / kalan sure</span><b>${st.sure} / ${114-st.sure}</b><span>Tamamlanan cüz</span><b>${st.juz} / 30</b>
+    <span>Tamamlanan sayfa</span><b>${st.pages} / 604</b><span>Günlük seri</span><b>${st.streak} gün</b>
+    <span>Günlük ortalama (7 gün)</span><b>${nf(Math.round(st.pace))} ayet</b><span>Tahmini bitiş</span><b>${st.eta&&st.left?fmtMs(st.eta):'Henüz yok'}</b></div>
+    <div class="hw">${st.wk.map(([o,v])=>{const mx=Math.max(1,...st.wk.map(x=>x[1]));return`<div><i style="height:${Math.round(v/mx*48)}px"></i>${['Pz','Pt','Sa','Ça','Pe','Cu','Ct'][new Date(Date.UTC(o.y,o.m-1,o.d)).getUTCDay()]}</div>`}).join('')}</div>
+    <p class="note" style="margin:6px 0 0">Bugün: ${nf(dayLog().r)} ayet okuma (${Math.floor(dayLog().rs/60)} dk) · ${nf(dayLog().l)} ayet dinleme (${Math.floor(dayLog().ls/60)} dk)${dayLog().ses?' · '+dayLog().ses+' sayaç oturumu':''}</p></div>
+  <div class="tmHost"></div>`;
+  if(rd)h+=`<div class="card" style="border:1px solid var(--acc)"><h2 style="margin-top:0">🌙 Ramazan mukabelesi</h2><p style="margin:0 0 8px">Bugün Ramazan'ın ${rd}. günü: <b>${rd}. cüz</b> ${cuzPct(rd-1)>=1?'✓ tamamlandı':'('+pctTxt(cuzPct(rd-1)*100)+')'}</p><div class="row"><button class="btn" data-cr="${rd-1}">📖 Cüzü oku</button><button class="btn g" data-cl="${rd-1}">🎧 Dinle</button></div></div>`;
+  h+=`<div class="card"><h2 style="margin-top:0">Hedef</h2><div class="hg">${[[0,'Hedef yok'],[30,'30 günde hatim'],[60,'60 günde'],[90,'90 günde'],[120,'4 ayda'],[365,'1 yılda'],[-1,'Kişisel']].map(([d,l])=>`<button data-g="${d}" class="${P.goal===d?'on':''}">${l}</button>`).join('')}</div>`;
+  if(P.goal===-1)h+=`<div class="pf"><label>Başlangıç<input type="date" id="pS" value="${isoD(P.start||H[t].st)}"></label><label>Hedef bitiş<input type="date" id="pE" value="${P.end?isoD(P.end):''}"></label><label>Günlük sayfa<input type="number" id="pP" min="0" max="604" inputmode="numeric" value="${P.pages||''}" placeholder="otomatik"></label><label>Günlük dinleme (dk)<input type="number" id="pM" min="0" max="600" inputmode="numeric" value="${P.min||''}" placeholder="—"></label></div><button class="btn" id="pSave" style="width:100%">Kişisel hedefi kaydet</button>`;
+  if(p){if(p.pageGoal)h+=`<p style="margin:10px 0 4px">Günlük hedef <b>${p.pageGoal} sayfa</b>. Bugün ${TN[t].toLocaleLowerCase('tr')}: <b>${p.todayP}</b> / ${p.pageGoal}</p>${bar(p.todayP/p.pageGoal*100)}`;
+    if(p.min)h+=`<p style="margin:10px 0 4px">Günlük ${t==='l'?'dinleme':'okuma'} süresi: <b>${p.todayMin}</b> / ${p.min} dk ${p.todayMin>=p.min?'✓':''}</p>${bar(p.todayMin/p.min*100)}`;
+    if(p.end)h+=`<p class="note">${p.late?'Hedef tarihi geçti; yeni bir hedef seçebilirsin.':'Kalan '+p.daysLeft+' gün, günde yaklaşık '+p.needP+' sayfa ('+p.needA+' ayet). '+(p.diff>=0?'Planın önündesin ('+nf(p.diff)+' ayet).':'Planın <b>'+nf(-p.diff)+' ayet</b> gerisindesin.')}</p>`;
+    if(isApp())h+=`<div class="set" style="display:flex;justify-content:space-between;align-items:center"><span>Akşam 20:30 hatırlatma<br><small class="mut">Günlük hedef tamamlanmadıysa</small></span><button class="tog ${P.rem?'on':''}" id="hRem" role="switch" aria-label="Hatim hatırlatma"></button></div>`}
+  h+=`</div><div class="seg" id="hVw"><button data-v="s" class="${H.list==='s'?'on':''}">Sureler</button><button data-v="c" class="${H.list==='c'?'on':''}">Cüzler</button></div>`;
+  if(H.list==='c'){h+=`<div class="hj">${[...Array(30)].map((_,j)=>{const x=cuzPct(j);return`<button data-cz="${j}" class="${x>=1?'done':''} ${rd===j+1||hCz===j?'today':''}"><b>${j+1}</b>${x>=1?'✓':pctTxt(x*100)}<i style="width:${x*100}%"></i></button>`}).join('')}</div>`;
+    if(hCz>=0){const [a,z]=juzRange(hCz);h+=`<div class="card" id="czCard" style="margin-top:10px"><h2 style="margin-top:0">${hCz+1}. cüz</h2><p style="margin:0 0 8px">Başlangıç: <b>${refTxt(a)}</b><br>Bitiş: <b>${refTxt(z-1)}</b><br><span class="mut">Okuma ${pctTxt(cuzPct(hCz,'r')*100)} · Dinleme ${pctTxt(cuzPct(hCz,'l')*100)}</span></p>${actBtns('c',hCz,a,z)}</div>`}}
+  else h+=`<div class="hl">${SURE.map((nm,i)=>{const [a,z]=sureRange(i),x=bCount(BT.r,a,z),y=bCount(BT.l,a,z),f=bCount(BT[t],a,z)===z-a;return`<div class="hr ${f?'full':''}"><button class="nm" data-ed="${i}"><b>${i+1}. ${nm}</b> <small>${AYC[i]} ayet</small><span class="st2"><em class="${x===AYC[i]?'ok':''}">📖 ${x===AYC[i]?'✓':x?x+'/'+AYC[i]:'—'}</em><em class="${y===AYC[i]?'ok':''}">🎧 ${y===AYC[i]?'✓':y?y+'/'+AYC[i]:'—'}</em></span></button>${hOpen===i?actBtns('s',i,a,z):''}</div>`}).join('')}</div>`;
+  const side=H.side.slice(-6).reverse();
+  if(side.length)h+=`<div class="card" style="margin-top:12px"><h2 style="margin-top:0">Sıra dışı okunan / dinlenen</h2>${side.map(x=>`<div class="hx"><span>${x.t==='r'?'📖':'🎧'} ${SURE[x.s]} Suresi</span><span class="mut">${x.d.split('-').reverse().join('.')}</span></div>`).join('')}<p class="note" style="margin:6px 0 0">Ana hatim sırasını değiştirmez.</p></div>`;
+  if(H.done.length)h+=`<div class="card" style="margin-top:12px"><h2 style="margin-top:0">Hatim geçmişi</h2>${H.done.map((x,i)=>`<div class="hx" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>${x.t==='r'?'📖':'🎧'} ${x.no}. ${TN[x.t].toLocaleLowerCase('tr')} hatmi</b><span>${x.full?'✓ tamamlandı':'yarım'}</span></div><small class="mut">${fmtMs(x.s)} → ${fmtMs(x.e)} · ${x.days||Math.max(1,dayN(x.e)-dayN(x.s)+1)} gün<br>Okunan ${nf(x.t==='r'?x.n:x.o)} · Dinlenen ${nf(x.t==='l'?x.n:x.o)} ayet · günde ort. ${x.avg!=null?x.avg:Math.round(x.n/Math.max(1,dayN(x.e)-dayN(x.s)+1))}</small>${x.full?`<button class="btn g" data-cert="${i}" style="min-height:36px;margin-top:6px">Belgeyi paylaş</button>`:''}</div>`).reverse().join('')}</div>`;
+  h+=`<div class="card" style="margin-top:12px"><h2 style="margin-top:0">Kayıtlar</h2><button class="btn g" id="hNew" style="width:100%">${hArm==='new'?'Emin misin? Tekrar dokun':'Yeni '+TN[t].toLocaleLowerCase('tr')+' hatmi başlat'}</button><p class="note">Mevcut hatim geçmişe kaydedilir, silinmez.</p>
+    <div class="row"><button class="btn g" id="bkOut" style="flex:1">Yedek al</button><button class="btn g" id="bkIn" style="flex:1">Yedekten yükle</button></div><p class="note" id="bkMsg" style="margin-bottom:0">Tüm kayıtlarını (hatim, namaz takibi, ayarlar) bir dosyaya kaydeder.</p></div>`;
+  $('ktPane').innerHTML=h;tmRender()}
+function actBtns(k,i,a,z){const fr=bCount(BT.r,a,z)===z-a,fl=bCount(BT.l,a,z)===z-a;
+  return`<div class="act"><button class="btn" data-${k==='s'?'sr':'cr'}="${i}">📖 Oku</button><button class="btn" data-${k==='s'?'sl':'cl'}="${i}">🎧 Dinle</button><button class="btn g" data-mk="r:${a}:${z}:${fr?0:1}">${fr?'Okunmadı yap':'Okundu işaretle'}</button><button class="btn g" data-mk="l:${a}:${z}:${fl?0:1}">${fl?'Dinlenmedi yap':'Dinlendi işaretle'}</button></div>`}
+function hatRefresh(){const e=$('ktPane');if(e&&!e.hidden&&$('v-kuran').classList.contains('on')){const y=window.scrollY;hatRender();window.scrollTo(0,y)}if(typeof afList==='function')afList();rdMarks()}
+function hArmed(k){if(hArm===k){hArm='';return true}hArm=k;setTimeout(()=>{if(hArm===k){hArm='';hatRefresh()}},3000);return false}
+$('ktPane').onclick=e=>{const b=e.target.closest('button');if(!b||b.closest('.tmHost'))return;const d=b.dataset,y=window.scrollY,re=()=>{hatRender();window.scrollTo(0,y)};
+  if(d.go){const t=d.go,l=H[t].last,n=bNext(BT[t]);const g=Math.min(n,AYT-1);if(t==='r')rdOpen(g);else{rdOpen(g);afPlayFrom(g,H.pos&&H.pos.g===g?H.pos.ms:0)}return}
+  if(d.t){H.view=d.t;hSave();pushNative();re();return}
+  if(d.v){H.list=d.v;hSave();re();return}
+  if(d.cz!=null){hCz=hCz===+d.cz?-1:+d.cz;re();const c=$('czCard');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+  if(d.ed!=null){hOpen=hOpen===+d.ed?-1:+d.ed;re();return}
+  if(d.sr!=null){rdOpen(rdFirst(+d.sr));return}
+  if(d.sl!=null){const g=SOFF[+d.sl];rdOpen(g);afPlayFrom(g);return}
+  if(d.cr!=null){rdOpen(JZ[+d.cr]);return}
+  if(d.cl!=null){const g=JZ[+d.cl];rdOpen(g);afPlayFrom(g);return}
+  if(d.mk){const [t,a,z,v]=d.mk.split(':');mark(t,+a,+z,+v);re();return}
+  if(d.g!=null){const v=+d.g;H.plan.goal=v;if(v>0)H.plan.gst=Date.now();if(v!==-1){H.plan.pages=0;H.plan.min=0}hSave();pushNative();re();return}
+  if(b.id==='pSave'){const s=msIso($('pS').value),en=msIso($('pE').value),pg=Math.max(0,Math.min(604,+$('pP').value||0)),mn=Math.max(0,Math.min(600,+$('pM').value||0));
+    if(en&&s&&en<s){hToast('Bitiş tarihi başlangıçtan önce olamaz');return}
+    if(!en&&!pg&&!mn){hToast('Bitiş tarihi, sayfa ya da dakika gir');return}
+    Object.assign(H.plan,{goal:-1,start:s||Date.now(),end:en,pages:pg,min:mn});hSave();pushNative();re();hToast('Hedef kaydedildi ✓');return}
+  if(b.id==='hRem'){H.plan.rem=H.plan.rem?0:1;hSave();pushNative();re();return}
+  if(d.cert!=null){hShareCard(H.done[+d.cert]);return}
+  if(b.id==='hNew'){if(hArmed('new')){newHatim(H.view);hToast('Yeni hatim başladı. Önceki geçmişe kaydedildi.')}re();return}
+  if(b.id==='bkOut'){bkOut();return}
+  if(b.id==='bkIn'){bkIn();return}};
+function hCongrats(rec){let m=$('hModal');if(!m){m=document.createElement('div');m.className='modal';m.id='hModal';document.body.appendChild(m)}
+  m.innerHTML=`<div class="sheet" style="text-align:center"><div style="font-size:54px">🕋</div><h2 style="margin:4px 0">Hatim tamamlandı</h2><p style="font-size:17px">Tebrikler, <b>${rec.no}. ${TN[rec.t].toLocaleLowerCase('tr')} hatmini</b> ${rec.days} günde tamamladın.<br>Rabbim kabul eylesin.</p><p class="note">Yeni hatim Fâtiha'dan başladı; bu kayıt geçmişte saklanıyor.</p><div class="row" style="justify-content:center"><button class="btn" id="hmShare">Belgeyi paylaş</button><button class="btn g" id="hmClose">Kapat</button></div><p class="note" id="hmMsg"></p></div>`;
+  m.classList.add('on');$('hmClose').onclick=()=>m.classList.remove('on');$('hmShare').onclick=()=>hShareCard(rec,$('hmMsg'));vib([100,60,100,60,200])}
+async function hShareCard(rec,msgEl){try{const url=await makeCard('hatim',[`Elhamdülillah, ${rec.no}. hatmimi ${rec.t==='r'?'okuyarak':'dinleyerek'} tamamladım. Rabbim kabul eylesin.`,fmtMs(rec.s)+' – '+fmtMs(rec.e)+' · '+(rec.days||1)+' günde']);
+  if(window.Android&&Android.sharePng)Android.sharePng(url.slice(url.indexOf(',')+1),'hatim');else{$('cardImg').src=url;$('cardModal').classList.add('on')}}catch(e){if(msgEl)msgEl.textContent='Belge oluşturulamadı.';else hToast('Belge oluşturulamadı.')}}
+
+// ---- yedekleme
+function bkData(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('vr_')&&k!=='vr_bk_prev')d[k]=localStorage.getItem(k)}return JSON.stringify({app:'vakit-rehberi',v:1,date:new Date().toISOString(),data:d})}
+const bkMsg=m=>{const e=$('bkMsg');if(e)e.textContent=m;else hToast(m)};
+function bkOut(){hSave();const name='VakitRehberi-yedek-'+todayK()+'.json',txt=bkData();
+  if(window.Android&&Android.saveBackup){Android.saveBackup(name,txt);return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;a.click();bkMsg('Yedek dosyası indirildi: '+name)}
+function bkIn(){if(window.Android&&Android.openBackup){Android.openBackup();return}
+  const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>{const f=i.files[0];if(f)f.text().then(vrRestore)};i.click()}
+function vrRestore(txt){let j;try{j=JSON.parse(txt)}catch(e){}
+  if(!j||j.app!=='vakit-rehberi'||!j.data||typeof j.data!=='object'){bkMsg('Bu dosya bir Vakit Rehberi yedeği değil. Hiçbir şey değiştirilmedi.');return false}
+  let m=$('hModal');if(!m){m=document.createElement('div');m.className='modal';m.id='hModal';document.body.appendChild(m)}
+  m.innerHTML=`<div class="sheet"><h2 style="margin-top:0">Yedek yüklensin mi?</h2><p>Yedek tarihi: <b>${esc(fmtMs(Date.parse(j.date)||Date.now()))}</b>. Yedekteki kayıtlar şimdiki kayıtların yerine geçer.</p><div class="row"><button class="btn" id="rsYes" style="flex:1">Yükle</button><button class="btn g" id="rsNo">Vazgeç</button></div></div>`;
+  m.classList.add('on');$('rsNo').onclick=()=>m.classList.remove('on');
+  $('rsYes').onclick=()=>{for(const k in j.data)if(/^vr_[\w]+$/.test(k)&&typeof j.data[k]==='string')localStorage.setItem(k,j.data[k]);location.reload()};return true}
+window.vrRestore=vrRestore;window.vrBackupDone=ok=>bkMsg(ok?'Yedek kaydedildi ✓':'Yedek kaydedilemedi.');
+
+// ---- okuma ekranı
+let rdS=-1,rdTouch=0;
+const rdFirst=s=>{const [a,z]=sureRange(s);for(let g=a;g<z;g++)if(!bGet(BT.r,g))return g;return a};
+const rd=document.createElement('div');rd.id='rdr';rd.hidden=true;
+rd.innerHTML=`<div class="rdh"><button id="rdX" aria-label="Kapat">‹</button><div id="rdT"></div><button id="rdTm" aria-label="Sayaç">⏱</button><button id="rdMl">Meal</button></div><div class="tmHost" id="rdTmH" hidden></div><div id="rdB"></div>
+<div id="afBar"><div id="afInfo"></div><div class="afb"><button id="afPr" aria-label="Önceki ayet">⏮</button><button id="afBk" aria-label="10 saniye geri">−10</button><button id="afPl" class="big" aria-label="Oynat">▶</button><button id="afFw" aria-label="10 saniye ileri">+10</button><button id="afNx" aria-label="Sonraki ayet">⏭</button><button id="afCfg" aria-label="Ses ayarları">⚙</button></div><div id="afOpt" hidden></div></div>`;
+document.body.appendChild(rd);
+async function rdOpen(g){if(!await kaLoad()){hToast('Kur\'an metni açılamadı');return}const s=sOfG(g);rd.hidden=false;document.body.classList.add('noscroll');rdTouch=Date.now();if(rdS!==s)rdRender(s);else rdMarks();rdHead(g);afUI();
+  requestAnimationFrame(()=>{const e=$('rv'+g);if(e){if(g===SOFF[s])$('rdB').scrollTop=0;else e.scrollIntoView({block:'start'})}})}
+function rdClose(){rd.hidden=true;document.body.classList.remove('noscroll');hatRefresh()}
+function rdHead(g){const [s]=sa(g);$('rdT').innerHTML=`<b>${s+1}. ${SURE[s]} Suresi</b><small>sayfa ${pageOf(g)+1} · cüz ${juzOf(g)+1}</small>`}
+function rdRender(s){rdS=s;const [a,z]=sureRange(s);let h='';
+  if(s!==0&&s!==8)h+=`<div class="ar bsm">${KUR[0][0][0]}</div>`;
+  let pg=-1,jz=-1;
+  for(let g=a;g<z;g++){const i=g-a,p=pageOf(g),j=juzOf(g);
+    if(j!==jz){if(jz>=0||g===JZ[j])h+=`<div class="sep jz">${j+1}. cüz</div>`;jz=j}
+    if(p!==pg){h+=`<div class="sep"><span>Sayfa ${p+1}</span><button data-pg="${p}">Sayfayı okudum</button></div>`;pg=p}
+    h+=`<div class="ay" id="rv${g}" data-g="${g}"><div class="ar">${KUR[s][i][0]} ﴿${(i+1).toLocaleString('ar-EG')}﴾</div><p class="ml">${i+1}. ${esc(KUR[s][i][1])}</p><div class="ayb"><button data-rd="${g}">✓ Okudum</button><button data-pl="${g}">▶ Dinle</button><span class="lsn" data-ls="${g}">🎧 dinlendi</span></div></div>`}
+  h+=`<div class="rdn">${s>0?`<button class="btn g" data-su="${s-1}">‹ ${SURE[s-1]}</button>`:'<span></span>'}${s<113?`<button class="btn" data-su="${s+1}">Sonraki: ${SURE[s+1]} ›</button>`:''}</div><p class="note">Arapça metin ve meal: quran-json (CC BY 4.0). Ses: Mişari Raşid el-Afasi, everyayah.com.</p>`;
+  $('rdB').innerHTML=h;$('rdB').classList.toggle('noml',!H.opt.meal);$('rdB').scrollTop=0;rdMarks()}
+function rdMarks(){if(rd.hidden||rdS<0)return;$('rdB').querySelectorAll('.ay').forEach(e=>{const g=+e.dataset.g,r=bGet(BT.r,g),l=bGet(BT.l,g);e.classList.toggle('rd',!!r);e.classList.toggle('ls',!!l);e.querySelector('[data-rd]').textContent=r?'✓ Okundu (geri al)':'✓ Okudum';e.classList.toggle('now',AF.on&&AF.g===g)})}
+$('rdB').onclick=e=>{const b=e.target.closest('button');if(!b)return;rdTouch=Date.now();const d=b.dataset;
+  if(d.rd!=null){const g=+d.rd,v=!bGet(BT.r,g),s=sOfG(g);mark('r',g,g+1,v);rdMarks();
+    if(v&&bCount(BT.r,...sureRange(s))===AYC[s]&&s<113)hToast(SURE[s]+' Suresi tamam ✓ Sırada '+SURE[s+1]);return}
+  if(d.pg!=null){const [a,z]=pageRange(+d.pg);const n=mark('r',a,z,1);rdMarks();hToast(n?'Sayfa '+(+d.pg+1)+' okundu olarak işaretlendi ✓':'Bu sayfa zaten işaretli');return}
+  if(d.pl!=null){afPlayFrom(+d.pl);return}
+  if(d.su!=null){rdOpen(SOFF[+d.su]);return}};
+let rdSc=0;$('rdB').addEventListener('scroll',()=>{rdTouch=Date.now();clearTimeout(rdSc);rdSc=setTimeout(()=>{const top=$('rdB').getBoundingClientRect().top;for(const e of $('rdB').querySelectorAll('.ay'))if(e.getBoundingClientRect().bottom>top+40){rdHead(+e.dataset.g);break}},200)});
+$('rdX').onclick=rdClose;
+$('rdMl').onclick=()=>{H.opt.meal=H.opt.meal?0:1;hSave();$('rdB').classList.toggle('noml',!H.opt.meal)};
+$('rdTm').onclick=()=>{$('rdTmH').hidden=!$('rdTmH').hidden;tmRender()};
+// okuma süresi: okuma ekranı açık, ses çalmıyor ve son 3 dakikada dokunulmuşsa
+setInterval(()=>{if(!rd.hidden&&!document.hidden&&!AF.play&&Date.now()-rdTouch<180e3){const d=dayLog();d.rs++;if(d.rs%10===0)sv('h2',H)}},1000);
+rd.addEventListener('touchstart',()=>{rdTouch=Date.now()},{passive:true});
+
+// ---- Afasi ses motoru (YouTube oynatıcıdan tamamen ayrı)
+const AFU='https://everyayah.com/data/Alafasy_128kbps/';
+const afFile=(s,a)=>AFU+String(s+1).padStart(3,'0')+String(a+1).padStart(3,'0')+'.mp3';
+const afNative=()=>!!(window.Android&&Android.afPlay);
+const AF={on:false,g:0,play:false,pos:0,dur:0,err:''};
+let afA=null,afPre=false,afHeard=0,afLastT=0,afWall=0,afAcc=0;
+function webLoad(g,ms){const [s,a]=sa(g);AF.g=g;AF.err='';afHeard=0;afLastT=(ms||0)/1000;afPre=a===0&&s!==0&&s!==8&&!ms;afA.src=afPre?AFU+'bismillah.mp3':afFile(s,a);afA.playbackRate=H.opt.rate;
+  if(ms)afA.addEventListener('loadedmetadata',()=>{afA.currentTime=ms/1000},{once:true});afA.play().catch(()=>{AF.play=false;afUI()})}
+function webInit(){if(afA)return;afA=new Audio();afA.preload='auto';
+  afA.onplay=()=>{AF.play=true;afWall=Date.now();afUI()};
+  afA.onpause=()=>{AF.play=false;afUI()};
+  afA.ontimeupdate=()=>{const t=afA.currentTime,d=t-afLastT;afLastT=t;if(!afPre&&d>0&&d<2)afHeard+=d;
+    const n=Date.now();if(AF.play&&n-afWall<3000){afAcc+=(n-afWall)/1000;if(afAcc>=5){addListenSec(Math.floor(afAcc));afAcc%=1}}afWall=n;
+    AF.pos=t;AF.dur=afA.duration||0;if(!afPre){H.pos={g:AF.g,ms:Math.floor(t*1000)}}afUI(true)};
+  afA.onerror=()=>{if(!AF.on)return;AF.play=false;AF.err=navigator.onLine?'Ses dosyası açılamadı.':'İnternet yok. İndirilmemiş ayet çalınamaz.';afUI()};
+  afA.onended=()=>{const [s,a]=sa(AF.g);
+    if(afPre){afPre=false;afLastT=0;afA.src=afFile(s,a);afA.playbackRate=H.opt.rate;afA.play().catch(()=>{});return}
+    if(!afA.duration||afHeard>=afA.duration*0.8)afDone([AF.g]);
+    const n=afNextG(AF.g);if(n<0){AF.play=false;hSave();afUI();return}
+    if(n===AF.g){afHeard=0;afLastT=0;afA.currentTime=0;afA.play().catch(()=>{});return}
+    webLoad(n);afFollow()}}
+function afNextG(g){const o=H.opt,[s,a]=sa(g);if(o.rep==='ayah')return g;
+  if(a+1<AYC[s])return o.an?g+1:-1;
+  if(o.rep==='sure')return SOFF[s];
+  return o.as&&o.an&&s<113?g+1:-1}
+function afDone(list){let n=0;for(const g of list)n+=mark('l',g,g+1,1);if(n){rdMarks();if(!rd.hidden&&list.length){const s=sOfG(list[list.length-1]);if(bCount(BT.l,...sureRange(s))===AYC[s])hToast(SURE[s]+' Suresi dinlendi ✓')}}}
+function ytStop(){try{window.kPause&&window.kPause()}catch(e){}}
+function afPlayFrom(g,ms){ytStop();tsbStopAll();AF.on=true;AF.g=g;AF.err='';
+  if(afNative()){Android.afOpts(JSON.stringify(H.opt));Android.afPlay(g,ms||0);AF.play=true}else{webInit();webLoad(g,ms)}
+  if(H.opt.auto)tmAuto('l');afFollow();afUI()}
+function tsbStopAll(){try{if(typeof tsbA!=='undefined'&&tsbA&&!tsbA.paused)tsbA.pause()}catch(e){}}
+function afPause(){if(!AF.on||!AF.play)return;if(afNative())Android.afPause();else afA.pause();AF.play=false;hSave();afUI()}
+function afToggle(){if(!AF.on){const g=rdS>=0?rdTopG():bNext(BT.l);afPlayFrom(Math.min(g,AYT-1),H.pos&&H.pos.g===g?H.pos.ms:0);return}
+  if(AF.play){afPause();return}
+  if(afNative())Android.afResume();else{ytStop();if(AF.err)webLoad(AF.g);else afA.play().catch(()=>{})}AF.play=true;afUI()}
+function rdTopG(){const top=$('rdB').getBoundingClientRect().top;for(const e of $('rdB').querySelectorAll('.ay'))if(e.getBoundingClientRect().bottom>top+40)return+e.dataset.g;return SOFF[rdS]}
+function afStep(d){if(!AF.on){afToggle();return}const g=Math.max(0,Math.min(AYT-1,AF.g+d));if(afNative()){Android.afPlay(g,0);AF.g=g;AF.play=true}else{webInit();webLoad(g)}AF.g=g;afFollow();afUI()}
+function afSeek(sec){if(!AF.on)return;if(afNative()){Android.afSeek(sec);return}
+  if(sec<0&&afA.currentTime+sec<0&&AF.g>0&&afA.currentTime<1.5){afStep(-1);return}
+  if(sec>0&&afA.duration&&afA.currentTime+sec>=afA.duration){afDone(afHeard>=afA.duration*0.8?[AF.g]:[]);afStep(1);return}
+  afA.currentTime=Math.max(0,afA.currentTime+sec);afLastT=afA.currentTime}
+function afFollow(){if(rd.hidden)return;const s=sOfG(AF.g);if(s!==rdS){rdRender(s)}rdHead(AF.g);rdMarks();const e=$('rv'+AF.g);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})}
+let afLastG=-1;
+function afUI(light){if(rd.hidden)return;const [s,a]=sa(AF.on?AF.g:Math.max(0,rdS>=0?SOFF[rdS]:0));
+  $('afInfo').innerHTML=AF.err?esc(AF.err):AF.on?`Afasi · ${SURE[s]} ${a+1}. ayet <span class="mut">${Math.floor(AF.pos)} / ${Math.floor(AF.dur||0)} sn</span>`:'Mişari Raşid el-Afasi';
+  $('afPl').textContent=AF.play?'❚❚':'▶';if(!light)rdMarks()}
+const afDlHtml=()=>{if(!(window.Android&&Android.afDownload))return'<p class="note" style="margin:6px 0 0">İndirme (çevrimdışı dinleme) telefon uygulamasında çalışır.</p>';
+  let d={};try{d=JSON.parse(Android.afDlState())}catch(e){}const s=rdS,have=(d.have||[]).includes(s);
+  if(d.s===s&&d.busy)return`<p class="note" id="dlSt" style="margin:6px 0 0">İndiriliyor… ${d.done}/${d.total}</p>`;
+  return`<div class="row" style="margin-top:6px">${have?`<span class="mut">✓ Bu sure telefonda</span><button class="btn g" id="dlDel">Sil</button>`:`<button class="btn g" id="dlGo" ${d.busy?'disabled':''}>⬇ Bu sureyi indir</button>`}</div>${d.err&&d.s===s?'<p class="note">İndirilemedi, internetini kontrol et.</p>':''}`};
+function afOptRender(){const o=H.opt;$('afOpt').innerHTML=`<div class="ol"><span>Hız</span><span class="chips2">${[0.75,1,1.25,1.5].map(v=>`<button data-rate="${v}" class="${o.rate===v?'on':''}">${String(v).replace('.',',')}x</button>`).join('')}</span></div>
+  <div class="ol"><span>Tekrar</span><span class="chips2">${[['none','Yok'],['ayah','Ayet'],['sure','Sure']].map(([v,l])=>`<button data-rep="${v}" class="${o.rep===v?'on':''}">${l}</button>`).join('')}</span></div>
+  <div class="ol"><span>Sonraki ayete geç</span><span class="chips2"><button data-an="1" class="${o.an?'on':''}">Açık</button><button data-an="0" class="${o.an?'':'on'}">Kapalı</button></span></div>
+  <div class="ol"><span>Sonraki sureye geç</span><span class="chips2"><button data-as="1" class="${o.as?'on':''}">Açık</button><button data-as="0" class="${o.as?'':'on'}">Kapalı</button></span></div>${afDlHtml()}`}
+$('afOpt').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(b.id==='dlGo'){Android.afDownload(rdS);setTimeout(afOptRender,300);return}
+  if(b.id==='dlDel'){Android.afDelete(rdS);afOptRender();return}
+  if(d.rate)H.opt.rate=+d.rate;else if(d.rep)H.opt.rep=d.rep;else if(d.an!=null)H.opt.an=+d.an;else if(d.as!=null)H.opt.as=+d.as;else return;
+  hSave();if(afNative())Android.afOpts(JSON.stringify(H.opt));else if(afA)afA.playbackRate=H.opt.rate;afOptRender()};
+$('afCfg').onclick=()=>{$('afOpt').hidden=!$('afOpt').hidden;if(!$('afOpt').hidden)afOptRender()};
+$('afPl').onclick=afToggle;$('afPr').onclick=()=>afStep(-1);$('afNx').onclick=()=>afStep(1);$('afBk').onclick=()=>afSeek(-10);$('afFw').onclick=()=>afSeek(10);
+// telefonda çalma arka planda sürer; dinlenen ayetler buradan toplanır
+function afPoll(){if(!afNative())return;let st;try{st=JSON.parse(Android.afState())}catch(e){return}
+  if(st.ms)addListenSec(Math.round(st.ms/1000));if(st.done&&st.done.length)afDone(st.done);
+  if(st.g>=0){const moved=st.g!==AF.g;AF.on=!!st.on;AF.g=st.g;AF.play=!!st.play;AF.pos=st.pos||0;AF.dur=st.dur||0;AF.err=st.err||'';H.pos={g:st.g,ms:Math.floor((st.pos||0)*1000)};if(moved){sv('h2',H);afFollow()}afUI(true)}else{AF.on=false;AF.play=false;afUI(true)}}
+setInterval(()=>{if(document.hidden)return;afPoll();if(!rd.hidden&&!$('afOpt').hidden&&$('dlSt'))afOptRender()},700);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hSave()}else{afPoll();tmTick();hatRefresh()}});
+
+// ---- geri sayım sayacı (gerçek saat damgasıyla; arka planda ve kilitliyken doğru kalır)
+let TM=ld('tmr',null);
+const tmSave=()=>sv('tmr',TM);
+const tmLeft=()=>!TM?0:TM.end?Math.max(0,TM.end-Date.now()):TM.left;
+const tmFmt=ms=>{const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(s).padStart(2,'0')};
+function tmNative(){if(!(window.Android&&Android.tmSet))return;if(TM&&TM.end)Android.tmSet(String(TM.end),TM.m);else Android.tmCancel()}
+function tmStart(min,m){min=Math.max(1,Math.min(600,Math.round(min)));H.opt.min=min;hSave();TM={m:m||H.view,dur:min*60000,end:Date.now()+min*60000,left:0};tmSave();tmNative();tmRender()}
+function tmAuto(m){if(!TM&&H.opt.min)tmStart(H.opt.min,m)}
+function tmPause(){if(!TM||!TM.end)return;TM.left=tmLeft();TM.end=0;tmSave();tmNative();tmRender()}
+function tmResume(){if(!TM||TM.end)return;TM.end=Date.now()+TM.left;tmSave();tmNative();tmRender()}
+function tmClear(){TM=null;tmSave();tmNative();tmRender()}
+function tmTick(){if(TM&&TM.end&&Date.now()>=TM.end){const m=TM.m,late=Date.now()-TM.end;dayLog(key(now())).ses++;sv('h2',H);TM=null;tmSave();tmRender();
+    hToast((m==='l'?'Dinleme':'Okuma')+' süren doldu ✓ Allah kabul etsin');if(late<5000){vib([200,100,200,100,300]);if(!(window.Android&&Android.tmSet))tmBeep()}
+    if(H.opt.cut){afPause();ytStop()}return}
+  if(TM){const t=tmFmt(tmLeft());document.querySelectorAll('.tmLeft').forEach(e=>e.textContent=t)}
+  const pill=$('tmPill');const show=!!(TM&&TM.end)&&rd.hidden&&!$('v-kuran').classList.contains('on');pill.hidden=!show}
+function tmBeep(){try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.6)}catch(e){}}
+function tmHtml(){const o=H.opt;
+  if(TM)return`<div class="card tm"><div class="tmr"><div><small>${TM.m==='l'?'DİNLEME':'OKUMA'} SÜRESİ${TM.end?'':' (duraklatıldı)'}</small><b class="tmLeft">${tmFmt(tmLeft())}</b></div><button class="btn" data-tm="${TM.end?'p':'r'}">${TM.end?'Duraklat':'Devam'}</button><button class="btn g" data-tm="x">Sıfırla</button></div></div>`;
+  return`<div class="card tm"><small>${H.view==='l'?'DİNLEME':'OKUMA'} SAYACI</small><div class="chips2">${[5,10,15,20,30,45,60].map(m=>`<button data-tmm="${m}">${m} dk</button>`).join('')}</div>
+  <div class="row" style="flex-wrap:nowrap;margin-top:8px"><input type="number" class="tmIn" min="1" max="600" inputmode="numeric" placeholder="Özel süre (dk)"><button class="btn" data-tm="c">Başlat</button></div>
+  <label class="chk"><input type="checkbox" data-tmo="cut" ${o.cut?'checked':''}> Süre bitince Kur'an sesini durdur</label>
+  <label class="chk"><input type="checkbox" data-tmo="auto" ${o.auto?'checked':''}> Dinlemeye başlayınca sayaç da başlasın (${o.min} dk)</label></div>`}
+function tmRender(){document.querySelectorAll('.tmHost').forEach(h=>{if(!h.hidden)h.innerHTML=tmHtml()});if($('tmPill'))tmTick()}
+const tmPill=document.createElement('button');tmPill.id='tmPill';tmPill.hidden=true;tmPill.innerHTML='⏱ <span class="tmLeft"></span>';document.body.appendChild(tmPill);
+tmPill.onclick=()=>{show('kuran');kSegGo('t');const e=document.querySelector('#ktPane .tmHost');if(e)e.scrollIntoView({block:'center'})};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tm],[data-tmm]');if(!b||!b.closest('.tmHost'))return;const d=b.dataset,m=b.closest('#rdr')?(AF.play?'l':'r'):H.view;
+  if(d.tmm)tmStart(+d.tmm,m);else if(d.tm==='c'){const v=+b.parentNode.querySelector('.tmIn').value;if(!v){hToast('Dakika gir');return}tmStart(v,m)}else if(d.tm==='p')tmPause();else if(d.tm==='r')tmResume();else tmClear()});
+document.addEventListener('change',e=>{const o=e.target.dataset&&e.target.dataset.tmo;if(o){H.opt[o]=e.target.checked?1:0;hSave();tmRender()}});
+setInterval(tmTick,500);if(TM&&TM.end)tmNative();
+
+// ---- Tüm Kur'an: Afasi ile 114 sure
+let khSrc=ld('khSrc','v');
+function khSrcGo(v){khSrc=v;sv('khSrc',v);document.querySelectorAll('#khSrc button').forEach(b=>b.classList.toggle('on',b.dataset.k===v));$('khVid').hidden=v!=='v';$('khAf').hidden=v!=='a';if(v==='a')afList()}
+function afList(){const e=$('khAf');if(!e||e.hidden)return;const n=bCount(BT.l),l=H.pos?H.pos.g:bNext(BT.l),[s,a]=sa(Math.min(l,AYT-1));
+  e.innerHTML=`<p class="note" style="margin-top:0">114 sure, Mişari Raşid el-Afasi, ayet ayet. İnternetle çalar; indirdiğin sureler internetsiz de çalar.</p>
+  <p style="margin:0 0 4px">Dinleme hatmi: <b>${pctTxt(n/AYT*100)}</b> (${nf(n)} / 6.236 ayet)</p>${bar(n/AYT*100)}
+  <button class="btn" data-cont="${l}" style="width:100%;margin:10px 0">▶ Kaldığın yerden devam (${SURE[s]} ${a+1})</button>
+  <div class="kl">${SURE.map((nm,i)=>{const c=bCount(BT.l,...sureRange(i));return`<button data-s="${i}"><em>${i+1}</em><span>${nm} Suresi<small style="display:block;margin:0">${AYC[i]} ayet</small></span><small>${c===AYC[i]?'✓':c?Math.floor(c/AYC[i]*100)+'%':''}</small></button>`}).join('')}</div>`}
+$('khAf').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.cont!=null){const g=+b.dataset.cont;rdOpen(g);afPlayFrom(g,H.pos&&H.pos.g===g?H.pos.ms:0);return}const g=SOFF[+b.dataset.s];rdOpen(g);afPlayFrom(g)};
+$('khSrc').onclick=e=>{const b=e.target.closest('button');if(b)khSrcGo(b.dataset.k)};
+khSrcGo(khSrc);
+if($('rdTmH'))$('rdTmH').hidden=true;
 
 // ---- kerahat
 function kerahat(t,m){const P=[[t.gunes,t.gunes+45],[t.ogle-40,t.ogle],[t.aksam-45,t.aksam]];for(const [a,b] of P)if(m>=a&&m<b)return b;return 0}
@@ -1305,7 +1600,7 @@ function renderSet(){const S=set();
   <div class="row"><a class="btn ytb" style="flex:1;margin:0" href="https://www.youtube.com/@dijital_dervis" target="_blank" rel="noopener">Kanala git</a></div>
   <h3>Hakkında</h3>
   ${isApp()&&Android.appVersion?`<div class="set" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>Sürüm <b>${esc(Android.appVersion())}</b><br><small class="mut" id="upMsg">${esc(upState||'Yeni sürümler internet varken kendiliğinden iner.')}</small></span><button class="btn g" id="upBtn" style="flex:none">Güncellemeyi denetle</button></div>`:''}
-  <p class="note" style="margin:4px 0">Ezan sesi: Muhammed Fatih Özyurt<br>Arapça metin ve Türkçe meal: quran-json (CC BY 4.0)<br>İl ve ilçe koordinatları: Harita Genel Müdürlüğü verisi<br>Vakitler Diyanet ölçütleriyle cihazda hesaplanır.<br><a href="https://claude.ai/artifact/UpbJKSCyCaiSFKh4Lc6Rtb" target="_blank" rel="noopener" style="color:var(--acc2);font-weight:700">Gizlilik politikası</a></p>
+  <p class="note" style="margin:4px 0">Ezan sesi: Muhammed Fatih Özyurt<br>Kur'an sesi: Mişari Raşid el-Afasi (everyayah.com)<br>Arapça metin ve Türkçe meal: quran-json (CC BY 4.0)<br>Sayfa ve cüz bilgisi: quran-meta (MIT)<br>İl ve ilçe koordinatları: Harita Genel Müdürlüğü verisi<br>Vakitler Diyanet ölçütleriyle cihazda hesaplanır.<br><a href="https://claude.ai/artifact/UpbJKSCyCaiSFKh4Lc6Rtb" target="_blank" rel="noopener" style="color:var(--acc2);font-weight:700">Gizlilik politikası</a></p>
   ${isApp()?'<div class="row" style="margin-top:12px"><button class="btn g" id="permBtn">İzinleri kontrol et</button><button class="btn g" id="testBtn">Deneme bildirimi</button></div>':''}
   <div class="sig">Designed ByNoKTa</div>`}
 $('setList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=ld('set',{});s.n=s.n||{};
@@ -1330,7 +1625,7 @@ function doUpdate(){const b=$('updBtn'),m=$('updMsg');b.disabled=true;b.textCont
   try{navigator.geolocation.getCurrentPosition(ok,()=>fin('Konum alınamadı, kayıtlı konumla yenilendi.'),{timeout:12000,maximumAge:0})}catch(e){fin('Kayıtlı konumla yenilendi.')}}
 const openSet=()=>{renderSet();$('setModal').classList.add('on')};
 $('setBtn').onclick=openSet;$('setBtn2').onclick=openSet;$('setClose').onclick=()=>$('setModal').classList.remove('on');
-window.androidBack=()=>{for(const m of ['cardModal','dailyModal','setModal','cityModal'])if($(m).classList.contains('on')){$(m).classList.remove('on');return true}if(!$('v-vakit').classList.contains('on')){show('vakit');return true}return false};
+window.androidBack=()=>{if($('hModal')&&$('hModal').classList.contains('on')){$('hModal').classList.remove('on');return true}if($('rdr')&&!$('rdr').hidden){rdClose();return true}for(const m of ['cardModal','dailyModal','setModal','cityModal'])if($(m).classList.contains('on')){$(m).classList.remove('on');return true}if(!$('v-vakit').classList.contains('on')){show('vakit');return true}return false};
 
 window.vrResume=()=>{tick(true);vrCheckOpen();if($('v-kible').classList.contains('on')&&window.Android&&Android.startCompass)Android.startCompass()};
 function applyTheme(){const t=set().theme,r=document.documentElement;let v=t;
@@ -1349,7 +1644,7 @@ window.vrUpProg=p=>upSet('Yeni sürüm indiriliyor… %'+p);
 window.vrUpReady=n=>{upSet('Yeni sürüm hazır: '+n);upBanner(`<b>Yeni sürüm hazır (${esc(n)})</b><div class="mut" style="font-size:13px;margin:2px 0 8px">Uygulama yenilenince yeni özellikler açılır. Kayıtların silinmez.</div><div class="row"><button class="btn" id="upNow" style="flex:1">Şimdi yenile</button><button class="btn g" id="upLater">Sonra</button></div>`);
   $('upNow').onclick=()=>{try{Android.reloadApp()}catch(e){location.reload()}};$('upLater').onclick=()=>{$('upBan').hidden=true}};
 window.vrUpErr=w=>{if(upManual)upSet('Denetlenemedi. İnternet bağlantını kontrol et.')};
-window.vrUpApk=n=>{upSet(n+' için yeni APK gerekiyor.');if(upManual)upBanner(`<b>${esc(n)} sürümü çıktı</b><div class="mut" style="font-size:13px;margin:2px 0 8px">Bu sürüm için uygulamanın yeni APK'sını kurman gerekiyor.</div><button class="btn g" onclick="this.parentNode.hidden=true">Tamam</button>`)};
+window.vrUpApk=n=>{upSet(n+' için yeni APK gerekiyor.');upBanner(`<b>${esc(n)} sürümü çıktı</b><div class="mut" style="font-size:13px;margin:2px 0 8px">Bu sürüm için uygulamanın yeni APK'sını kurman gerekiyor.</div><button class="btn g" onclick="this.parentNode.hidden=true">Tamam</button>`)};
 if(isApp()&&Android.appReady){try{Android.appReady();const v=Android.appVersion(),o=ld('lastVer',null);if(o&&o!==v)setTimeout(()=>{if(typeof hToast==='function')hToast('Uygulama '+v+' sürümüne güncellendi ✓')},1500);sv('lastVer',v)}catch(e){}}
 // ---- başlat
 renderKaza();renderZ();tick(true);ntfText();pushNative();applyNav();pushKil();
