@@ -387,11 +387,13 @@ h3.gh{font-size:15px;color:var(--mut);margin:16px 0 8px;font-weight:500}
     <div class="card kcard" hidden>
       <div class="kp" id="kWrap"><div id="kPl" class="kpoff">Yükleniyor…</div></div>
       <p style="margin:0 0 8px;font-weight:700" id="kNow"></p>
-      <div class="row"><button class="btn g" id="kPrev" aria-label="Önceki" style="min-width:64px">⏮</button><button class="btn" id="kPlay" style="flex:1">▶ Dinle</button><button class="btn g" id="kNext" aria-label="Sonraki" style="min-width:64px">⏭</button><button class="btn g" id="kFs" aria-label="Tam ekran, yan çevir" style="min-width:56px">⛶</button></div>
+      <div class="row"><button class="btn g" id="kPrev" aria-label="Önceki" style="min-width:52px">⏮</button><button class="btn" id="kPlay" style="flex:1">▶ Dinle</button><button class="btn g" id="kNext" aria-label="Sonraki" style="min-width:52px">⏭</button><button class="btn g" id="kMark" aria-label="Ayraç koy" style="min-width:52px">🔖</button><button class="btn g" id="kFs" aria-label="Tam ekran, yan çevir" style="min-width:56px">⛶</button></div>
     </div>
     <div class="seg seg4" id="kSeg"><button data-s="h" class="on">Kur'an</button><button data-s="m">Meal</button><button data-s="a">Ayet ara</button><button data-s="t">Hatim</button></div>
     <div id="kmPane" hidden>
       <p class="note" style="margin-top:0">Sure sure Türkçe meal (toplam yaklaşık 21 saat). Sağdaki süreler her surenin dinleme süresidir. Sure bitince sıradaki başlar, kaldığın yer hatırlanır. Kayıtlar YouTube'daki "Kuran-ı Kerim Meâli" listesinden.</p>
+      <div id="kBm"></div>
+      <div class="seg qord" id="kOrd"><button data-ord="0" class="on">Mushaf sırası</button><button data-ord="1">İniş sırası</button></div>
       <input id="kQ" class="kin" placeholder="Sure ara…" autocomplete="off">
       <div class="kl" id="kList"></div>
     </div>
@@ -1167,8 +1169,11 @@ const KDUR=[39, 5968, 3521, 3684, 2771, 2989, 3207, 1192, 2446, 1761, 1956, 1797
 const dk=t=>t<60?t+' sn':t<3600?Math.round(t/60)+' dk':Math.floor(t/3600)+' sa '+Math.round(t%3600/60)+' dk';
 let kP=null,kReady=false,kApi=false,kSt=ld('kur',{i:0,t:0}),kSave=0,kWant=false;
 const kN=x=>x.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f'’]/g,'').replace(/ı/g,'i');
-function kList(){const q=kN($('kQ').value||'');
-  $('kList').innerHTML=SURE.map((n,i)=>(!q||kN(n).includes(q)||String(i+1)===q)?`<button data-i="${i}" class="${i===kSt.i?'on':''}"><em>${i+1}</em><span>${n} Suresi${i===kSt.i&&kSt.t>5?'<small style="display:block;margin:0;color:var(--acc2)">kaldığın yer '+mmss(kSt.t)+'</small>':''}</span><small>${dk(KDUR[i])}</small></button>`:'').join('')}
+function kList(){const q=kN($('kQ').value||'');let ord=0,L=SURE.map((_,i)=>i);try{ord=H.opt.ord?1:0;L=surOrd();kmRender()}catch(e){}
+  document.querySelectorAll('#kOrd button').forEach(b=>b.classList.toggle('on',+b.dataset.ord===ord));
+  $('kList').innerHTML=L.map(i=>{const n=SURE[i],no=ord?INIS[i]:i+1,at=i===kSt.i?kSt.t:(kSt.p||{})[i]||0;return(!q||kN(n).includes(q)||String(no)===q)?`<button data-i="${i}" class="${i===kSt.i?'on':''}"><em>${no}</em><span>${n} Suresi${at>5?'<small style="display:block;margin:0;color:var(--acc2)">kaldığın yer '+mmss(at)+'</small>':''}</span><small>${dk(KDUR[i])}</small></button>`:''}).join('')}
+// seçili sıraya göre önceki / sonraki
+const kStep=d=>{try{const a=surOrd();return a[(a.indexOf(kSt.i)+d+114)%114]}catch(e){return(kSt.i+d+114)%114}};
 const hms=t=>{t=Math.floor(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 function kNowTxt(t){$('kNow').innerHTML=esc((kSt.i+1)+'. '+SURE[kSt.i]+' Suresi meali')+(t?'<br><small class="mut" style="font-weight:400">'+esc(t)+'</small>':'')}
 function kOpen(){kList();kNowTxt();afList();if(kApi)return;
@@ -1177,14 +1182,16 @@ function kOpen(){kList();kNowTxt();afList();if(kApi)return;
   sc.onerror=()=>{kApi=false;$('kPl').textContent='Oynatıcı yüklenemedi. İnternet bağlantını kontrol et.'};document.head.appendChild(sc)}
 function kMake(){kP=new YT.Player('kPl',{width:'100%',height:'100%',videoId:KID[kSt.i],playerVars:{start:Math.floor(kSt.t||0),playsinline:1,rel:0,modestbranding:1,fs:1,origin:location.origin},
   events:{onReady:()=>{kReady=true;if(kWant)kP.playVideo();kUI()},onPlaybackQualityChange:()=>{},
-    onStateChange:e=>{if(e.data===1)afPause();if(e.data===0){hatAuto(kSt.i,AYC[kSt.i]);kGo(kSt.i+1);return}if(e.data===1){try{kNowTxt(kP.getVideoData().title)}catch(x){}}kUI()},
+    onStateChange:e=>{if(e.data===1){afPause();tmResume()}if(e.data===0){hatAuto(kSt.i,AYC[kSt.i]);kSt.t=0;kGo(kStep(1),0);return}if(e.data===1){try{kNowTxt(kP.getVideoData().title)}catch(x){}}kUI()},
     onError:()=>{$('kNow').textContent='Bu kayıt şu an açılamıyor, sonrakine geçebilirsin.'}}});
   clearInterval(kSave);kSave=setInterval(()=>{if(!kReady||!kP.getCurrentTime||kP.getPlayerState()!==1)return;addListenSec(3);kSt.t=kP.getCurrentTime();sv('kur',kSt)},3000)}
 function kUI(){const pl=kReady&&kP.getPlayerState&&kP.getPlayerState()===1;$('kPlay').textContent=pl?'❚❚ Duraklat':'▶ Dinle'}
-function kGo(i){i=(i+114)%114;kSt.i=i;kSt.t=0;sv('kur',kSt);kList();kNowTxt();if(kReady){kP.loadVideoById(KID[i])}else{kWant=true;kOpen()}}
+function kGo(i,at){i=(i+114)%114;const p=kSt.p||(kSt.p={});let cur=kSt.t;try{if(kReady&&kP.getPlayerState()===1)cur=kP.getCurrentTime()}catch(e){}
+  if(cur>5&&cur<KDUR[kSt.i]-15)p[kSt.i]=Math.floor(cur);else delete p[kSt.i];
+  const t=at!=null?at:p[i]||0;kSt.i=i;kSt.t=t;sv('kur',kSt);kList();kNowTxt();if(kReady){kP.loadVideoById({videoId:KID[i],startSeconds:t})}else{kWant=true;kOpen()}}
 $('kPlay').onclick=()=>{if(!kReady){kWant=true;kOpen();return}if(kP.getPlayerState()===1)kP.pauseVideo();else kP.playVideo()};
-$('kPrev').onclick=()=>kGo(kSt.i-1);
-$('kNext').onclick=()=>kGo(kSt.i+1);
+$('kPrev').onclick=()=>kGo(kStep(-1));
+$('kNext').onclick=()=>kGo(kStep(1));
 $('kList').onclick=e=>{const b=e.target.closest('button');if(!b)return;kGo(+b.dataset.i);window.scrollTo({top:0,behavior:'smooth'})};
 $('kQ').oninput=kList;
 $('kFs').onclick=()=>{const f=kReady&&kP.getIframe?kP.getIframe():null;if(!f){kWant=true;kOpen();return}const r=f.requestFullscreen||f.webkitRequestFullscreen;if(r)try{r.call(f)}catch(e){}};
@@ -1275,6 +1282,7 @@ function hLoad(){const x=ld('h2',null);if(x&&x.v===2){const d=H_DEF();x.plan=Obj
     h.plan.goal=old.goal||0;h.plan.gst=old.gst||0;h.plan.rem=old.rem==null?1:old.rem;h.view='l'}
   sv('h2',h);return h}
 let H=hLoad();
+if(!H.opt.cut2){H.opt.cut=1;H.opt.cut2=1;sv('h2',H)}
 const BT={r:bDec(H.r.b),l:bDec(H.l.b)};
 const hSave=()=>{H.r.b=bEnc(BT.r);H.l.b=bEnc(BT.l);sv('h2',H)};
 const dayLog=(k=todayK())=>{const d=H.log[k]||(H.log[k]={});for(const f of['r','l','rs','ls','ses','rp','lp'])d[f]=d[f]||0;return d};
@@ -1373,7 +1381,7 @@ function actBtns(k,i,a,z){const fr=bCount(BT.r,a,z)===z-a,fl=bCount(BT.l,a,z)===
 function hatRefresh(){const e=$('ktPane');if(e&&!e.hidden&&$('v-kuran').classList.contains('on')){const y=window.scrollY;hatRender();window.scrollTo(0,y)}if(typeof afList==='function')afList();rdMarks()}
 function hArmed(k){if(hArm===k){hArm='';return true}hArm=k;setTimeout(()=>{if(hArm===k){hArm='';hatRefresh()}},3000);return false}
 $('ktPane').onclick=e=>{const b=e.target.closest('button');if(!b||b.closest('.tmHost'))return;const d=b.dataset,y=window.scrollY,re=()=>{hatRender();window.scrollTo(0,y)};
-  if(d.go){const t=d.go,l=H[t].last,n=bNext(BT[t]);const g=Math.min(n,AYT-1);if(t==='r')rdOpen(g);else{rdOpen(g);afPlayFrom(g,H.pos&&H.pos.g===g?H.pos.ms:0)}return}
+  if(d.go){const t=d.go,l=H[t].last,n=bNext(BT[t]);const g=Math.min(t==='l'&&H.pos?H.pos.g:n,AYT-1);if(t==='r')rdOpen(g);else{rdOpen(g);afPlayFrom(g,H.pos&&H.pos.g===g?H.pos.ms:0)}return}
   if(d.t){H.view=d.t;hSave();pushNative();re();return}
   if(d.v){H.list=d.v;hSave();re();return}
   if(d.cz!=null){hCz=hCz===+d.cz?-1:+d.cz;re();const c=$('czCard');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'});return}
@@ -1420,6 +1428,18 @@ async function tfShow(g){tfG=g;const k=H.opt.tf===1?1:0,[s,i]=sa(g),box=$('tfs')
   try{const m=await tfLoad(k,s);if(tfG!==g||(H.opt.tf===1?1:0)!==k)return;const t=m[i]||'';let a=i,z=i;while(a>0&&m[a-1]===t)a--;while(z<m.length-1&&m[z+1]===t)z++;
     B.innerHTML=head+(t?(z>a?`<p class="note">Bu açıklama ${a+1}–${z+1}. ayetleri birlikte ele alıyor.</p>`:'')+t.split(/\n+/).map(p=>`<p>${esc(p)}</p>`).join(''):'<p>Bu ayet için açıklama bulunamadı.</p>')+foot}
   catch(e){if(tfG===g)B.innerHTML=head+'<p><b>Tefsir alınamadı.</b> İlk açılışta internet gerekir; bir kez açılan sure cihazda saklanır.</p><button class="btn" id="tfRe">Tekrar dene</button>'}}
+
+// ---- Meal (video) ayraçları: sure + saniye
+function kmRender(){const e=$('kBm');if(!e)return;const L=ld('kurM',[]);
+  e.innerHTML=L.length?`<details class="bml"${H.kmo?' open':''} id="kmD"><summary>🔖 Meal ayraçlarım (${L.length})</summary>${L.map((m,n)=>`<div class="bmr"><button class="bmg" data-kgo="${n}"><b>🔖 ${SURE[m.i]} Suresi</b><small>${mmss(m.t)} dakikasında</small></button><button class="bmx" data-kdel="${n}" aria-label="Ayracı sil">✕</button></div>`).join('')}</details>`:'';
+  const D=$('kmD');if(D)D.ontoggle=()=>{H.kmo=D.open?1:0;hSave()}}
+function kmAdd(){let t=kSt.t||0;try{if(kReady&&kP.getCurrentTime()>0)t=kP.getCurrentTime()}catch(e){}
+  const L=ld('kurM',[]);if(!L.some(m=>m.i===kSt.i&&Math.abs(m.t-t)<3))L.unshift({i:kSt.i,t:Math.floor(t)});sv('kurM',L);H.kmo=1;hSave();kmRender();hToast('🔖 Ayraç kondu: '+SURE[kSt.i]+' '+mmss(t))}
+$('kMark').onclick=kmAdd;
+$('kBm').onclick=e=>{const b=e.target.closest('button');if(!b)return;const L=ld('kurM',[]);
+  if(b.dataset.kdel!=null){L.splice(+b.dataset.kdel,1);sv('kurM',L);kmRender();return}
+  const m=L[+b.dataset.kgo];if(m){kGo(m.i,m.t);window.scrollTo({top:0,behavior:'smooth'})}};
+$('kOrd').onclick=e=>{const b=e.target.closest('button');if(b)ordSet(+b.dataset.ord)};
 
 // ---- yedekleme
 function bkData(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('vr_')&&k!=='vr_bk_prev')d[k]=localStorage.getItem(k)}return JSON.stringify({app:'vakit-rehberi',v:1,date:new Date().toISOString(),data:d})}
@@ -1591,7 +1611,7 @@ function ytStop(){ytPause()}
 window.afBg=v=>{AF.bg=v};
 // geri dönünce: kapalıyken birikenler yalnız dinlendi olarak aktarılır, sonra normal takibe dönülür
 window.afBack=()=>{AF.bg=true;afPoll();AF.bg=false};
-function afPlayFrom(g,ms){ytStop();tsbStopAll();AF.on=true;AF.g=g;AF.err='';
+function afPlayFrom(g,ms){ytStop();tsbStopAll();tmResume();AF.on=true;AF.g=g;AF.err='';
   if(afNative()){Android.afOpts(JSON.stringify(H.opt));Android.afPlay(g,ms||0);AF.play=true}else{webInit();webLoad(g,ms)}
   if(H.opt.auto)tmAuto('l');afFollow();afUI();rdHideSoon()}
 function tsbStopAll(){try{if(typeof tsbA!=='undefined'&&tsbA&&!tsbA.paused)tsbA.pause()}catch(e){}}
@@ -1678,11 +1698,12 @@ function afList(){const e=$('khAf');if(!e||$('khPane').hidden)return;const g=Mat
 function qList(){const q=kN($('qQ').value.trim());
   $('qList').innerHTML=surOrd().map(i=>{const n=SURE[i],no=H.opt.ord?INIS[i]:i+1;if(q&&!kN(n).includes(q)&&String(no)!==q)return'';const [x,z]=sureRange(i),r=bCount(BT.r,x,z),l=bCount(BT.l,x,z);
     return`<div class="qi"><button class="qm" data-read="${x}"><em>${no}</em><span><b>${n}</b><small>${H.opt.ord?'Mushafta '+(i+1)+'. · ':''}${MEK[i]?'Mekke':'Medine'} · ${AYC[i]} ayet${r===AYC[i]?' · 📖✓':r?' · 📖 %'+Math.floor(r/AYC[i]*100):''}${l===AYC[i]?' · 🎧✓':l?' · 🎧 %'+Math.floor(l/AYC[i]*100):''}</small></span><i class="ar">${SAR[i]}</i></button><button class="qp" data-play="${x}" aria-label="${n} suresini dinle">▶</button></div>`}).join('')||'<p class="note">Bu adda sure yok.</p>'}
+function ordSet(o){H.opt.ord=o;hSave();afList();kList()}
 const surOrd=()=>{const a=SURE.map((_,i)=>i);return H.opt.ord?a.sort((x,y)=>INIS[x]-INIS[y]):a};
 // seçili sıraya göre önceki / sonraki sure
 const surStep=(s,d)=>{const a=surOrd(),i=a.indexOf(s)+d;return i>=0&&i<114?a[i]:-1};
 $('khAf').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.ord!=null){H.opt.ord=+d.ord;hSave();afList();return}
+  if(d.ord!=null){ordSet(+d.ord);return}
   if(d.bm!=null){bmToggle(+d.bm);return}
   if(d.go!=null){bmOpen(+d.go);return}
   if(d.read!=null){rdOpen(+d.read);return}
