@@ -276,6 +276,9 @@ h3.gh{font-size:15px;color:var(--mut);margin:16px 0 8px;font-weight:500}
 .ay.bm .rz{background:radial-gradient(circle,#c62828 0 56%,#ffe0dc 57% 63%,transparent 64%),repeating-conic-gradient(#c62828 0 12deg,#ef8a80 12deg 24deg)}#rdB>.ay.bm{box-shadow:inset 3px 0 0 #c62828}.ayb [data-bm][aria-pressed=true]{background:#c62828;border-color:#c62828}.ay.fl,.pgt .ay.fl{background:color-mix(in srgb,#e0463c 24%,transparent);border-radius:6px}
 .qord{margin:0 0 8px}
 #tfs{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--bg);color:var(--ink)}#tfs[hidden]{display:none}.tfh{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;font-size:17px}.tfh button{background:var(--card);border:1px solid var(--line);border-radius:12px;color:inherit;width:44px;height:44px;font-size:17px}#tfSel{margin:0 10px 6px}#tfB{flex:1;overflow:auto;padding:4px 16px 16px;font-size:var(--ms);line-height:1.65;user-select:text}.tfar{direction:rtl;text-align:right;font-family:'Amiri Quran',Amiri,serif;font-size:24px;line-height:2.1;margin:4px 0}.tfml{font-weight:600;border-bottom:1px solid var(--line);padding-bottom:10px}.tfn{display:flex;justify-content:space-between;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}.tfn button:disabled{opacity:.4}
+.skc{display:flex;align-items:center;justify-content:space-between;gap:10px}.skc[hidden]{display:none}.skc small{display:block;opacity:.7}
+#skModal .sheet{display:block;overflow:auto}#skModal .skbar{position:sticky;top:-16px;z-index:2;display:flex;background:var(--card);padding:8px 0}#skModal .skbar .btn:disabled{opacity:.5}
+.skr{display:flex;gap:10px;align-items:flex-start;padding:9px 6px;border-bottom:1px solid var(--line);line-height:1.45}.skr input{width:20px;height:20px;flex:0 0 auto;margin:1px 0 0}.skr.now{background:color-mix(in srgb,#22c55e 24%,transparent);border-radius:10px}
 </style>
 </head>
 <body>
@@ -304,6 +307,7 @@ h3.gh{font-size:15px;color:var(--mut);margin:16px 0 8px;font-weight:500}
         <div class="kh" id="kerahat" hidden></div>
       </div>
     </div>
+    <div class="card skc" id="skCard" hidden><div><b>🤲 Sabah şükrü</b><small>Güne şükürle başla</small></div><button class="btn">▶ Dinle</button></div>
     <div class="card vt">
       <div class="vth"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4c-1 2-3 3-3 5h6c0-2-2-3-3-5z" fill="#F5BD35"/><path d="M8 17c0-5 3.6-8 8-8s8 3 8 8z" fill="#F5BD35"/><path d="M4 28V15M28 28V15" stroke="#FFD36A" stroke-width="2.4" stroke-linecap="round"/><rect x="6" y="17" width="20" height="11" rx="1" fill="#F5BD35"/><path d="M14 28v-5a2 2 0 0 1 4 0v5" fill="#0b1830"/></svg><h2>Bugünün Namaz Vakitleri</h2></div>
       <div class="times" id="times"></div>
@@ -1182,7 +1186,7 @@ function kOpen(){kList();kNowTxt();afList();if(kApi)return;
   sc.onerror=()=>{kApi=false;$('kPl').textContent='Oynatıcı yüklenemedi. İnternet bağlantını kontrol et.'};document.head.appendChild(sc)}
 function kMake(){kP=new YT.Player('kPl',{width:'100%',height:'100%',videoId:KID[kSt.i],playerVars:{start:Math.floor(kSt.t||0),playsinline:1,rel:0,modestbranding:1,fs:1,origin:location.origin},
   events:{onReady:()=>{kReady=true;if(kWant)kP.playVideo();kUI()},onPlaybackQualityChange:()=>{},
-    onStateChange:e=>{if(e.data===1){afPause();tmResume()}if(e.data===0){hatAuto(kSt.i,AYC[kSt.i]);kSt.t=0;kGo(kStep(1),0);return}if(e.data===1){try{kNowTxt(kP.getVideoData().title)}catch(x){}}kUI()},
+    onStateChange:e=>{if(e.data===1){if(window.skStop)skStop();afPause();tmResume()}if(e.data===0){hatAuto(kSt.i,AYC[kSt.i]);kSt.t=0;kGo(kStep(1),0);return}if(e.data===1){try{kNowTxt(kP.getVideoData().title)}catch(x){}}kUI()},
     onError:()=>{$('kNow').textContent='Bu kayıt şu an açılamıyor, sonrakine geçebilirsin.'}}});
   clearInterval(kSave);kSave=setInterval(()=>{if(!kReady||!kP.getCurrentTime||kP.getPlayerState()!==1)return;addListenSec(3);kSt.t=kP.getCurrentTime();sv('kur',kSt)},3000)}
 function kUI(){const pl=kReady&&kP.getPlayerState&&kP.getPlayerState()===1;$('kPlay').textContent=pl?'❚❚ Duraklat':'▶ Dinle'}
@@ -1611,7 +1615,7 @@ function ytStop(){ytPause()}
 window.afBg=v=>{AF.bg=v};
 // geri dönünce: kapalıyken birikenler yalnız dinlendi olarak aktarılır, sonra normal takibe dönülür
 window.afBack=()=>{AF.bg=true;afPoll();AF.bg=false};
-function afPlayFrom(g,ms){ytStop();tsbStopAll();tmResume();AF.on=true;AF.g=g;AF.err='';
+function afPlayFrom(g,ms){ytStop();tsbStopAll();if(window.skStop)skStop();tmResume();AF.on=true;AF.g=g;AF.err='';
   if(afNative()){Android.afOpts(JSON.stringify(H.opt));Android.afPlay(g,ms||0);AF.play=true}else{webInit();webLoad(g,ms)}
   if(H.opt.auto)tmAuto('l');afFollow();afUI();rdHideSoon()}
 function tsbStopAll(){try{if(typeof tsbA!=='undefined'&&tsbA&&!tsbA.paused)tsbA.pause()}catch(e){}}
@@ -1710,6 +1714,53 @@ $('khAf').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
   if(d.play!=null){const g=+d.play;rdOpen(g);afPlayFrom(g,H.pos&&H.pos.g===g?H.pos.ms:0)}};
 if($('rdTmH'))$('rdTmH').hidden=true;
 
+// Sabah şükrü metinleri (ses: snd/sk01..60.mp3, gece: skg.mp3)
+const SKA=["Elhamdülillah, bugün gözlerimi açıp yeni bir güne uyanabildiğim için şükürler olsun.", "Elhamdülillah, aldığım her nefes için, kalbimin her atışı için şükürler olsun.", "Elhamdülillah, sağlığımın, bedenimin ve bana emanet edilen hayatın kıymetini bilebildiğim için şükürler olsun.", "Elhamdülillah, başımı koyabileceğim bir yuvam, sığınabileceğim bir çatım olduğu için şükürler olsun.", "Elhamdülillah, soframda bir lokma ekmeğim, içebileceğim temiz suyum olduğu için şükürler olsun.", "Elhamdülillah, sevdiklerimin hayatta ve yanımda olabilmesi için şükürler olsun.", "Elhamdülillah, beni seven, benim için dua eden ve varlığıyla hayatıma anlam katan insanlar için şükürler olsun.", "Elhamdülillah, geçmişte yaşadığım zorlukların beni olgunlaştırdığı için şükürler olsun.", "Elhamdülillah, kaybettiklerimin ardından yeniden ayağa kalkabilecek gücü bulduğum için şükürler olsun.", "Elhamdülillah, bilerek veya bilmeyerek yaptığım hatalardan dönme fırsatı verdiği için Rabbime şükürler olsun.", "Elhamdülillah, affedilmeyi umabileceğim merhametli bir Rabbim olduğu için şükürler olsun.", "Elhamdülillah, imanımı koruyabildiğim, Rabbime yönelebildiğim için şükürler olsun.", "Elhamdülillah, secde edebilen bir alnım, dua edebilen bir dilim olduğu için şükürler olsun.", "Elhamdülillah, her düştüğümde yeniden umut edebildiğim için şükürler olsun.", "Elhamdülillah, sahip olduklarımın farkına varabilmem için şükürler olsun.", "Elhamdülillah, beni kötülüklerden koruyan, farkında olmadığım nice belayı benden uzaklaştıran Rabbime şükürler olsun.", "Elhamdülillah, helalinden kazanmak ve emeğimle yaşamak için bana imkân verdiği için şükürler olsun.", "Elhamdülillah, akıl, irade, düşünme ve öğrenme nimeti verdiği için şükürler olsun.", "Elhamdülillah, çocukluğumdan bugüne yaşadığım güzel hatıralar için şükürler olsun.", "Elhamdülillah, içimde hâlâ iyilik yapma, birilerine yardım etme ve gönül alma isteği olduğu için şükürler olsun.", "Elhamdülillah, her gecenin ardından yeni bir sabah, her sıkıntının ardından bir ferahlık umudu verdiği için şükürler olsun.", "Elhamdülillah, beni olduğum gibi bilen, içimden geçenleri benden iyi bilen Rabbim olduğu için şükürler olsun.", "Elhamdülillah, kimsenin bilmediği gözyaşlarımı, sessiz dualarımı ve içimde sakladığım dertlerimi bilen Allah'ım olduğu için şükürler olsun.", "Elhamdülillah, affedebilmek, sevebilmek ve merhamet gösterebilmek gibi güzellikleri kalbime koyduğu için şükürler olsun.", "Elhamdülillah, bugün sahip olduğum nimetlerin bir zamanlar ettiğim dualar olduğunu fark edebildiğim için şükürler olsun.", "Elhamdülillah, henüz gerçekleşmemiş dualarım için bile hayırlısını nasip edeceğine güvenebildiğim için şükürler olsun.", "Elhamdülillah, beni yalnız bırakmayan, her an bana şah damarından yakın olan Rabbim olduğu için şükürler olsun.", "Elhamdülillah, geçmişimin pişmanlıklarına rağmen geleceğimin umutla dolu olabileceği için şükürler olsun.", "Elhamdülillah, sahip olmadıklarıma üzülürken sahip olduklarımı unutmamayı bana nasip ettiği için şükürler olsun.", "Elhamdülillah, beni yoktan var eden, sayısız nimet veren, hatalarımı örten, dualarımı işiten ve bana kulluk fırsatı veren Âlemlerin Rabbi Allah'a sonsuz şükürler olsun."];
+const SKB=["Allah'ım, bu sabaha uyandırdığın için sana şükürler olsun.", "Aldığım her nefes için şükürler olsun.", "Gören gözlerim için şükürler olsun.", "İşiten kulaklarım için şükürler olsun.", "Yürüyen ayaklarım, tutan ellerim için şükürler olsun.", "Ailem için sana şükürler olsun.", "Annemin ve babamın emeği için şükürler olsun.", "Eşimin varlığı ve desteği için şükürler olsun.", "Evlatlarımın gülüşü için şükürler olsun.", "Halimi soran dostlarım için şükürler olsun.", "Soframdaki ekmek için şükürler olsun.", "İçtiğim temiz su için şükürler olsun.", "Çalışacak gücüm ve işim için şükürler olsun.", "Helal kazancım için şükürler olsun.", "Üzerimdeki elbise için şükürler olsun.", "Başımı sokacak bir yuvam olduğu için şükürler olsun.", "Sıcak yatağım için şükürler olsun.", "Güven içinde geçen gecem için şükürler olsun.", "Yurdumda huzurla yaşadığım için şükürler olsun.", "Doğan güneş ve yağan yağmur için şükürler olsun.", "Beni imanla şereflendirdiğin için şükürler olsun.", "Kur'an gibi bir rehber verdiğin için şükürler olsun.", "Peygamber Efendimize ümmet kıldığın için şükürler olsun.", "Tövbe kapısını açık tuttuğun için şükürler olsun.", "Dua edebildiğim için şükürler olsun.", "Aklım ve sağduyum için şükürler olsun.", "Zorluklarda verdiğin sabır için şükürler olsun.", "Fark etmeden beni koruduğun her şey için şükürler olsun.", "Yeni bir güne, yeni bir fırsata şükürler olsun.", "Saydığım ve sayamadığım bütün nimetlerin için sana hamdolsun."];
+const SKG="Allah'ım… Bana verdiklerine de vermediklerine de, bildiğim ve bilmediğim bütün nimetlerine de hamdolsun. Bazen kıymetini bilmediğim nimetlerin elimden alınmadan değerini anlamayı nasip et. Beni nimetin içinde şükredenlerden, darlığın içinde sabredenlerden, günahın ardından tövbe edenlerden, her hâlükârda Sana yönelen kullarından eyle. Kalbimi kibirden, dilimi şikâyetten, gözümü haramdan, gönlümü umutsuzluktan koru. Bana verdiklerini bereketlendir, benden aldıklarına sabır ver, bana nasip edeceklerini hayırlı eyle. Hamd, yalnız Sana mahsustur. Âmin.";
+// ---- sabah şükrü menüsü
+(()=>{
+const ALL=[...SKA,...SKB],file=i=>'snd/sk'+String(i+1).padStart(2,'0')+'.mp3';
+const DEF=()=>({s:SKA.map((_,i)=>i),home:1});
+const O=()=>Object.assign(DEF(),ld('sukur',{})),save=o=>sv('sukur',o);
+let au=null,q=[],qi=-1,gap=0,gece=false;
+const m=document.createElement('div');m.className='modal';m.id='skModal';
+const row=(t,i,sel)=>`<label class="skr" data-i="${i}"><input type="checkbox" value="${i}"${sel.has(i)?' checked':''}><span>${esc(t)}</span></label>`;
+function render(){const o=O(),sel=new Set(o.s);
+  m.innerHTML=`<div class="sheet"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">🤲 Sabah şükrü</h2><button class="btn g" id="skX">Kapat</button></div>
+  <div class="skbar"><button class="btn" id="skPlay" style="flex:1"></button></div><p class="note" id="skInfo" style="margin:4px 0"></p>
+  <label class="skr"><input type="checkbox" id="skHome"${o.home?' checked':''}><span>Sabahları (05.00–11.00) ana ekranda göster</span></label>
+  <div class="row"><button class="btn g" id="skAll" style="flex:1">Hepsini seç</button><button class="btn g" id="skNone" style="flex:1">Temizle</button></div>
+  <h3>Kalpten gelen 30 şükür</h3>${SKA.map((t,i)=>row(t,i,sel)).join('')}
+  <h3>Kısa şükürler</h3>${SKB.map((t,i)=>row(t,30+i,sel)).join('')}
+  <h3>🌙 Gecenin şükrü</h3><p>${esc(SKG)}</p><button class="btn" id="skNight" style="width:100%"></button></div>`;
+  ui()}
+function ui(){const o=O(),on=au&&!au.paused||gap;const p=$('skPlay');if(!p)return;
+  p.textContent=on&&!gece?'❚❚ Durdur':'▶ Seçtiklerimi dinle ('+o.s.length+')';p.disabled=!o.s.length;
+  $('skNight').textContent=on&&gece?'❚❚ Durdur':'▶ Gece şükrünü dinle';
+  m.querySelectorAll('.skr[data-i]').forEach(r=>r.classList.toggle('now',!gece&&on&&q[qi]===+r.dataset.i))}
+function stop(){clearTimeout(gap);gap=0;if(au){au.onended=au.onerror=null;au.pause();au=null}qi=-1;gece=false;ui()}
+function one(src,done){au=new Audio(src);au.onended=done;au.onerror=()=>{stop();hToast('Ses açılamadı')};au.play().catch(()=>{stop();hToast('Ses açılamadı')});ui()}
+function next(){qi++;if(qi>=q.length){stop();hToast('Elhamdülillah 🤲 Hayırlı sabahlar');return}
+  one(file(q[qi]),()=>{au=null;gap=setTimeout(()=>{gap=0;next()},1500);ui()});
+  const r=m.querySelector('.skr[data-i="'+q[qi]+'"]');if(r)r.scrollIntoView({block:'center',behavior:'smooth'})}
+function others(){try{afPause()}catch(e){}try{ytPause()}catch(e){}try{tsbStopAll()}catch(e){}}
+function play(){stop();q=O().s.slice().sort((a,b)=>a-b);if(!q.length)return;others();next()}
+function open(autoplay){if(!m.isConnected)document.body.appendChild(m);render();m.classList.add('on');m.querySelector('.sheet').scrollTop=0;if(autoplay)play()}
+function close(){stop();m.classList.remove('on');card()}
+m.onclick=e=>{if(e.target===m){close();return}const b=e.target.closest('button');if(!b)return;const o=O();
+  if(b.id==='skX')close();
+  else if(b.id==='skPlay'){if((au||gap)&&!gece)stop();else play()}
+  else if(b.id==='skNight'){const was=(au||gap)&&gece;stop();if(!was){others();gece=true;one('snd/skg.mp3',stop)}}
+  else if(b.id==='skAll'||b.id==='skNone'){stop();o.s=b.id==='skAll'?ALL.map((_,i)=>i):[];save(o);render()}};
+m.onchange=e=>{const o=O(),c=e.target;if(c.id==='skHome')o.home=c.checked?1:0;else{const s=new Set(o.s);s[c.checked?'add':'delete'](+c.value);o.s=[...s]}save(o);ui()};
+// ana ekrandaki sabah kartı
+function card(){const e=$('skCard');if(!e)return;const h=new Date().getHours();e.hidden=!(O().home&&h>=5&&h<11)}
+$('skCard').onclick=e=>open(!!e.target.closest('button'));
+card();setInterval(card,60000);document.addEventListener('visibilitychange',card);
+window.skOpen=open;window.skStop=stop;window.skClose=()=>{if(!m.classList.contains('on'))return false;close();return true};
+})();
+
 // ---- kerahat
 function kerahat(t,m){const P=[[t.gunes,t.gunes+45],[t.ogle-40,t.ogle],[t.aksam-45,t.aksam]];for(const [a,b] of P)if(m>=a&&m<b)return b;return 0}
 
@@ -1743,6 +1794,9 @@ function renderSet(){const S=set();
   <h3>Sessiz mod</h3>
   <div class="set"><span>Vakit girince telefonu titreşime al</span>${tg('s_sil',S.sil)}</div>
   <div class="set"><span>Ne kadar süre</span>${sel('s_silDur',S.silDur,[[15,'15 dk'],[20,'20 dk'],[30,'30 dk'],[45,'45 dk']])}</div>
+  <h3>Sabah şükrü</h3>
+  <p class="note" style="margin:4px 0">Seçtiğin şükürleri sabahları sesli dinle.</p>
+  <div class="row"><button class="btn" id="skSetBtn" style="flex:1">🤲 Şükür menüsünü aç</button></div>
   <h3>Görünüm</h3>
   <div class="set"><span>Tema</span>${sel('s_theme',S.theme,[['auto','Telefona göre'],['light','Açık'],['dark','Koyu']])}</div>
   <h3>Namaz takibi</h3>
@@ -1760,6 +1814,7 @@ function renderSet(){const S=set();
   ${isApp()?'<div class="row" style="margin-top:12px"><button class="btn g" id="permBtn">İzinleri kontrol et</button><button class="btn g" id="testBtn">Deneme bildirimi</button></div>':''}
   <div class="sig">Designed ByNoKTa</div>`}
 $('setList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=ld('set',{});s.n=s.n||{};
+  if(b.id==='skSetBtn'){skOpen();return}
   if(b.dataset.add){Android.addSound();return}
   if(b.dataset.play){if(b.textContent==='Durdur'){Android.stopAdhan();b.textContent='Dinle'}else{document.querySelectorAll('[data-play]').forEach(x=>x.textContent='Dinle');Android.playSound(b.dataset.play);b.textContent='Durdur'}return}
   if(b.dataset.del){if(b.textContent!=='Emin misin?'){b.textContent='Emin misin?';setTimeout(()=>{if(b.isConnected)b.textContent='Sil'},2500);return}Android.removeSound(b.dataset.del);const vs=s.vs||{};for(const k in vs)if(vs[k]===b.dataset.del)delete vs[k];s.vs=vs;sv('set',s);renderSet();pushNative();return}
@@ -1781,7 +1836,7 @@ function doUpdate(){const b=$('updBtn'),m=$('updMsg');b.disabled=true;b.textCont
   try{navigator.geolocation.getCurrentPosition(ok,()=>fin('Konum alınamadı, kayıtlı konumla yenilendi.'),{timeout:12000,maximumAge:0})}catch(e){fin('Kayıtlı konumla yenilendi.')}}
 const openSet=()=>{renderSet();$('setModal').classList.add('on')};
 $('setBtn').onclick=openSet;$('setBtn2').onclick=openSet;$('setClose').onclick=()=>$('setModal').classList.remove('on');
-window.androidBack=()=>{if($('hModal')&&$('hModal').classList.contains('on')){$('hModal').classList.remove('on');return true}if($('rdr')&&!$('rdr').hidden){if(!$('tfs').hidden){$('tfs').hidden=true;return true}if(!$('rdSet').hidden){$('rdSet').hidden=true;return true}rdClose();return true}for(const m of ['cardModal','dailyModal','setModal','cityModal'])if($(m).classList.contains('on')){$(m).classList.remove('on');return true}if(!$('v-vakit').classList.contains('on')){show('vakit');return true}return false};
+window.androidBack=()=>{if(window.skClose&&skClose())return true;if($('hModal')&&$('hModal').classList.contains('on')){$('hModal').classList.remove('on');return true}if($('rdr')&&!$('rdr').hidden){if(!$('tfs').hidden){$('tfs').hidden=true;return true}if(!$('rdSet').hidden){$('rdSet').hidden=true;return true}rdClose();return true}for(const m of ['cardModal','dailyModal','setModal','cityModal'])if($(m).classList.contains('on')){$(m).classList.remove('on');return true}if(!$('v-vakit').classList.contains('on')){show('vakit');return true}return false};
 
 window.vrResume=()=>{if(window.afBack)afBack();tick(true);vrCheckOpen();if($('v-kible').classList.contains('on')&&window.Android&&Android.startCompass)Android.startCompass()};
 function applyTheme(){const t=set().theme,r=document.documentElement;let v=t;
