@@ -1,7 +1,7 @@
 import { e, $, A, ben, yaz, yuz, unvan, bildir, pencere, kapat, cal, soyle } from './ortak.js';
-import { Masa } from './masa.js'; import { IstMasa } from './istmasa.js'; import { YarMasa } from './yarmasa.js'; import { MODAD } from './yarisma.js'; import { BOLUM, SEMT } from './kariyer.js'; import { OdaSahibi, Misafir, Tek } from './ag.js'; import { BOT } from './sozler.js';
+import { Masa } from './masa.js'; import { IstMasa } from './istmasa.js'; import { IstMasa3, ucVar } from './istmasa3.js'; import { YarMasa } from './yarmasa.js'; import { MODAD } from './yarisma.js'; import { BOLUM, SEMT } from './kariyer.js'; import { OdaSahibi, Misafir, Tek } from './ag.js'; import { BOT } from './sozler.js';
 const SITE = 'https://starnet25-afk.github.io/vakit-rehberi/caylar/', kok = $('#ekran');
-let ag = null, masa = null, yer = 'menu', bekGun = null;
+let uc3, ag = null, masa = null, yer = 'menu', bekGun = null;
 const botlar = () => { const b = BOT.filter(x => x[1] !== ben.av).sort(() => Math.random() - .5); return b.map(([ad, av]) => ({ ad, av })); };
 const yon = y => { A?.yon?.(y); document.body.classList.toggle('yatay', y === 'yatay'); };
 const SEV = ['', 'Acemi', 'Normal', 'Usta'];
@@ -53,7 +53,7 @@ function yarSon(v, s, iz) {
 }
 
 const geri = { uyar: n => { masa ? masa.uyar(n) : bildir(n); }, masa: v => masa?.goster(v), laf: (k, i) => masa?.laf(k, i), lobi: d => { if (yer === 'lobi') lobi(d); }, basla: (k, o) => masayaOtur(o), don: () => { kapat(); masa?.kapat(); masa = null; yer = 'lobi'; yon('dikey'); }, hata: n => { if (yer === 'menu') return; menu(); pencere('Masa kapandı', e('p', n), e('button.ana', { onclick: kapat }, 'Tamam')); }, baglanti: v => { const b = $('#kopuk'); if (v) b?.remove(); else if (!b) $('#ust').append(e('div#kopuk', 'Bağlantı koptu, yeniden bağlanılıyor')); } };
-function masayaOtur(o) { kapat(); masa?.kapat(); yer = 'masa'; yon(o === 'yar' ? 'dikey' : 'yatay'); masa = new ({ ist: IstMasa, yar: YarMasa }[o] || Masa)(kok, { son: yarSon, kod: ag instanceof Tek ? null : ag.kod, hamle: h => ag?.hamle(h), soz: i => ag?.soz(i), cik: kalk }); }
+function masayaOtur(o) { kapat(); masa?.kapat(); yer = 'masa'; yon(o === 'yar' ? 'dikey' : 'yatay'); masa = new (o === "ist" && (uc3 ??= !new URLSearchParams(location.search).has("duz") && ucVar()) ? IstMasa3 : { ist: IstMasa, yar: YarMasa }[o] || Masa)(kok, { son: yarSon, kod: ag instanceof Tek ? null : ag.kod, hamle: h => ag?.hamle(h), soz: i => ag?.soz(i), cik: kalk }); }
 function tek(kayit, o = 'okey') { if (!kayit) localStorage.removeItem(o === 'okey' ? 'cb_masa' : 'cb_masa_' + o); const b = botlar(); ag = new Tek(geri, o, [{ ad: ben.ad, av: ben.av, id: 'ben', bot: 0 }, ...b.slice(0, 3).map(x => ({ ...x, bot: ben.sev }))], { puan: ben.puan, tur: ben.tur }, kayit); ag.basla(); }
 function kalk(bitti) {
   const t = ag instanceof Tek, s = ag instanceof OdaSahibi, y = masa instanceof YarMasa; if (y && t && bitti === true) return ben.kar && masa.v.mod === 'kar' ? kariyer() : yaris(); const p = pencere('Masadan kalkıyor musun?', e('p', t && y ? 'Bu yarışma yarıda kalır, puanı sayılmaz.' : t ? 'Masan kaydedildi. Dönünce kaldığın yerden sürer.' : s ? 'Odayı sen kurdun. İstersen odayı bozmadan başka oyuna geçebilirsiniz.' : 'Yerine bot oturur. Aynı kodla geri dönebilirsin.'), s ? e('button.ana', { onclick: () => { kapat(); ag.odayaDon(); } }, 'Odaya dön, oyun değiştir') : null, e('div.ikili', e('button', { onclick: kapat }, 'Kal'), e('button.ana', { onclick: () => { kapat(); geri.baglanti(true); t && y ? yaris() : menu(); } }, s ? 'Odayı kapat' : 'Kalk'))); if (!y) p.classList.add('yatayP');

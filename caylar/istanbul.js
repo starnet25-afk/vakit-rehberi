@@ -169,4 +169,4 @@ export function botHamle(m, k) {
 }
 /** Süresi dolan oyuncu için en zararsız hamle */
 export const gecistir = (m, k) => m.teklif ? { t: 'red' } : m.faz === 'al' ? { t: 'gec' } : m.faz === 'soru' ? { t: 'cevap', i: -1 } : m.faz === 'borc' ? paraBul(m, k) : m.faz === 'bitir' ? { t: 'bitir' } : { t: 'zar' };
-export const bekle = m => { let t = 700; for (const o of m.olay) if (o.s > (m.beklendi || 0)) t += o.t === 'zar' ? 900 : o.t === 'git' ? 250 + Math.min(o.n, 24) * 110 : o.t === 'kart' ? 2600 : o.t === 'cevap' ? 1600 : ['kira', 'al', 'takas', 'iflas', 'trafik'].includes(o.t) ? 900 : 150; m.beklendi = m.sayac; return m.teklif || m.faz === 'soru' ? t + 1500 : t; };
+export const bekle = m => { let t = 700; for (const o of m.olay) if (o.s > (m.beklendi || 0)) t += o.t === 'zar' ? 2100 : o.t === 'git' ? 500 + Math.min(o.n, 24) * 190 : o.t === 'kart' ? 2600 : o.t === 'cevap' ? 1600 : o.t === 'al' ? 1500 : ['kira', 'takas', 'iflas', 'trafik'].includes(o.t) ? 900 : 150; m.beklendi = m.sayac; return m.teklif || m.faz === 'soru' ? t + 1500 : t; };
