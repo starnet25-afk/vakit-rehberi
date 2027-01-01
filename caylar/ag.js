@@ -1,0 +1,78 @@
+// Oda: telefonlar PeerJS ile birbirine bağlanır, kendi sunucumuz yoktur. Oda sahibi hakemdir.
+import { Sunucu } from './sunucu.js';
+const ON = 'caylarbenden-v1-', q = new URLSearchParams(location.search), SURUM = 1;
+const ayar = () => q.get('ph') ? { host: q.get('ph'), port: +q.get('pp'), path: '/', secure: false, config: { iceServers: [] } } : {};
+const temiz = (s, n) => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
+const hataYazi = h => ({ 'peer-unavailable': 'Bu kodda oda yok. Kodu kontrol et, oda sahibinin uygulaması açık olmalı.', network: 'İnternet bağlantısı kurulamadı.', 'server-error': 'Bağlantı hizmetine ulaşılamadı, biraz sonra yeniden dene.', 'browser-incompatible': 'Bu tarayıcı arkadaş modunu desteklemiyor.' })[h?.type] || 'Bağlantı kurulamadı.';
+
+export class OdaSahibi {
+  constructor(ben, c) { this.ben = ben; this.c = c; this.ayar = { puan: ben.puan, sev: ben.sev, sure: 30 }; this.k = [{ ad: ben.ad, av: ben.av, id: ben.id }]; this.ac(0); this.nabiz = setInterval(() => this.yokla(), 4000); }
+  ac(n) {
+    this.kod = String(10000 + crypto.getRandomValues(new Uint32Array(1))[0] % 90000); const p = this.p = new Peer(ON + this.kod, ayar());
+    p.on('open', () => { this.acik = true; this.c.lobi(this.durum()); });
+    p.on('error', h => { if (h.type === 'unavailable-id' && n < 5) { p.destroy(); this.ac(n + 1); } else if (!this.acik) this.c.hata(hataYazi(h)); });
+    p.on('disconnected', () => { if (!this.kapali) setTimeout(() => { if (!this.kapali && !p.destroyed && p.disconnected) p.reconnect(); }, 2000); });
+    p.on('connection', b => this.gelen(b));
+  }
+  gelen(b) {
+    let o = null; b.on('data', d => {
+      if (!d || typeof d !== 'object') return;
+      if (!o) {
+        if (d.t !== 'merhaba') return; const id = temiz(d.id, 40), red = n => { b.send({ t: 'red', n }); setTimeout(() => b.close(), 800); };
+        if (d.s !== SURUM) return red('Uygulama sürümleriniz farklı. İkiniz de güncelleyin.');
+        o = this.k.find(x => x.id === id && x !== this.k[0]);
+        if (o) { const eski = o.b; o.b = b; if (eski && eski !== b) eski.close(); }
+        else { if (this.s) { o = null; return red('Oyun başlamış. Bitmesini bekle ya da yeni oda kurun.'); } if (!id || this.k.length > 3) { o = null; return red('Masa dolu.'); } o = { id, ad: temiz(d.ad, 14) || 'Misafir', av: Math.min(8, Math.max(0, d.av | 0)), b }; this.k.push(o); }
+        o.gor = Date.now(); if (this.s) { const k = this.k.indexOf(o); b.send({ t: 'basla', k }); this.s.dondu(k); } this.lobiYay(); return;
+      }
+      if (o.b !== b) return; o.gor = Date.now(); const k = this.k.indexOf(o); if (k < 0) return;
+      if (d.t === 'h' && this.s) { const n = this.s.al(k, d.h); if (n) b.send({ t: 'hata', n }); }
+      else if (d.t === 'laf') this.laf(k, d.i); else if (d.t === 'cik') this.ayril(o, true);
+    });
+    b.on('close', () => { if (o && o.b === b) this.ayril(o); });
+  }
+  yokla() { for (const o of this.k.slice(1)) { if (o.b?.open) o.b.send({ t: 'p' }); if (o.b && Date.now() - o.gor > 14000) { const b = o.b; this.ayril(o); b.close(); } } }
+  ayril(o) { o.b = null; if (this.s) { const k = this.k.indexOf(o); if (k > 0) this.s.koptu(k); } else { this.k = this.k.filter(x => x !== o); this.lobiYay(); } }
+  durum() { return { kod: this.kod, sahip: true, k: this.k.map(({ ad, av }) => ({ ad, av })), ...this.ayar }; }
+  lobiYay() { const d = this.durum(); this.c.lobi(d); for (const o of this.k.slice(1)) if (o.b?.open) o.b.send({ t: 'lobi', d: { ...d, sahip: false } }); }
+  laf(k, i) { i |= 0; const o = this.k[k]; if (i < 0 || i > 11 || Date.now() - (o.laf || 0) < 1500) return; o.laf = Date.now(); this.c.laf(k, i); for (const x of this.k.slice(1)) if (x.b?.open) x.b.send({ t: 'laf', k, i }); }
+  basla(botlar) {
+    const koltuk = this.k.map(({ ad, av, id }) => ({ ad, av, id, bot: 0 })); while (koltuk.length < 4) koltuk.push({ ...botlar.shift(), bot: this.ayar.sev });
+    this.k.slice(1).forEach((o, i) => { if (o.b?.open) o.b.send({ t: 'basla', k: i + 1 }); }); this.c.basla(0);
+    this.s = new Sunucu({ koltuk, puan: this.ayar.puan, sure: this.ayar.sure, hiz: +q.get('hiz') || 1, yay: (k, m) => k ? this.k[k]?.b?.open && this.k[k].b.send(m) : this.c.masa(m.v) }); this.s.basla();
+  }
+  hamle(h) { const n = this.s?.al(0, h); if (n) this.c.uyar(n); }
+  soz(i) { this.laf(0, i); }
+  kapat() { this.kapali = true; clearInterval(this.nabiz); this.s?.kapat(); for (const o of this.k.slice(1)) if (o.b?.open) o.b.send({ t: 'son' }); const p = this.p; setTimeout(() => p.destroy(), 500); }
+}
+
+export class Misafir {
+  constructor(ben, kod, c) { this.ben = ben; this.kod = kod; this.c = c; this.dene = 0; this.ac(); this.nabiz = setInterval(() => { if (this.b?.open) { this.b.send({ t: 'p' }); if (Date.now() - this.gor > 14000) this.b.close(); } }, 4000); }
+  ac() {
+    const p = this.p = new Peer(undefined, ayar()); let oldu = false; clearTimeout(this.z);
+    const dustu = m => { if (this.kapali || this.p !== p) return; this.p = null; p.destroy(); clearTimeout(this.z); if (this.girdi && this.dene++ < 12) { this.c.baglanti(false); setTimeout(() => { if (!this.kapali) this.ac(); }, 2500); } else { this.kapat(); this.c.hata(m); } };
+    this.z = setTimeout(() => { if (!oldu) dustu('Oda sahibine bağlanılamadı. İkinizden biri Wi-Fi ile mobil veri arasında geçiş yapıp yeniden denesin.'); }, 15000);
+    p.on('error', h => dustu(hataYazi(h)));
+    p.on('open', () => {
+      const b = this.b = p.connect(ON + this.kod, { reliable: true }); this.gor = Date.now();
+      b.on('open', () => b.send({ t: 'merhaba', s: SURUM, id: this.ben.id, ad: this.ben.ad, av: this.ben.av }));
+      b.on('data', d => {
+        if (!oldu && d.t !== 'red') { oldu = true; clearTimeout(this.z); this.girdi = true; this.dene = 0; this.c.baglanti(true); } this.gor = Date.now();
+        if (d.t === 'lobi') this.c.lobi(d.d); else if (d.t === 'basla') this.c.basla(d.k); else if (d.t === 'm') this.c.masa(d.v); else if (d.t === 'laf') this.c.laf(d.k, d.i); else if (d.t === 'hata') this.c.uyar(d.n);
+        else if (d.t === 'red' || d.t === 'son') { this.kapat(); this.c.hata(d.n || 'Oda sahibi masayı kapattı.'); }
+      });
+      b.on('close', () => dustu('Oda sahibiyle bağlantı koptu.'));
+    });
+  }
+  hamle(h) { if (this.b?.open) this.b.send({ t: 'h', h }); }
+  soz(i) { if (this.b?.open) this.b.send({ t: 'laf', i }); }
+  kapat() { if (this.kapali) return; this.kapali = true; clearTimeout(this.z); clearInterval(this.nabiz); if (this.b?.open) this.b.send({ t: 'cik' }); const p = this.p; setTimeout(() => p?.destroy(), 400); }
+}
+/** Tek kişilik: ağ yok, oyun telefona kaydedilir */
+export class Tek {
+  constructor(c, koltuk, puan, kayit) { this.c = c; this.s = new Sunucu({ koltuk, puan, hiz: +q.get('hiz') || 1, yay: (k, m) => c.masa(m.v), sakla: m => localStorage.setItem('cb_masa', JSON.stringify(m)) }, kayit); }
+  basla() { this.c.basla(0); this.s.basla(); }
+  hamle(h) { const n = this.s.al(0, h); if (n) this.c.uyar(n); }
+  soz(i) { this.c.laf(0, i); }
+  kapat() { this.s.kapat(); }
+}
