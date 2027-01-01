@@ -1,6 +1,7 @@
 // Masayı yöneten taraf: tek kişilikte bu telefon, arkadaş modunda oda sahibinin telefonu.
-import * as O from './okey.js'; import * as I from './istanbul.js';
+import * as O from './okey.js'; import * as I from './istanbul.js'; import * as S from './satranc.js';
 const OYUN = {
+  sat: { suresiz: true, kur: (k, a) => S.masaKur(k, { dk: a.dk }), sirada: S.sirada, bot: S.botHamle, hamle: S.hamle, gorunum: S.gorunum, anahtar: m => m.sayac, bekle: m => m.yazi.length < 2 ? 900 : 750 + Math.random() * 900, pay: () => 0, gec: (m, k) => S.hamle(m, k, S.botHamle(m, k)), yeni: m => S.yeniEl(m) || m },
   okey: { kur: (k, a) => O.masaKur(k, a.puan), sirada: m => m.sira, bot: O.botHamle, hamle: O.hamle, gorunum: O.gorunum, anahtar: m => m.sira + '/' + m.hamle + '/' + m.el, bekle: m => (m.olay?.t === 'dagit' ? 1800 : m.faz === 'cek' ? 700 : 900) + Math.random() * 900, pay: () => 0,
     gec: (m, k) => { if (m.faz === 'cek') O.hamle(m, k, { t: 'cek' }); O.hamle(m, k, { t: 'at', id: m.eller[k].slice().reverse().find(t => O.deger(t, m.ok)) }); },
     yeni: m => { if (m.macBitti) { m.macBitti = false; m.o.forEach(o => { o.p = m.bas; }); m.el = 0; } O.elDagit(m); return m; } },
@@ -9,7 +10,7 @@ const OYUN = {
 };
 export class Sunucu {
   /** koltuk: 4 × {ad, av, id, bot}; yay(k, mesaj) yalnız insan koltuklarına gider */
-  constructor({ koltuk, oyun = 'okey', ayar = {}, sure = 0, yay, sakla, hiz = 1 }, kayit) { this.yay = yay; this.sakla = sakla; this.sure = sure; this.hiz = hiz; this.hazir = new Set(); this.gec = [0, 0, 0, 0]; this.g = OYUN[oyun]; this.m = kayit || this.g.kur(koltuk, ayar); if (oyun === 'ist') I.sehirSec(this.m.sehir); }
+  constructor({ koltuk, oyun = 'okey', ayar = {}, sure = 0, yay, sakla, hiz = 1 }, kayit) { this.yay = yay; this.sakla = sakla; this.sure = sure; this.hiz = hiz; this.hazir = new Set(); this.gec = [0, 0, 0, 0]; this.g = OYUN[oyun]; this.m = kayit || this.g.kur(koltuk, ayar); if (oyun === 'ist') I.sehirSec(this.m.sehir); if (kayit?.saat) kayit.an = Date.now(); }
   basla() { this.ilerle(); }
   kapat() { clearTimeout(this.z); this.bitti = true; }
   insan(k) { const o = this.m.o[k]; return !o.bot && !o.kopuk && !o.dalgin; }
@@ -19,11 +20,12 @@ export class Sunucu {
     const kalan = this.g.canli ? (this.mes = Math.max(Date.now(), this.mes || 0) + this.g.canli(m) * this.hiz) - Date.now() : 0;
     if (m.faz === 'bitti') { this.z = setTimeout(() => this.yeni(), (this.sure ? 25000 : 9e5) * this.hiz); this.son = this.sure ? Date.now() + 25000 * this.hiz : 0; }
     else if (!this.insan(this.g.sirada(m))) this.z = setTimeout(() => { const k = this.g.sirada(m); if (this.g.hamle(m, k, this.g.bot(m, k))) this.g.gec(m, k); this.ilerle(); }, this.g.bekle(m) * this.hiz + kalan);
+    else if (this.g.suresiz) { if (m.saat) this.z = setTimeout(() => { S.sureBit(m); this.ilerle(); }, S.kalanMs(m) + 60); }
     else if (this.sure) {
       const a = this.g.anahtar(m); if (this.sureNo !== a) { this.sureNo = a; this.sureSon = Date.now() + (this.sure * 1000 + this.g.pay(m)) * this.hiz + kalan; }
       this.son = this.sureSon; this.z = setTimeout(() => this.sureDoldu(), Math.max(0, this.son - Date.now()));
     }
-    for (let k = 0; k < 4; k++) this.gonder(k);
+    for (let k = 0; k < m.o.length; k++) this.gonder(k);
     this.sakla?.(m);
   }
   sureDoldu() { // süresi dolan için zararsız bir hamle yapılır; ikinci kez olursa dönene kadar bot oynar
