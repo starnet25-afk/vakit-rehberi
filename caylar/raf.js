@@ -11,4 +11,4 @@ export function rafAc(id) {
   if (!A) history.pushState({ raf: id }, ''); f.onload = () => f.contentWindow?.focus();
 }
 addEventListener('popstate', () => rafKapat());
-export const rafListe = () => { const s = ben.raf || [], g = k => { const i = s.indexOf(k); return i < 0 ? 99 : i; }; return e('div.rafL', RAF.filter(o => !(o[3] && A)).sort((a, b) => g(a[0]) - g(b[0])).map(([id, ad, alt, dis]) => e(dis ? 'a' : 'button', dis ? { href: dis, target: '_blank', rel: 'noopener' } : { onclick: () => rafAc(id) }, e('img', { src: `oyun/i/${id}.webp`, alt: '', width: 96, height: 96 }), e('b', ad), e('small', alt)))); };
+export const rafListe = () => { const s = ben.raf || [], g = k => { const i = s.indexOf(k); return i < 0 ? 99 : i; }; return e('div.rafL', RAF.filter(o => !(o[3] && A)).sort((a, b) => g(a[0]) - g(b[0])).map(([id, ad, alt, dis]) => e(dis ? 'a' : 'button', dis ? { href: dis, target: '_blank', rel: 'noopener' } : { onclick: () => rafAc(id) }, e('img', { src: `oyun/k/${id}.webp`, alt: '', width: 800, height: 450, draggable: 'false' }), e('span', e('b', ad), e('small', alt))))); };

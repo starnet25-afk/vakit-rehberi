@@ -17,7 +17,7 @@ const UNVAN = [[0, 'Çırak'], [60, 'Kalfa'], [180, 'Usta'], [400, 'Masa Kurdu']
 export function unvan(xp) { let i = 0; while (UNVAN[i + 1] && xp >= UNVAN[i + 1][0]) i++; const s = UNVAN[i + 1]; return { ad: UNVAN[i][1], yuzde: s ? Math.round(100 * (xp - UNVAN[i][0]) / (s[0] - UNVAN[i][0])) : 100, kalan: s ? s[0] - xp : 0, sonraki: s?.[1] }; }
 export const yuz = (i, b = 44) => e('span.yuz', { stil: `width:${b}px;height:${b}px;background-position:${(i % 3) * 50}% ${Math.floor(i / 3) * 50}%` });
 let bz; export function bildir(m) { const b = $('#bildir'); b.textContent = m; b.classList.add('ac'); clearTimeout(bz); bz = setTimeout(() => b.classList.remove('ac'), 2600); }
-export function pencere(baslik, ...ic) { kapat(); const k = e('div.perde', { onclick: v => { if (v.target === k && !k.dataset.kal) kapat(); } }, e('div.pencere', e('h2', baslik), ...ic)); $('#ust').append(k); return k; }
+export function pencere(baslik, ...ic) { kapat(); const ac = Date.now(), k = e('div.perde', { onclick: v => { if (v.target === k && !k.dataset.kal && Date.now() - ac > 400) kapat(); } }, e('div.pencere', e('h2', baslik), ...ic)); $('#ust').append(k); return k; }
 export const kapat = () => { const a = $('#ust .perde'); a?.remove(); return !!a; };
 // ---- ses: dosyasız, WebAudio
 let ac; /** Kilidi açılmamışsa (henüz dokunulmadıysa) boş döner */
