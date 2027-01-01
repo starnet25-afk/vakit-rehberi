@@ -1,4 +1,4 @@
-import { e, $, A, ben, yaz, yuz, unvan, bildir, pencere, kapat, cal, soyle } from './ortak.js';
+import { e, $, A, ben, yaz, yuz, unvan, bildir, pencere, kapat, cal, soyle } from './ortak.js'; import { amca } from './konus.js';
 import { Masa } from './masa.js'; import { IstMasa } from './istmasa.js'; import { IstMasa3, ucVar } from './istmasa3.js'; import { YarMasa } from './yarmasa.js'; import { MODAD } from './yarisma.js'; import { BOLUM, SEMT } from './kariyer.js'; import { OdaSahibi, Misafir, Tek } from './ag.js'; import { BOT } from './sozler.js';
 const SITE = 'https://starnet25-afk.github.io/vakit-rehberi/caylar/', kok = $('#ekran');
 let uc3, ag = null, masa = null, yer = 'menu', bekGun = null;
@@ -80,7 +80,7 @@ function profil(sonra) {
   pencere('Masada kim oturuyor?', g, y, ben.el || ben.yarMac ? e('dl', [['Yarışma', ben.yarMac || 0], ['Birincilik', ben.yarGalip || 0], ['Oynadığın el', ben.el], ['Bitirdiğin el', ben.galip], ['Kazandığın maç', ben.macGalip], ['Ismarladığın çay', ben.cay]].map(([a, b]) => e('div', e('dt', a), e('dd', String(b))))) : null, e('button.ana', { onclick: tamam }, 'Kaydet'));
 }
 function ayarlar() {
-  pencere('Ayarlar', secim('Oyun sesleri', [[1, 'Açık'], [0, 'Kapalı']], ben.ses, v => { ben.ses = v; yaz(); cal('at'); }), secim('Kahveci amca konuşsun', [[1, 'Açık'], [0, 'Kapalı']], ben.amca, v => { ben.amca = v; yaz(); if (v) soyle('Hoş geldin evladım, çayını koydum.'); }), A ? e('button', { onclick: () => { elle = true; bildir('Bakılıyor…'); A.checkNow(); } }, 'Güncellemeyi denetle') : null, e('p.imza', 'Designed ByNoKTa', e('small', A ? 'Sürüm ' + A.appVersion() : 'Web sürümü')));
+  pencere('Ayarlar', secim('Oyun sesleri', [[1, 'Açık'], [0, 'Kapalı']], ben.ses, v => { ben.ses = v; yaz(); cal('at'); }), secim('Kahveci amca ve oyuncular konuşsun', [[1, 'Açık'], [0, 'Kapalı']], ben.amca, v => { ben.amca = v; yaz(); if (v) soyle(amca('ac')); }), secim('İstanbul kamerası', [[0, 'Sabit'], [1, 'Piyonu izlesin']], ben.kamera || 0, v => { ben.kamera = v; yaz(); }), A ? e('button', { onclick: () => { elle = true; bildir('Bakılıyor…'); A.checkNow(); } }, 'Güncellemeyi denetle') : null, e('p.imza', 'Designed ByNoKTa', e('small', A ? 'Sürüm ' + A.appVersion() : 'Web sürümü')));
 }
 // ---- güncelleme (Updater.java çağırır); masadayken bekler, menüye dönünce sorar
 let elle = false; const gun = f => { bekGun = f; if (yer === 'menu') f(); };
@@ -89,4 +89,4 @@ window.gunApk = ad => gun(() => { pencere('Yeni sürüm hazır', e('p', `Çaylar
 window.gunYok = () => { if (elle) bildir('En yeni sürümü kullanıyorsun'); elle = false; }; window.gunHata = () => { if (elle) bildir('Güncelleme sayfasına ulaşılamadı'); elle = false; };
 window.apkIzin = () => bildir('Açılan ekranda izin ver, sonra geri dön'); window.apkKuruluyor = () => bildir('Kuruluyor…'); window.apkHata = n => { pencere('Kurulamadı', e('p', n === 'izin' ? 'Telefon bu uygulamanın güncelleme kurmasına izin vermedi.' : 'Telefon kurulumu tamamlamadı.'), e('button.ana', { onclick: () => A.apkIndir() }, 'Tarayıcıdan indir')); };
 window.geriTus = () => { if (kapat()) return true; if (yer === 'masa') { kalk(); return true; } if (yer === 'lobi' || yer === 'yar') { menu(); return true; } if (yer === 'kariyer') { yaris(); return true; } return false; };
-menu(); A?.ready(); const gk = new URLSearchParams(location.search).get('k'); if (/^\d{5}$/.test(gk || '')) koda(gk); else if (!ben.ad) profil();
+menu(); addEventListener('click', () => { if (yer === 'menu') soyle(amca('hos')); }, { once: true }); A?.ready(); const gk = new URLSearchParams(location.search).get('k'); if (/^\d{5}$/.test(gk || '')) koda(gk); else if (!ben.ad) profil();

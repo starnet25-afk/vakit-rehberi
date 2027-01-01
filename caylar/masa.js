@@ -1,7 +1,7 @@
 // Okey masası ekranı (yatay). Görünümü sunucudan alır, yalnız ıstaka dizilişini kendisi tutar.
-import { e, $, ben, yaz, yuz, cal, soyle, bildir, pencere, kapat, unvan } from './ortak.js';
+import { e, $, ben, yaz, yuz, cal, soyle, lafSoyle, bildir, pencere, kapat, unvan } from './ortak.js';
 import { ham, deger, diz, bittiMi, coz, cift } from './okey.js';
-import { amca, LAF } from './sozler.js';
+import { LAF } from './sozler.js'; import { amca, olur, mesgul } from './konus.js';
 const YER = ['alt', 'sag', 'ust', 'sol'];
 export function tas(t, ok, kapali) {
   const x = e('div.tas'); if (kapali) { x.classList.add('ters'); return x; }
@@ -45,7 +45,7 @@ export class Masa {
   uyar(n) { bildir(n); for (const x of this.el.values()) x.classList.remove('gitti'); }
 
   goster(v) {
-    const ilk = !this.v || this.v.el !== v.el || (v.olay?.t === 'dagit' && this.v.no !== v.no), eski = this.v; this.v = v; this.aldi = Date.now(); this.sonSn = null;
+    const ilk = !this.v || this.v.el !== v.el || (v.olay?.t === 'dagit' && this.v.no !== v.no), eski = this.v; this.v = v; this.aldi = Date.now(); this.sonSn = null; this.uyardi = 0;
     if (ilk) { this.y = Array(30).fill(null); this.sec = null; for (const x of this.el.values()) x.remove(); this.el.clear(); $('.sonuc', this.katman)?.remove(); }
     if (v.faz !== 'bitti') $('.sonuc', this.katman)?.remove();
     const el = new Set(v.elim); this.y = this.y.map(t => el.has(t) ? t : null); for (const [t, x] of this.el) if (!el.has(t)) { x.remove(); this.el.delete(t); } else x.classList.remove('gitti');
@@ -98,10 +98,10 @@ export class Masa {
     const bot = v.o[v.sira]; this.ipucu.textContent = v.faz === 'bitti' ? '' : v.dalgin ? 'Senin yerine bot oynuyor. Dönmek için ekrana dokun.' : s ? (v.faz === 'cek' ? 'Sıra sende: taş çek' : 'Bir taş at: masaya sürükle ya da çift dokun') : bot.ad + ' düşünüyor'; this.ipucu.classList.toggle('ben', s);
     this.d.onpointerdown = v.dalgin ? () => this.g.hamle({ t: 'dondum' }) : null;
   }
-  sayac() { const v = this.v; if (!v || !v.kalan || v.faz === 'bitti') { this.d.style.setProperty('--sure', 1); return; } const k = Math.max(0, v.kalan - (Date.now() - this.aldi) / 1000); this.d.style.setProperty('--sure', k / (v.sure || 30)); const n = Math.ceil(k); if (this.sira() && n <= 5 && n > 0 && n !== this.sonSn) { this.sonSn = n; cal('az'); } }
-  konus(m, ses = true) { $('p', this.amcaD).textContent = m; this.amcaD.classList.add('ac'); clearTimeout(this.az); this.az = setTimeout(() => this.amcaD.classList.remove('ac'), 4200); if (ses) soyle(m); }
+  sayac() { const v = this.v; if (v && v.faz !== 'bitti' && !this.uyardi && Date.now() - this.aldi > 16000) { this.uyardi = 1; this.konus(amca('yavas'), 1); } if (!v || !v.kalan || v.faz === 'bitti') { this.d.style.setProperty('--sure', 1); return; } const k = Math.max(0, v.kalan - (Date.now() - this.aldi) / 1000); this.d.style.setProperty('--sure', k / (v.sure || 30)); const n = Math.ceil(k); if (this.sira() && n <= 5 && n > 0 && n !== this.sonSn) { this.sonSn = n; cal('az'); } }
+  konus(m, hafif, oku = m) { if (hafif && mesgul()) return; $('p', this.amcaD).textContent = m; this.amcaD.classList.add('ac'); clearTimeout(this.az); this.az = setTimeout(() => this.amcaD.classList.remove('ac'), 4200); soyle(oku); }
   olay(v, ilk) {
-    const o = v.olay || {}; if (ilk) { cal('dagit'); this.konus(amca('dagit')); } else if (o.t === 'at') { cal('at'); if (v.yer === 8) this.konus(amca('az')); } else if (o.t === 'cek' && o.k !== v.ben) { cal('cek'); if (o.sol && Math.random() < .3) this.konus(amca('sol')); } else if (o.t === 'goster') { cal('cay'); this.konus(v.o[o.k].ad + ' göstergeyi gösterdi. ' + amca('goster')); }
+    const o = v.olay || {}; if (ilk) { cal('dagit'); this.konus(amca('dagit')); } else if (o.t === 'at') { cal('at'); if (v.yer === 8 || v.yer === 3) this.konus(amca('az')); } else if (o.t === 'cek' && o.k !== v.ben) { cal('cek'); if (o.sol && olur(.5)) this.konus(amca('sol'), 1); } else if (o.t === 'goster') { cal('cay'); const m = amca('goster'); this.konus(v.o[o.k].ad + ' göstergeyi gösterdi. ' + m, 0, m); }
     if (v.faz === 'bitti') { this.sayimYap(v); this.sonuc(v); } else if (this.sira() && v.faz === 'cek') cal('sira');
   }
   sayimYap(v) {
@@ -120,6 +120,6 @@ export class Masa {
       e('ol', sir.map(o => e('li' + (o.k === v.ben ? '.ben' : ''), yuz(o.av, 30), e('b', o.ad), v.macBitti && o.p === enAz ? e('em', 'Çaylar ondan') : null, e('span', String(o.p))))),
       e('div.dugmeler', e('button', { onclick: () => this.g.cik() }, 'Masadan kalk'), dg))));
   }
-  laf(k, i) { if (!this.v) return; const d = this.koltuk[this.bana(k)]; $('.balon', d)?.remove(); const b = e('div.balon', LAF[i] || ''); d.append(b); cal('koy'); setTimeout(() => b.remove(), 3200); }
+  laf(k, i) { if (!this.v) return; const d = this.koltuk[this.bana(k)]; $('.balon', d)?.remove(); const b = e('div.balon', LAF[i] || ''); d.append(b); cal('koy'); lafSoyle(this.v.o[k].av, i); setTimeout(() => b.remove(), 3200); }
   lafAc() { const p = pencere('Laf at', e('div.laflar', LAF.map((l, i) => e('button', { onclick: () => { kapat(); this.g.soz(i); } }, l)))); p.classList.add('yatayP'); }
 }

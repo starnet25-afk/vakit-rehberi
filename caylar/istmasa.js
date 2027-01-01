@@ -1,7 +1,7 @@
 // İstanbul tahtası ekranı (yatay). Olayları sırayla canlandırır, sonra son durumu çizer.
-import { e, $, ben, yaz, yuz, cal, soyle, bildir, pencere, kapat, unvan } from './ortak.js';
+import { e, $, ben, yaz, yuz, cal, soyle, lafSoyle, bildir, pencere, kapat, unvan } from './ortak.js';
 import * as I from './istanbul.js';
-import { LAF, amca } from './sozler.js';
+import { LAF } from './sozler.js'; import { amca, olur, mesgul } from './konus.js'; import { SOZ } from './soz.js';
 const { YER, GRUP, para } = I, bekle = ms => new Promise(r => setTimeout(r, ms)); export const RENK = ['#ffc933', '#ff6b57', '#35c9bb', '#c08bff'];
 const hiz = +new URLSearchParams(location.search).get('hiz') || 1;
 const KOSE = { basla: ['Başlangıç', '200 bin maaş'], trafik: ['Köprü trafiği', 'ziyaretçi'], mola: ['Çay bahçesi', 'dinlen'], sapak: ['Köprüye sap', 'trafiğe gir'] };
@@ -26,7 +26,7 @@ export class IstMasa {
   async isle() {
     this.calisiyor = true;
     while (this.kuyruk.length && !this.bitti) {
-      const v = this.kuyruk.shift(), ilk = this.gor === null || v.sayac < this.gor; const eski = this.v; this.v = v; this.aldi = Date.now();
+      const v = this.kuyruk.shift(), ilk = this.gor === null || v.sayac < this.gor; const eski = this.v; this.v = v; this.aldi = Date.now(); this.uyardi = 0;
       if (ilk) { this.gor = v.sayac; this.yer = v.o.map(o => o.y); this.piyonlar(); this.duyur(v.sayac ? '' : 'İstanbul masası kuruldu. Zarlar atılsın!'); if (!v.sayac) { cal('zar'); this.konus(amca('ist')); } $('.sonuc', this.kat)?.remove(); }
       else { const yeni = v.olay.filter(o => o.s > this.gor); this.gor = v.sayac; this.is.replaceChildren(); const cok = this.kuyruk.length > 2 || yeni.length > 12; for (const o of yeni) { if (this.bitti) return; await this.oynat(o, cok ? .12 : 1); } }
       this.yer = v.o.map(o => o.y); if (!this.kuyruk.length) this.ciz(!eski || ilk);
@@ -38,25 +38,25 @@ export class IstMasa {
     const w = ms => bekle(ms * h * hiz), A = k => this.ad(k), sen = o.k === this.v.ben, f = (a, b) => sen ? a : b;
     switch (o.t) {
       case 'sira': this.sahne.dataset.k = ''; this.zarD.classList.remove('ac'); break;
-      case 'zar': { await this.zarAt(o, w); this.duyur(`${A(o.k)}: ${o.a + o.b}` + (o.a === o.b ? ', çift!' : '')); await w(350); break; }
+      case 'zar': { await this.zarAt(o, w); this.duyur(`${A(o.k)}: ${o.a + o.b}` + (o.a === o.b ? ', çift!' : '')); if (o.a === o.b && olur(sen ? .8 : .4)) this.konus(amca('ciftz'), 1); await w(350); break; }
       case 'git': { await this.yuru(o, w); this.parla((o.a + o.n) % 40); await w(150); break; }
       case 'trafik': this.yer[o.k] = 13; this.piyonKoy(); this.duyur(`${A(o.k)} köprü trafiğine ${f('takıldın', 'takıldı')}`); cal('kayip'); this.konus(amca('trafik')); await w(900); break;
       case 'kaldi': this.duyur(`${A(o.k)} trafikte ${f('bekliyorsun', 'bekliyor')}`); await w(700); break; case 'cikti': this.duyur(`${A(o.k)} trafikten ${f('çıktın', 'çıktı')}`); await w(500); break;
-      case 'maas': this.duyur(`${A(o.k)} maaşını ${f('aldın', 'aldı')}: ${para(o.n)}`); cal('para'); await w(400); break;
-      case 'kart': { cal('koy'); const k = e('div.kartgor', e('b', A(o.k)), e('p', I.KART[o.i][0])); this.kat.append(k); if (sen) soyle(I.KART[o.i][0]); await w(2400); k.remove(); break; }
+      case 'maas': this.duyur(`${A(o.k)} maaşını ${f('aldın', 'aldı')}: ${para(o.n)}`); cal('para'); if (sen && olur(.6)) this.konus(amca('maas'), 1); await w(400); break;
+      case 'kart': { cal('koy'); const k = e('div.kartgor', e('b', A(o.k)), e('p', I.KART[o.i][0])); this.kat.append(k); if (sen || olur(.5)) soyle(SOZ.k[o.i]); await w(2400); k.remove(); break; }
       case 'ver': this.duyur(`${A(o.k)} ${para(o.n)} ${f('kazandın', 'kazandı')}`); cal('para'); await w(350); break;
       case 'ode': this.duyur(`${A(o.k)} ${para(o.n)} ${f('ödedin', 'ödedi')}`); cal('at'); await w(500); break;
-      case 'kira': this.duyur(`${A(o.k)}, ${o.kime === this.v.ben ? 'sana' : this.v.o[o.kime].ad + ' için'} ${para(o.n)} ${f('ödedin', 'ödedi')}`); cal(o.kime === this.v.ben ? 'para' : 'at'); this.paraUcur(o.k, o.kime, o.n); if (o.n >= 300) this.konus(amca('kira')); await w(850); break;
+      case 'kira': this.duyur(`${A(o.k)}, ${o.kime === this.v.ben ? 'sana' : this.v.o[o.kime].ad + ' için'} ${para(o.n)} ${f('ödedin', 'ödedi')}`); cal(o.kime === this.v.ben ? 'para' : 'at'); this.paraUcur(o.k, o.kime, o.n); if (o.n >= 300 || olur(o.n >= 60 ? .6 : .2)) this.konus(amca('kira'), o.n < 300); await w(850); break;
       case 'yarim': this.duyur('Bilgi ödülü: kira yarıya indi'); await w(500); break; case 'bedava': this.duyur('Bu sefer kira yok'); await w(400); break;
-      case 'al': this.duyur(`${A(o.k)} ${YER[o.y].ad} ${YER[o.y].t === 'iskele' ? 'iskelesini ' : 'semtini '}${f('aldın', 'aldı')}`); this.sahipAt(o.y, o.k); cal('koy'); await w(650); break;
+      case 'al': this.duyur(`${A(o.k)} ${YER[o.y].ad} ${YER[o.y].t === 'iskele' ? 'iskelesini ' : 'semtini '}${f('aldın', 'aldı')}`); this.sahipAt(o.y, o.k); cal('koy'); if (olur(sen ? .7 : .35)) this.konus(amca('al'), 1); await w(650); break;
       case 'gec': this.duyur(`${A(o.k)} ${YER[o.y].ad} için almadan ${f('geçtin', 'geçti')}`); await w(400); break;
-      case 'dik': this.duyur(`${YER[o.y].ad} semtine bina dikildi`); cal('at'); this.parla(o.y); this.binaDik(o.y); await w(300); break;
-      case 'cevap': this.duyur(o.d ? `${A(o.k)} doğru ${f('bildin', 'bildi')}: ${o.c}` : `Bilemedi. Doğrusu: ${o.c}`); cal(o.d ? 'kazan' : 'kayip'); await w(1400); break;
+      case 'dik': this.duyur(`${YER[o.y].ad} semtine bina dikildi`); cal('at'); this.parla(o.y); this.binaDik(o.y); if (olur(.5)) this.konus(amca('dik'), 1); await w(300); break;
+      case 'cevap': this.duyur(o.d ? `${A(o.k)} doğru ${f('bildin', 'bildi')}: ${o.c}` : `Bilemedi. Doğrusu: ${o.c}`); cal(o.d ? 'kazan' : 'kayip'); this.konus(amca(o.d ? 'dogru' : 'yanlis')); await w(1400); break;
       case 'borc': this.duyur(`${A(o.k)} ${para(o.n)} bulmak zorunda`); await w(500); break;
       case 'teklif': this.duyur(`${A(o.k)}, ${o.kime === this.v.ben ? 'sana' : this.v.o[o.kime].ad + ' oyuncusuna'} takas teklif ${f('ettin', 'etti')}`); cal('cay'); await w(600); break;
       case 'takas': this.duyur(`${this.v.o[o.k].ad} ile ${this.v.o[o.kime].ad} takas yaptı`); cal('para'); this.konus(amca('takas')); await w(900); break; case 'red': this.duyur(`${A(o.k)} teklifi kabul ${f('etmedin', 'etmedi')}`); await w(700); break;
       case 'iflas': this.duyur(`${A(o.k)} iflas ${f('ettin', 'etti')}`); cal('kayip'); this.konus(amca('iflas')); await w(1200); break;
-      case 'zam': this.duyur('Kiralara %25 zam geldi!'); cal('az'); this.konus('Zam geldi evladım, kemerleri sıkın.'); await w(1200); break;
+      case 'zam': this.duyur('Kiralara %25 zam geldi!'); cal('az'); this.konus(amca('zam')); await w(1200); break;
     }
   }
   async zarAt(o, w) { cal('zar'); this.zarD.classList.add('ac', 'don'); const z = [...this.zarD.children]; for (let i = 0; i < 6; i++) { z.forEach(x => { x.dataset.n = 1 + Math.floor(Math.random() * 6); }); await w(80); } z[0].dataset.n = o.a; z[1].dataset.n = o.b; this.zarD.classList.remove('don'); }
@@ -88,8 +88,8 @@ export class IstMasa {
     this.is.replaceChildren(...ic.filter(Boolean)); const dik = ben_ && ['zar', 'bitir'].includes(v.faz); this.dikGoster(dik ? I.MULK.filter(y => I.dikilir(v, b, y) === null) : []);
   }
   yap(m) { for (const b of this.is.querySelectorAll('button')) b.disabled = true; this.g.hamle(m); clearTimeout(this.ac); this.ac = setTimeout(() => { for (const b of this.is.querySelectorAll('button')) b.disabled = false; }, 1500); }
-  sayac() { const v = this.v; if (!v?.kalan || v.faz === 'bitti') { this.sureD.textContent = ''; return; } const k = Math.max(0, Math.ceil(v.kalan - (Date.now() - this.aldi) / 1000)); this.sureD.textContent = k <= (v.sure || 30) ? k + ' sn' : ''; this.sureD.classList.toggle('az', k <= 7); }
-  konus(m) { $('p', this.amcaD).textContent = m; this.amcaD.classList.add('ac'); clearTimeout(this.az); this.az = setTimeout(() => this.amcaD.classList.remove('ac'), 3800); soyle(m); }
+  sayac() { const v = this.v; if (v && v.faz !== 'bitti' && !this.calisiyor && !this.uyardi && Date.now() - this.aldi > 20000) { this.uyardi = 1; this.konus(amca('yavas'), 1); } if (!v?.kalan || v.faz === 'bitti') { this.sureD.textContent = ''; return; } const k = Math.max(0, Math.ceil(v.kalan - (Date.now() - this.aldi) / 1000)); this.sureD.textContent = k <= (v.sure || 30) ? k + ' sn' : ''; this.sureD.classList.toggle('az', k <= 7); }
+  konus(m, hafif) { if (hafif && mesgul()) return; $('p', this.amcaD).textContent = m; this.amcaD.classList.add('ac'); clearTimeout(this.az); this.az = setTimeout(() => this.amcaD.classList.remove('ac'), 3800); soyle(m); }
   // ---- pencereler
   kart(i) {
     const v = this.v, s = YER[i]; if (!v) return; const P = (...x) => pencere(...x).classList.add('yatayP');
@@ -120,6 +120,6 @@ export class IstMasa {
     const dg = e('button.ana', { onclick: () => { dg.disabled = true; dg.textContent = 'Diğerleri bekleniyor'; this.g.hamle({ t: 'devam' }); } }, 'Yeni oyun');
     this.kat.append(e('div.sonuc', e('div.sonucic', e('h2', k ? v.o[s[0].k].ad + ' İstanbul\'un sahibi oldu' : 'İstanbul senin!'), e('p', 'Sıralama para, mülk ve binaların toplam değerine göre.'), e('ol', s.map((x, i) => e('li' + (x.k === v.ben ? '.ben' : ''), yuz(v.o[x.k].av, 30), e('b', v.o[x.k].ad), i === s.length - 1 ? e('em', 'Çaylar ondan') : null, e('span', v.o[x.k].iflas ? 'iflas' : para(x.s))))), e('div.dugmeler', e('button', { onclick: () => this.g.cik() }, 'Masadan kalk'), dg))));
   }
-  laf(k, i) { const d = this.kisi.children[k]; if (!d) return; const r = d.getBoundingClientRect(), R = this.d.getBoundingClientRect(), b = e('div.balon', { stil: `left:${r.left - R.left}px;top:${r.bottom - R.top + 4}px` }, LAF[i] || ''); this.kat.append(b); cal('koy'); setTimeout(() => b.remove(), 3200); }
+  laf(k, i) { const d = this.kisi.children[k]; if (!d) return; const r = d.getBoundingClientRect(), R = this.d.getBoundingClientRect(), b = e('div.balon', { stil: `left:${r.left - R.left}px;top:${r.bottom - R.top + 4}px` }, LAF[i] || ''); this.kat.append(b); cal('koy'); lafSoyle(this.v.o[k].av, i); setTimeout(() => b.remove(), 3200); }
   lafAc() { pencere('Laf at', e('div.laflar', LAF.map((l, i) => e('button', { onclick: () => { kapat(); this.g.soz(i); } }, l)))).classList.add('yatayP'); }
 }
