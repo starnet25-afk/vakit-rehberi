@@ -4,12 +4,12 @@ const OYUN = {
   okey: { kur: (k, a) => O.masaKur(k, a.puan), sirada: m => m.sira, bot: O.botHamle, hamle: O.hamle, gorunum: O.gorunum, anahtar: m => m.sira + '/' + m.hamle + '/' + m.el, bekle: m => (m.olay?.t === 'dagit' ? 1800 : m.faz === 'cek' ? 700 : 900) + Math.random() * 900, pay: () => 0,
     gec: (m, k) => { if (m.faz === 'cek') O.hamle(m, k, { t: 'cek' }); O.hamle(m, k, { t: 'at', id: m.eller[k].slice().reverse().find(t => O.deger(t, m.ok)) }); },
     yeni: m => { if (m.macBitti) { m.macBitti = false; m.o.forEach(o => { o.p = m.bas; }); m.el = 0; } O.elDagit(m); return m; } },
-  ist: { kur: (k, a) => I.kur(k, { tur: a.tur }), sirada: I.sirada, bot: I.botHamle, hamle: I.hamle, gorunum: I.gorunum, anahtar: m => m.no, bekle: I.bekle, canli: I.canli, pay: () => 0, gec: (m, k) => I.hamle(m, k, I.gecistir(m, k)),
+  ist: { kur: (k, a) => I.kur(k, { tur: a.tur, sehir: a.sehir }), sirada: I.sirada, bot: I.botHamle, hamle: I.hamle, gorunum: I.gorunum, anahtar: m => m.no, bekle: I.bekle, canli: I.canli, pay: () => 0, gec: (m, k) => I.hamle(m, k, I.gecistir(m, k)),
     yeni: m => { const y = I.kur(m.o.map(({ ad, av, id, bot, kopuk, dalgin }) => ({ ad, av, id, bot, kopuk, dalgin })), m.ayar); y.ilk = y.sira = (m.ilk + 1) % y.o.length; y.el = (m.el || 1) + 1; return y; } },
 };
 export class Sunucu {
   /** koltuk: 4 × {ad, av, id, bot}; yay(k, mesaj) yalnız insan koltuklarına gider */
-  constructor({ koltuk, oyun = 'okey', ayar = {}, sure = 0, yay, sakla, hiz = 1 }, kayit) { this.yay = yay; this.sakla = sakla; this.sure = sure; this.hiz = hiz; this.hazir = new Set(); this.gec = [0, 0, 0, 0]; this.g = OYUN[oyun]; this.m = kayit || this.g.kur(koltuk, ayar); }
+  constructor({ koltuk, oyun = 'okey', ayar = {}, sure = 0, yay, sakla, hiz = 1 }, kayit) { this.yay = yay; this.sakla = sakla; this.sure = sure; this.hiz = hiz; this.hazir = new Set(); this.gec = [0, 0, 0, 0]; this.g = OYUN[oyun]; this.m = kayit || this.g.kur(koltuk, ayar); if (oyun === 'ist') I.sehirSec(this.m.sehir); }
   basla() { this.ilerle(); }
   kapat() { clearTimeout(this.z); this.bitti = true; }
   insan(k) { const o = this.m.o[k]; return !o.bot && !o.kopuk && !o.dalgin; }

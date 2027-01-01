@@ -1,6 +1,6 @@
 // Oda: telefonlar PeerJS ile birbirine bağlanır, kendi sunucumuz yoktur. Oda sahibi hakemdir.
 import { Sunucu } from './sunucu.js'; import { Yarisma } from './yarisma.js'; import { ATAR, CEVAP } from './sozler.js';
-const ON = 'caylarbenden-v1-', q = new URLSearchParams(location.search), SURUM = 4; const hakem = (a, kayit) => a.oyun === 'yar' ? new Yarisma(a) : new Sunucu(a, kayit);
+const ON = 'caylarbenden-v1-', q = new URLSearchParams(location.search), SURUM = 5; const hakem = (a, kayit) => a.oyun === 'yar' ? new Yarisma(a) : new Sunucu(a, kayit);
 const ayar = () => q.get('ph') ? { host: q.get('ph'), port: +q.get('pp'), path: '/', secure: false, config: { iceServers: [] } } : {};
 const temiz = (s, n) => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 const hataYazi = h => ({ 'peer-unavailable': 'Bu kodda oda yok. Kodu kontrol et, oda sahibinin uygulaması açık olmalı.', network: 'İnternet bağlantısı kurulamadı.', 'server-error': 'Bağlantı hizmetine ulaşılamadı, biraz sonra yeniden dene.', 'browser-incompatible': 'Bu tarayıcı arkadaş modunu desteklemiyor.' })[h?.type] || 'Bağlantı kurulamadı.';
@@ -17,7 +17,7 @@ class Lafci {
 }
 
 export class OdaSahibi {
-  constructor(ben, c) { this.ben = ben; this.c = c; this.ayar = { oyun: ben.oyun, puan: ben.puan, tur: ben.tur, mod: ben.mod, sev: ben.sev, sure: 30 }; this.k = [{ ad: ben.ad, av: ben.av, id: ben.id }]; this.ac(0); this.nabiz = setInterval(() => this.yokla(), 4000); }
+  constructor(ben, c) { this.ben = ben; this.c = c; this.ayar = { oyun: ben.oyun, puan: ben.puan, tur: ben.tur, mod: ben.mod, sev: ben.sev, sehir: ben.sehir || 'ist', sure: 30 }; this.k = [{ ad: ben.ad, av: ben.av, id: ben.id }]; this.ac(0); this.nabiz = setInterval(() => this.yokla(), 4000); }
   ac(n) {
     this.kod = String(10000 + crypto.getRandomValues(new Uint32Array(1))[0] % 90000); const p = this.p = new Peer(ON + this.kod, ayar());
     p.on('open', () => { this.acik = true; this.c.lobi(this.durum()); });
@@ -34,7 +34,7 @@ export class OdaSahibi {
         o = this.k.find(x => x.id === id && x !== this.k[0]);
         if (o) { const eski = o.b; o.b = b; if (eski && eski !== b) eski.close(); }
         else { if (this.s) { o = null; return red('Oyun başlamış. Bitmesini bekle ya da yeni oda kurun.'); } if (!id || this.k.length > 3) { o = null; return red('Masa dolu.'); } o = { id, ad: temiz(d.ad, 14) || 'Misafir', av: Math.min(8, Math.max(0, d.av | 0)), b }; this.k.push(o); }
-        o.gor = Date.now(); if (this.s) { const k = this.k.indexOf(o); b.send({ t: 'basla', k, o: this.ayar.oyun }); this.s.dondu(k); } this.lobiYay(); return;
+        o.gor = Date.now(); if (this.s) { const k = this.k.indexOf(o); b.send({ t: 'basla', k, o: this.ayar.oyun, sehir: this.ayar.sehir }); this.s.dondu(k); } this.lobiYay(); return;
       }
       if (o.b !== b) return; o.gor = Date.now(); const k = this.k.indexOf(o); if (k < 0) return;
       if (d.t === 'h' && this.s) { const n = this.s.al(k, d.h); if (n) b.send({ t: 'hata', n }); }
@@ -50,7 +50,7 @@ export class OdaSahibi {
   lafYay(k, i) { this.c.laf(k, i); for (const x of this.k.slice(1)) if (x.b?.open) x.b.send({ t: 'laf', k, i }); }
   basla(botlar) {
     const koltuk = this.k.map(({ ad, av, id }) => ({ ad, av, id, bot: 0 })); while (koltuk.length < 4) koltuk.push({ ...botlar.shift(), bot: this.ayar.sev });
-    this.k.slice(1).forEach((o, i) => { if (o.b?.open) o.b.send({ t: 'basla', k: i + 1, o: this.ayar.oyun }); }); this.c.basla(0, this.ayar.oyun);
+    this.k.slice(1).forEach((o, i) => { if (o.b?.open) o.b.send({ t: 'basla', k: i + 1, o: this.ayar.oyun, sehir: this.ayar.sehir }); }); this.sehir = this.ayar.sehir; this.c.basla(0, this.ayar.oyun);
     this.s = hakem({ koltuk, oyun: this.ayar.oyun, ayar: this.ayar, sure: this.ayar.sure, hiz: +q.get('hiz') || 1, yay: (k, m) => k ? this.k[k]?.b?.open && this.k[k].b.send(m) : this.c.masa(m.v) }); this.s.basla(); this.lafci = new Lafci(this.s, this.ayar.oyun, (k, i) => this.lafYay(k, i));
   }
   /** Masa kapanmadan lobiye: aynı oda, başka oyun */
@@ -72,7 +72,7 @@ export class Misafir {
       b.on('open', () => b.send({ t: 'merhaba', s: SURUM, id: this.ben.id, ad: this.ben.ad, av: this.ben.av }));
       b.on('data', d => {
         if (!oldu && d.t !== 'red') { oldu = true; clearTimeout(this.z); this.girdi = true; this.dene = 0; this.c.baglanti(true); } this.gor = Date.now();
-        if (d.t === 'lobi') this.c.lobi(d.d); else if (d.t === 'basla') this.c.basla(d.k, d.o); else if (d.t === 'don') this.c.don(); else if (d.t === 'm') this.c.masa(d.v); else if (d.t === 'laf') this.c.laf(d.k, d.i); else if (d.t === 'hata') this.c.uyar(d.n);
+        if (d.t === 'lobi') this.c.lobi(d.d); else if (d.t === 'basla') { this.sehir = d.sehir; this.c.basla(d.k, d.o); } else if (d.t === 'don') this.c.don(); else if (d.t === 'm') this.c.masa(d.v); else if (d.t === 'laf') this.c.laf(d.k, d.i); else if (d.t === 'hata') this.c.uyar(d.n);
         else if (d.t === 'red' || d.t === 'son') { this.kapat(); this.c.hata(d.n || 'Oda sahibi masayı kapattı.'); }
       });
       b.on('close', () => dustu('Oda sahibiyle bağlantı koptu.'));

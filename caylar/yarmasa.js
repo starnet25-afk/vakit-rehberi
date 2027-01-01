@@ -33,7 +33,7 @@ export class YarMasa {
     const v = this.v; if (!this.kis.children.length) this.kis.append(...v.o.map((o, k) => e('div', { stil: `--s:${RENK[k]}` }, yuz(o.av, 46), e('b', this.ad(k)), e('span.p'), e('em'))));
     v.o.forEach((o, k) => { const x = this.kis.children[k]; $('.p', x).textContent = o.p; x.className = [(v.verdi || []).includes(k) ? 'verdi' : '', (v.faz === 'bomba' || v.faz === 'patla') && v.k === k ? 'bende' : '', o.kopuk ? 'kopuk' : '', k === v.ben ? 'ben' : ''].join(' ').trim(); if (e0 && e0.mac === v.mac && o.p !== e0.o[k].p) { const f = o.p - e0.o[k].p, m = $('em', x); m.textContent = (f > 0 ? '+' : '') + f; m.className = f > 0 ? 'art' : 'ek'; const y = m.cloneNode(true); m.replaceWith(y); } });
   }
-  f_tanit(v, y) { if (!y) return; const [ad, kural] = TUR[v.tur.t]; this.poz('sun', amca(v.tur.t === 'bitki' ? 't_soru' : 't_' + v.tur.t), 1); cal('sira'); this.pan.replaceChildren(e('div.ytanit', v.tur.say > 1 ? e('small', `${v.tur.no}. tur`) : null, e('h2', ad + (v.tur.kat ? ': ' + v.tur.kat : '')), e('p', kural))); }
+  f_tanit(v, y) { if (!y) return; const [ad, kural] = TUR[v.tur.t]; this.poz('sun', amca(v.tur.t === 'bitki' ? 'bitki' : 't_' + v.tur.t), 1); cal('sira'); this.pan.replaceChildren(e('div.ytanit', v.tur.say > 1 ? e('small', `${v.tur.no}. tur`) : null, e('h2', ad + (v.tur.kat ? ': ' + v.tur.kat : '')), e('p', kural))); }
   // ---- soru
   siklar(v, f) { return e('div.ysik', v.q.c.map((c, i) => e('button', { onclick: () => f(i) }, e('span', c), e('span.kim2')))); }
   f_soru(v, y, e0) {

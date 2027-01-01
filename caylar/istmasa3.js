@@ -5,7 +5,7 @@ export class IstMasa3 extends IstMasa {
   ekran(kok, kod) {
     this.cv = e('canvas.uc'); const q = new Image(); q.src = 'img/yuzler.webp'; this.yuzH = q.decode().catch(() => { });
     kok.replaceChildren(this.d = e('div.masa.ist.ist3', this.cv, this.kisi = e('div.kisiler'), this.sahne = e('div.sahne', this.zarD = e('div.zarlar', e('i'), e('i')), this.duy = e('p.duyuru'), this.is = e('div.is')), e('div.altcubuk', this.turD = e('span'), kod ? e('span', 'Oda ' + kod) : null, this.sureD = e('span')), e('div.yanD', e('button', { onclick: () => this.takasAc() }, 'Takas'), e('button', { onclick: () => this.lafAc() }, 'Laf at'), e('button', { onclick: () => this.g.cik() }, 'Kalk')), this.amcaD = e('div.amca', yuz(0, 40), e('p')), this.kat = e('div.katman')));
-    this.t = new Tahta3(this.cv, { renk: RENK, yuzler: q, tikla: i => this.kart(i) }); this.t.takip = !!ben.kamera; this.cv.masa = this; this.boyO = new ResizeObserver(() => this.t.boy()); this.boyO.observe(this.cv);
+    this.t = new Tahta3(this.cv, { renk: RENK, yuzler: q, sehir: I.sehir === I.SEHIR.erz ? 'erz' : 'ist', tikla: i => this.kart(i) }); this.t.takip = !!ben.kamera; this.cv.masa = this; this.boyO = new ResizeObserver(() => this.t.boy()); this.boyO.observe(this.cv);
   }
   kapat() { super.kapat(); this.boyO.disconnect(); this.t.kapat(); }
   async isle() { await this.yuzH; return super.isle(); }

@@ -1,20 +1,26 @@
 // İstanbul al-sat-kira oyunu: kurallar, kartlar, bot. Para birimi "bin lira". Ekran ve ağ bilmez; durum düz JSON'dur.
-import { SORU } from './sorular.js';
+import { SORU } from './sorular.js'; import { ADLAR, KARTLAR, SORULAR } from './erzurum.js';
 const r = Math.random, sec = a => a[Math.floor(r() * a.length)];
 export const GRUP = [['#8d5a3b', 50], ['#4fa8d8', 60], ['#d4569b', 90], ['#e8842c', 100], ['#d23b36', 130], ['#e0b91f', 150], ['#2e9b57', 180], ['#2c4fa8', 220]];
 const S = (ad, g, f) => ({ t: 'semt', ad, g, f }), K = { t: 'kart', ad: 'Martı kartı' }, B = { t: 'soru', ad: 'Bilgi sorusu' }, V = ad => ({ t: 'iskele', ad, f: 200 });
-export const YER = [{ t: 'basla', ad: 'Başlangıç' }, S('Esenyurt', 0, 60), K, S('Sultanbeyli', 0, 70), { t: 'vergi', ad: 'Emlak vergisi', f: 120 }, V('Eminönü'), S('Bağcılar', 1, 100), K, S('Esenler', 1, 100), S('Gaziosmanpaşa', 1, 120), B, S('Pendik', 2, 140), S('Kartal', 2, 140),
+const IST = [{ t: 'basla', ad: 'Başlangıç' }, S('Esenyurt', 0, 60), K, S('Sultanbeyli', 0, 70), { t: 'vergi', ad: 'Emlak vergisi', f: 120 }, V('Eminönü'), S('Bağcılar', 1, 100), K, S('Esenler', 1, 100), S('Gaziosmanpaşa', 1, 120), B, S('Pendik', 2, 140), S('Kartal', 2, 140),
   { t: 'trafik', ad: 'Köprü trafiği' }, S('Maltepe', 2, 160), V('Karaköy'), S('Eyüpsultan', 3, 180), K, S('Fatih', 3, 180), S('Balat', 3, 200),
   { t: 'mola', ad: 'Çay bahçesi' }, S('Üsküdar', 4, 220), B, S('Kuzguncuk', 4, 220), S('Çengelköy', 4, 240), V('Kadıköy İsk.'), S('Kadıköy', 5, 260), S('Moda', 5, 260), K, S('Caddebostan', 5, 280), { t: 'vergi', ad: 'Otopark cezası', f: 100 }, S('Beyoğlu', 6, 300), S('Şişli', 6, 300),
   { t: 'sapak', ad: 'Köprüye sap' }, S('Nişantaşı', 6, 330), V('Beşiktaş'), K, S('Bebek', 7, 360), B, S('Yeniköy', 7, 420)];
+/** Şehirler: tahta düzeni aynı, adlar değişir. YER ve KART etkin şehre göre değişir; durum (m.sehir) hangisi olduğunu taşır */
+export const SEHIR = {
+  ist: { ad: 'İstanbul', in: 'İstanbul\'un', durak: 'İskele', durakI: 'iskelesini', yer: IST, soru: SORU },
+  erz: { ad: 'Erzurum', in: 'Erzurum\'un', durak: 'Durak', durakI: '', yer: IST.map((y, i) => ({ ...y, ad: ADLAR[i] })), soru: [...SORULAR, ...SORULAR, ...SORU.slice(23)] },
+};
+export let YER = IST, KART, sehir = SEHIR.ist; export const sehirSec = a => { sehir = SEHIR[a] || SEHIR.ist; YER = sehir.yer; KART = sehir === SEHIR.erz ? KARTE : KARTI; return sehir; };
 export const MULK = YER.map((y, i) => y.f && y.t !== 'vergi' ? i : -1).filter(i => i >= 0);
 export const grupta = g => YER.map((y, i) => y.g === g ? i : -1).filter(i => i >= 0);
-export const katAdi = (y, k) => ['Arsa', 'Gecekondu', 'Apartman', YER[y].g === 7 || ['Çengelköy', 'Kuzguncuk'].includes(YER[y].ad) ? 'Yalı' : 'Rezidans'][k];
+export const katAdi = (y, k) => ['Arsa', 'Gecekondu', 'Apartman', sehir === SEHIR.erz ? y === 37 ? 'Kayak oteli' : YER[y].g === 7 ? 'Konak' : 'Rezidans' : YER[y].g === 7 || ['Çengelköy', 'Kuzguncuk'].includes(YER[y].ad) ? 'Yalı' : 'Rezidans'][k];
 const yuv = n => Math.round(n / 5) * 5;
 /** Kira basamakları: [arsa, tüm semtler sende, gecekondu, apartman, rezidans/yalı] */
 export const kiralar = y => { const f = YER[y].f; return [yuv(f * .1), yuv(f * .2), yuv(f * .55), yuv(f * 1.4), yuv(f * 2.5)]; };
 export const para = n => n >= 1000 ? (n / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' milyon' : n + ' bin';
-export const KART = [
+const KARTI = [
   ['Lodos çıktı, vapurlar iptal. İskeleler bir tur kira alamaz.', m => { m.lodos = m.tur + 1; }],
   ['Metrobüste yer buldun! 3 kare ilerle.', (m, k) => git(m, k, 3)],
   ['Arsandan tarihi eser çıktı. Gelecek turuna kadar bina dikemezsin.', (m, k) => { m.o[k].yasak = 1; }],
@@ -33,12 +39,13 @@ export const KART = [
   ['Çay ocağı ortağın kârını paylaştı. 90 bin al.', (m, k) => ver(m, k, 90)],
   ['Mahalle maçında kaleci oldun, gol yemedin. Herkesten 25 bin al.', (m, k) => topla(m, k, 25)],
 ];
+const KARTE = KARTI.map(([, f], i) => [KARTLAR[i], f]); KART = KARTI;
 const ol = (m, o) => { m.olay.push({ ...o, s: ++m.sayac }); if (m.olay.length > 24) m.olay.shift(); };
 const ver = (m, k, n) => { m.o[k].para += n; ol(m, { t: 'ver', k, n }); };
 const topla = (m, k, n) => m.o.forEach((o, i) => { if (i === k || o.iflas) return; const a = Math.min(o.para, n); o.para -= a; m.o[k].para += a; ol(m, { t: 'kira', k: i, kime: k, n: a }); });
 
 export function kur(koltuk, ayar = {}) {
-  return { oyun: 'ist', o: koltuk.map(x => ({ ...x, para: 1500, y: 0, cik: 0, kal: -1, yarim: 0 })), sah: Array(40).fill(-1), kat: Array(40).fill(0), ipo: Array(40).fill(0), ilk: 0, sira: 0, tur: 1, turSon: ayar.tur || 0, faz: 'zar', cift: 0, lodos: 0, olay: [], sayac: 0, no: 1, deste: karis(KART.length), soruD: karis(SORU.length), denedi: {}, ayar };
+  sehirSec(ayar.sehir); return { oyun: 'ist', sehir: ayar.sehir === 'erz' ? 'erz' : 'ist', o: koltuk.map(x => ({ ...x, para: 1500, y: 0, cik: 0, kal: -1, yarim: 0 })), sah: Array(40).fill(-1), kat: Array(40).fill(0), ipo: Array(40).fill(0), ilk: 0, sira: 0, tur: 1, turSon: ayar.tur || 0, faz: 'zar', cift: 0, lodos: 0, olay: [], sayac: 0, no: 1, deste: karis(KART.length), soruD: karis(sehir.soru.length), denedi: {}, ayar };
 }
 const karis = n => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 /** 30. turdan sonra her 15 turda kiralara %25 zam: uzun oyun sonsuza gitmesin */
@@ -79,7 +86,7 @@ function kon(m, k) {
   const o = m.o[k], y = o.y, s = YER[y];
   if (s.t === 'vergi') ode(m, k, s.f); else if (s.t === 'sapak') trafige(m, k);
   else if (s.t === 'kart') { if (!m.deste.length) m.deste = karis(KART.length); const i = m.deste.pop(); ol(m, { t: 'kart', k, i }); KART[i][1](m, k); }
-  else if (s.t === 'soru') { if (!m.soruD.length) m.soruD = karis(SORU.length); const i = m.soruD.pop(), q = SORU[i], s4 = karis(4); m.soru = { k, s: q[0], c: s4.map(x => q[x + 1]), d: s4.indexOf(0) }; m.faz = 'soru'; }
+  else if (s.t === 'soru') { if (!m.soruD.length) m.soruD = karis(sehir.soru.length); const i = m.soruD.pop(), q = sehir.soru[i], s4 = karis(4); m.soru = { k, s: q[0], c: s4.map(x => q[x + 1]), d: s4.indexOf(0) }; m.faz = 'soru'; }
   else if (s.f) {
     if (m.sah[y] < 0) { if (o.para >= s.f) m.faz = 'al'; }
     else if (m.sah[y] !== k) { let n = kira(m, y); if (n && o.yarim) { o.yarim--; n = Math.ceil(n / 2); ol(m, { t: 'yarim', k }); } if (n) ode(m, k, n, m.sah[y]); else ol(m, { t: 'bedava', k, y }); }
