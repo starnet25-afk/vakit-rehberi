@@ -1,5 +1,5 @@
 import { e, $, A, ben, yaz, yuz, unvan, bildir, pencere, kapat, cal, soyle } from './ortak.js'; import { amca } from './konus.js';
-import { Masa } from './masa.js'; import { IstMasa } from './istmasa.js'; import { IstMasa3, ucVar } from './istmasa3.js'; import { YarMasa } from './yarmasa.js'; import { SatMasa } from './satmasa.js'; import { BilMasa } from './bilmasa.js'; import { YuzMasa } from './yuzmasa.js'; import { MODAD } from './yarisma.js'; import { GRUPLAR } from './bitki.js'; import { kartAc } from './kart.js'; import { BOLUM, SEMT } from './kariyer.js'; import { OdaSahibi, Misafir, Tek } from './ag.js'; import { BOT } from './sozler.js'; import { rafAc, rafKapat, rafListe, RAF } from './raf.js';
+import { Masa } from './masa.js'; import { IstMasa } from './istmasa.js'; import { IstMasa3, ucVar } from './istmasa3.js'; import { YarMasa } from './yarmasa.js'; import { SatMasa } from './satmasa.js'; import { BilMasa } from './bilmasa.js'; import { YuzMasa } from './yuzmasa.js'; import { MODAD } from './yarisma.js'; import { GRUPLAR } from './bitki.js'; import { kartAc } from './kart.js'; import { BOLUM, SEMT } from './kariyer.js'; import { OdaSahibi, Misafir, Tek } from './ag.js'; import { BOT } from './sozler.js'; import { Fetih } from './fetih.js'; import { rafAc, rafKapat, rafListe, RAF } from './raf.js';
 /** Bitki düellosu kullanıcının isteğiyle şimdilik gizli; true olunca menüye ve odalara geri gelir */
 const BITKI = false; if (!BITKI && ben.mod === 'bitki') { ben.mod = 'buyuk'; yaz(); }
 const SITE = 'https://starnet25-afk.github.io/vakit-rehberi/caylar/', kok = $('#ekran');
@@ -16,7 +16,7 @@ function menu() {
     e('header.must', e('button.profil', { onclick: profil }, yuz(ben.av, 48), e('span', e('b', ben.ad || 'Adını yaz'), e('small', u.ad + (u.sonraki ? ' · ' + u.sonraki + ' için ' + u.kalan + ' puan' : ''))), e('i', e('u', { stil: `width:${u.yuzde}%` }))), e('div.msag', e('button', { onclick: () => koda() }, 'Koda gir'), e('button.ayar', { onclick: ayarlar }, 'Ayarlar'))),
     e('button.mamca', { 'aria-label': 'Kahveci amca: dokun, laf atsın', onclick: () => laf(true) }), balon,
     e('div.mlogo', e('h1', e('span', 'Çaylar'), ' ', e('span', 'Benden')), e('p', 'Bil, diz, kur, kazan. Kaybeden ısmarlar.')),
-    e('nav.mkart', kart('.yarK', 'Bilgi yarışması', 'Dört yarışmacı, beş tur, bir final', yaris),
+    e('nav.mkart', kart('.yarK', 'Bilgi yarışması', 'Dört yarışmacı, beş tur, bir final', yaris), kart('.fetK', 'Türkiye fethi', 'Köy köy, il il: bilgiyle al, savun', fetih, 'Yeni'),
       kart('.masaK.okK', 'Okey', var_('cb_masa') ? 'Yarım kalan masan duruyor' : 'Taşını diz, çayını iç', okey, var_('cb_masa') && 'Devam'), kart('.masaK.istK', 'İstanbul', var_('cb_masa_ist') ? 'Yarım kalan oyunun duruyor' : 'Bir de Erzurum: semt al, yalı dik', istanbul, var_('cb_masa_ist') && 'Devam'),
       !BITKI ? null : kart('.bitK', 'Bitki düellosu', Object.keys(ben.bit || {}).length ? `Albümün: ${Object.keys(ben.bit).length}/72` : 'Resme bak, hızlı bil', bitki),
       kart('.satK', 'Satranç', var_('cb_masa_sat') ? 'Yarım kalan oyunun duruyor' : 'Bota ya da arkadaşına karşı', satranc, var_('cb_masa_sat') && 'Devam'),
@@ -70,6 +70,7 @@ function yaris() {
     e('h3', 'Tek tur oyna'), e('div.dortK', [['hizli', 'Kaç soru yetişir?'], ['soru', '10 soru'], ['duello', '3 konu'], ['harita', '7 il'], ['bomba', '5 bomba']].map(([m, a]) => e('button', { onclick: () => yarTek({ mod: m }) }, e('b', MODAD[m]), e('small', a)))),
     secim('Botlar', BOT3, ben.sev, v => { ben.sev = v; yaz(); }), e('h3', 'Arkadaşlarınla'), e('div.ikiK', e('button', { onclick: () => odaKur('yar') }, e('b', 'Oda kur'), e('small', '4 kişiye kadar')), e('button', { onclick: () => koda() }, e('b', 'Koda gir'), e('small', 'Arkadaşının odasına'))));
 }
+function fetih() { if (!ben.ad) return profil(fetih); kapat(); ag?.kapat(); ag = null; masa?.kapat(); masa = null; yer = 'fetih'; yon('dikey'); const f = new Fetih(kok, () => { f.kapat(); masa = null; menu(); }); masa = f; }
 function raf() { yer = 'yar'; sayfa('Oyun rafı', menu, e('p.not', 'Tek başına oynanan oyunlar. Birine dokun, kahvenin içinde açılır.'), rafListe(), e('p.imza', 'Designed ByNoKTa')); }
 // ---- bitki düellosu
 function bitki() {
@@ -129,5 +130,5 @@ window.gunHazir = ad => gun(() => { pencere('Yeni sürüm hazır', e('p', `Çayl
 window.gunApk = ad => gun(() => { pencere('Yeni sürüm hazır', e('p', `Çaylar Benden ${ad} için uygulama kendini yeniden kuracak. Puanların kalır.`), e('button.ana', { onclick: () => A.apkKur() }, 'Güncelle'), e('button.link', { onclick: () => { bekGun = null; kapat(); } }, 'Sonra')); });
 window.gunYok = () => { if (elle) bildir('En yeni sürümü kullanıyorsun'); elle = false; }; window.gunHata = () => { if (elle) bildir('Güncelleme sayfasına ulaşılamadı'); elle = false; };
 window.apkIzin = () => bildir('Açılan ekranda izin ver, sonra geri dön'); window.apkKuruluyor = () => bildir('Kuruluyor…'); window.apkHata = n => { pencere('Kurulamadı', e('p', n === 'izin' ? 'Telefon bu uygulamanın güncelleme kurmasına izin vermedi.' : 'Telefon kurulumu tamamlamadı.'), e('button.ana', { onclick: () => A.apkIndir() }, 'Tarayıcıdan indir')); };
-window.geriTus = () => { if (rafKapat()) return true; if (kapat()) return true; if (yer === 'masa') { kalk(); return true; } if (yer === 'lobi' || yer === 'yar') { menu(); return true; } if (yer === 'kariyer') { yaris(); return true; } return false; };
+window.geriTus = () => { if (rafKapat()) return true; if (kapat()) return true; if (yer === 'masa') { kalk(); return true; } if ($('.fsoru')) return true; if (yer === 'lobi' || yer === 'yar' || yer === 'fetih') { menu(); return true; } if (yer === 'kariyer') { yaris(); return true; } return false; };
 menu(); addEventListener('click', x => { const b = $('.mbalon'); if (yer === 'menu' && b && !x.target.closest?.('.mamca')) soyle(b.textContent); }, { once: true }); A?.ready(); const gk = new URLSearchParams(location.search).get('k'); if (/^\d{5}$/.test(gk || '')) koda(gk); else if (new URLSearchParams(location.search).has('oyun')) rafAc(new URLSearchParams(location.search).get('oyun')); else if (!ben.ad) profil();
