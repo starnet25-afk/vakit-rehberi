@@ -1,6 +1,6 @@
 // Oda: telefonlar PeerJS ile birbirine bağlanır, kendi sunucumuz yoktur. Oda sahibi hakemdir.
 import { Sunucu } from './sunucu.js'; import { Yarisma } from './yarisma.js'; import { ATAR, CEVAP } from './sozler.js';
-const ON = 'caylarbenden-v1-', q = new URLSearchParams(location.search), SURUM = 6; const hakem = (a, kayit) => a.oyun === 'yar' ? new Yarisma(a) : new Sunucu(a, kayit);
+const ON = 'caylarbenden-v1-', q = new URLSearchParams(location.search), SURUM = 7; const hakem = (a, kayit) => a.oyun === 'yar' ? new Yarisma(a) : new Sunucu(a, kayit);
 const ayar = () => q.get('ph') ? { host: q.get('ph'), port: +q.get('pp'), path: '/', secure: false, config: { iceServers: [] } } : {};
 const temiz = (s, n) => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 const hataYazi = h => ({ 'peer-unavailable': 'Bu kodda oda yok. Kodu kontrol et, oda sahibinin uygulaması açık olmalı.', network: 'İnternet bağlantısı kurulamadı.', 'server-error': 'Bağlantı hizmetine ulaşılamadı, biraz sonra yeniden dene.', 'browser-incompatible': 'Bu tarayıcı arkadaş modunu desteklemiyor.' })[h?.type] || 'Bağlantı kurulamadı.';
@@ -17,7 +17,7 @@ class Lafci {
 }
 
 export class OdaSahibi {
-  constructor(ben, c) { this.ben = ben; this.c = c; this.ayar = { oyun: ben.oyun, puan: ben.puan, tur: ben.tur, mod: ben.mod, sev: ben.sev, sehir: ben.sehir || 'ist', dk: ben.dk || 0, sure: 30 }; this.k = [{ ad: ben.ad, av: ben.av, id: ben.id }]; this.ac(0); this.nabiz = setInterval(() => this.yokla(), 4000); }
+  constructor(ben, c) { this.ben = ben; this.c = c; this.ayar = { oyun: ben.oyun, puan: ben.puan, tur: ben.tur, mod: ben.mod, sev: ben.sev, sehir: ben.sehir || 'ist', dk: ben.dk || 0, bmod: ben.bmod || 'a', bhed: ben.bhed || 10, sure: 30 }; this.k = [{ ad: ben.ad, av: ben.av, id: ben.id }]; this.ac(0); this.nabiz = setInterval(() => this.yokla(), 4000); }
   ac(n) {
     this.kod = String(10000 + crypto.getRandomValues(new Uint32Array(1))[0] % 90000); const p = this.p = new Peer(ON + this.kod, ayar());
     p.on('open', () => { this.acik = true; this.c.lobi(this.durum()); });
