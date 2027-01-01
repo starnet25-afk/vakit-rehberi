@@ -72,14 +72,14 @@ export class Masa {
   // ---- parmak
   ic(x, y, el, pay = 10) { const r = el.getBoundingClientRect(); return x > r.left - pay && x < r.right + pay && y > r.top - pay && y < r.bottom + pay; }
   yuva(x, y) { const r = this.ist.getBoundingClientRect(); if (y < r.top - 14) return null; const s = Math.max(0, Math.min(14, Math.floor((x - r.left - 6) / this.tw))); return s + (y > r.top + this.th + 8 ? 15 : 0); }
-  isaret(x, y, t) { this.cop[0].classList.toggle('hedef', t !== undefined && this.ic(x, y, this.cop[0], 18)); this.bitD.classList.toggle('hedef', t !== undefined && this.ic(x, y, this.bitD)); }
+  isaret(x, y, t) { this.cop[0].classList.toggle('hedef', t !== undefined && this.yuva(x, y) === null && !this.ic(x, y, this.bitD)); this.bitD.classList.toggle('hedef', t !== undefined && this.ic(x, y, this.bitD)); }
   tasTut(x, t) {
     let bas = null; x.addEventListener('pointerdown', p => { if (bas) return; p.preventDefault(); x.setPointerCapture(p.pointerId); const [a, b] = this.konum(this.y.indexOf(t)); bas = { x: p.clientX, y: p.clientY, a, b, k: false, id: p.pointerId }; });
     x.addEventListener('pointermove', p => { if (!bas || p.pointerId !== bas.id) return; const dx = p.clientX - bas.x, dy = p.clientY - bas.y; if (!bas.k && Math.hypot(dx, dy) < 7) return; if (!bas.k) { bas.k = true; x.classList.add('tutulan'); } x.style.transform = `translate(${bas.a + dx}px,${bas.b + dy}px) scale(1.12)`; this.isaret(p.clientX, p.clientY, t); });
     const son = p => {
       if (!bas || p.pointerId !== bas.id) return; const k = bas.k; bas = null; x.classList.remove('tutulan'); this.isaret(0, 0); if (!this.el.has(t)) return;
-      if (!k) { if (p.type === 'pointerup') this.sec = this.sec === t ? null : t; } else if (p.type === 'pointerup') {
-        if (this.ic(p.clientX, p.clientY, this.bitD)) this.bit(t); else if (this.ic(p.clientX, p.clientY, this.cop[0], 18)) this.at(t); else { const s = this.yuva(p.clientX, p.clientY); if (s !== null) { this.koy(t, s); cal('koy'); this.otoAyar(false); } } this.sec = null; }
+      if (!k) { if (p.type === 'pointerup') { const s = Date.now(), cift = this.dok?.t === t && s - this.dok.s < 380; this.dok = { t, s }; if (cift) { this.dok = null; this.sec = null; this.at(t); } else this.sec = this.sec === t ? null : t; } } else if (p.type === 'pointerup') {
+        if (this.ic(p.clientX, p.clientY, this.bitD)) this.bit(t); else { const s = this.yuva(p.clientX, p.clientY); if (s === null) this.at(t); else { this.koy(t, s); cal('koy'); this.otoAyar(false); } } this.sec = null; }
       this.yerles();
     }; x.addEventListener('pointerup', son); x.addEventListener('pointercancel', son);
   }
@@ -92,10 +92,10 @@ export class Masa {
   ciz() {
     const v = this.v, s = this.sira();
     v.o.forEach((o, k) => { const i = this.bana(k), d = this.koltuk[i]; d.classList.toggle('sirada', v.sira === k && v.faz !== 'bitti'); const y = e('div.halka', yuz(o.av, 42)); d.replaceChildren(y, e('div.kim', e('b', o.ad), e('span', o.p + ' puan' + (o.kopuk ? ' · bot oynuyor' : o.bot ? ' · bot' : '')))); });
-    v.at.forEach((a, k) => { const d = this.cop[this.bana(k)], an = v.el + ':' + a; if (d.an === an) return; d.an = an; d.replaceChildren(...a.map(t => tas(t, v.ok))); if (!a.length && this.bana(k) === 0) d.append(e('span', 'Taşı', e('br'), 'buraya at')); });
+    v.at.forEach((a, k) => { const d = this.cop[this.bana(k)], an = v.el + ':' + a; if (d.an === an) return; d.an = an; d.replaceChildren(...a.map(t => tas(t, v.ok))); if (!a.length && this.bana(k) === 0) d.append(e('span', 'Taşı', e('br'), 'masaya at')); });
     this.cop[3].classList.toggle('acik', s && v.faz === 'cek' && v.at[(v.ben + 3) % 4].length > 0); this.cop[0].classList.toggle('acik', s && v.faz === 'at'); this.bitD.classList.toggle('acik', s && v.faz === 'at');
     this.yerD.replaceChildren(tas(0, null, true), e('em', String(v.yer))); this.yerD.classList.toggle('acik', s && v.faz === 'cek'); this.gosD.replaceChildren(tas(v.g), e('small', 'Gösterge')); this.gosB.hidden = !v.gosterebilir;
-    const bot = v.o[v.sira]; this.ipucu.textContent = v.faz === 'bitti' ? '' : v.dalgin ? 'Senin yerine bot oynuyor. Dönmek için ekrana dokun.' : s ? (v.faz === 'cek' ? 'Sıra sende: taş çek' : 'Bir taş at') : bot.ad + ' düşünüyor'; this.ipucu.classList.toggle('ben', s);
+    const bot = v.o[v.sira]; this.ipucu.textContent = v.faz === 'bitti' ? '' : v.dalgin ? 'Senin yerine bot oynuyor. Dönmek için ekrana dokun.' : s ? (v.faz === 'cek' ? 'Sıra sende: taş çek' : 'Bir taş at: masaya sürükle ya da çift dokun') : bot.ad + ' düşünüyor'; this.ipucu.classList.toggle('ben', s);
     this.d.onpointerdown = v.dalgin ? () => this.g.hamle({ t: 'dondum' }) : null;
   }
   sayac() { const v = this.v; if (!v || !v.kalan || v.faz === 'bitti') { this.d.style.setProperty('--sure', 1); return; } const k = Math.max(0, v.kalan - (Date.now() - this.aldi) / 1000); this.d.style.setProperty('--sure', k / (v.sure || 30)); const n = Math.ceil(k); if (this.sira() && n <= 5 && n > 0 && n !== this.sonSn) { this.sonSn = n; cal('az'); } }
