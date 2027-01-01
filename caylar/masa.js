@@ -1,6 +1,6 @@
 // Okey masası ekranı (yatay). Görünümü sunucudan alır, yalnız ıstaka dizilişini kendisi tutar.
 import { e, $, ben, yaz, yuz, cal, soyle, bildir, pencere, kapat, unvan } from './ortak.js';
-import { ham, deger, diz, bittiMi } from './okey.js';
+import { ham, deger, diz, bittiMi, coz, cift } from './okey.js';
 import { amca, LAF } from './sozler.js';
 const YER = ['alt', 'sag', 'ust', 'sol'];
 export function tas(t, ok, kapali) {
@@ -18,13 +18,15 @@ export class Masa {
       e('button.yuvarlak.cikis', { onclick: () => this.g.cik(), 'aria-label': 'Masadan kalk' }, '✕'), e('button.yuvarlak.laf', { onclick: () => this.lafAc(), 'aria-label': 'Laf at' }, '…'), kod ? e('span.odakod', 'Oda ' + kod) : null,
       this.ist = e('div.istaka', e('div.raf'), e('div.raf')),
       this.gosB = e('button.goster', { onclick: () => this.g.hamle({ t: 'goster' }) }, 'Göstergeyi göster'),
-      e('div.duzen', e('button', { onclick: () => this.dizle(false) }, 'Seri', e('br'), 'diz'), e('button', { onclick: () => this.dizle(true) }, 'Çift', e('br'), 'diz')),
+      e('div.duzen', this.otoB = e('button.oto', { onclick: () => this.otoAyar(!ben.oto) }, 'Oto', e('br'), 'diz'), e('button', { onclick: () => this.dizle(false) }, 'Seri', e('br'), 'diz'), e('button', { onclick: () => this.dizle(true) }, 'Çift', e('br'), 'diz')),
       this.katman = e('div.katman')));
     this.surukle(this.yerD, () => this.cekebilir(false) && { ters: 1 }, s => this.cek(false, s)); this.surukle(this.cop[3], () => this.cekebilir(true) && { t: this.solTas() }, s => this.cek(true, s));
     this.cop[0].addEventListener('click', () => { if (this.sec !== null && this.sec !== undefined) this.at(this.sec); });
     this.bitD.addEventListener('click', () => { if (this.sec !== null && this.sec !== undefined) this.bit(this.sec); });
-    this.boy = () => this.olc(); addEventListener('resize', this.boy); this.saat = setInterval(() => this.sayac(), 250); this.olc();
+    this.boy = () => this.olc(); addEventListener('resize', this.boy); this.saat = setInterval(() => this.sayac(), 250); this.otoB.setAttribute('aria-pressed', !!ben.oto); this.olc();
   }
+  otoAyar(a) { if (!!ben.oto === a) return; ben.oto = a ? 1 : 0; yaz(); this.otoB.setAttribute('aria-pressed', a); bildir(a ? 'Taşların kendiliğinden dizilecek' : 'Otomatik dizme kapandı, taşlarını sen diziyorsun'); if (a) this.otoDiz(); }
+  otoDiz() { const v = this.v; if (v && v.faz !== 'bitti') { const c = cift(v.elim, v.ok); this.dizle(c <= 2 && c < coz(v.elim, v.ok).uzak, true); } }
   kapat() { removeEventListener('resize', this.boy); clearInterval(this.saat); clearTimeout(this.az); }
   olc() {
     const W = this.d.clientWidth, H = this.d.clientHeight; if (!W || !H) return; this.tw = Math.floor(Math.min((W - 150) / 15, H * .43 / 2 / 1.34)); this.th = Math.floor(this.tw * 1.34);
@@ -50,6 +52,7 @@ export class Masa {
     if (ilk) { const s = v.elim.slice().sort((a, b) => a % 52 - b % 52); s.forEach((t, i) => { this.y[i < 8 ? i : 15 + i - 8] = t; }); }
     else for (const t of v.elim) if (!this.y.includes(t)) { this.koy(t, this.hedef ?? this.bosYer()); this.yeni = t; } this.hedef = undefined; if (v.faz !== 'at') this.yeni = null;
     for (const t of v.elim) if (!this.el.has(t)) { const x = tas(t, v.ok); this.el.set(t, x); this.ist.append(x); this.tasTut(x, t); }
+    if (ben.oto && (ilk || eski.no !== v.no) && (ilk || v.olay?.k === v.ben) && !this.ist.querySelector('.tutulan')) this.otoDiz();
     this.yerles(); this.ciz(); if (!eski || eski.no !== v.no) this.olay(v, ilk);
   }
   bosYer() { for (let i = 29; i >= 0; i--) if (this.y[i] === null && (i % 15 === 0 || this.y[i - 1] !== null || i % 15 === 14)) { let j = i; while (j % 15 < 14 && this.y[j + 1] === null && j - i < 1) j++; return j; } return this.y.indexOf(null); }
@@ -60,11 +63,11 @@ export class Masa {
   }
   konum(s) { return [6 + (s % 15) * this.tw, s < 15 ? 5 : this.th + 12]; }
   yerles() { this.y.forEach((t, s) => { const x = this.el.get(t); if (!x || x.classList.contains('tutulan')) return; const [a, b] = this.konum(s); x.style.transform = `translate(${a}px,${b - (this.sec === t ? 10 : 0)}px)`; x.classList.toggle('secili', this.sec === t); x.classList.toggle('yeni', this.yeni === t); }); }
-  dizle(c) {
+  dizle(c, sessiz) {
     if (!this.v) return; const { grup, artan } = diz(this.v.elim, this.v.ok, c), y = Array(30).fill(null); let p = 0; const sig = [];
     for (const g of grup) { if (p % 15 + g.length > 15) p = (Math.floor(p / 15) + 1) * 15; if (p + g.length > 30) { sig.push(...g); continue; } g.forEach(t => { y[p++] = t; }); if (p % 15) p++; }
     const kal = sig.concat(artan); let s = p <= 15 && kal.length <= 15 ? 15 : p; for (const t of kal) { while (s < 30 && y[s] !== null) s++; if (s < 30) y[s++] = t; else y[y.indexOf(null)] = t; }
-    this.y = y; this.sec = null; cal('koy'); this.yerles();
+    this.y = y; this.sec = null; if (!sessiz) cal('koy'); this.yerles();
   }
   // ---- parmak
   ic(x, y, el, pay = 10) { const r = el.getBoundingClientRect(); return x > r.left - pay && x < r.right + pay && y > r.top - pay && y < r.bottom + pay; }
@@ -76,7 +79,7 @@ export class Masa {
     const son = p => {
       if (!bas || p.pointerId !== bas.id) return; const k = bas.k; bas = null; x.classList.remove('tutulan'); this.isaret(0, 0); if (!this.el.has(t)) return;
       if (!k) { if (p.type === 'pointerup') this.sec = this.sec === t ? null : t; } else if (p.type === 'pointerup') {
-        if (this.ic(p.clientX, p.clientY, this.bitD)) this.bit(t); else if (this.ic(p.clientX, p.clientY, this.cop[0], 18)) this.at(t); else { const s = this.yuva(p.clientX, p.clientY); if (s !== null) { this.koy(t, s); cal('koy'); } } this.sec = null; }
+        if (this.ic(p.clientX, p.clientY, this.bitD)) this.bit(t); else if (this.ic(p.clientX, p.clientY, this.cop[0], 18)) this.at(t); else { const s = this.yuva(p.clientX, p.clientY); if (s !== null) { this.koy(t, s); cal('koy'); this.otoAyar(false); } } this.sec = null; }
       this.yerles();
     }; x.addEventListener('pointerup', son); x.addEventListener('pointercancel', son);
   }

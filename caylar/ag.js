@@ -1,12 +1,12 @@
 // Oda: telefonlar PeerJS ile birbirine bağlanır, kendi sunucumuz yoktur. Oda sahibi hakemdir.
 import { Sunucu } from './sunucu.js';
-const ON = 'caylarbenden-v1-', q = new URLSearchParams(location.search), SURUM = 1;
+const ON = 'caylarbenden-v1-', q = new URLSearchParams(location.search), SURUM = 2;
 const ayar = () => q.get('ph') ? { host: q.get('ph'), port: +q.get('pp'), path: '/', secure: false, config: { iceServers: [] } } : {};
 const temiz = (s, n) => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 const hataYazi = h => ({ 'peer-unavailable': 'Bu kodda oda yok. Kodu kontrol et, oda sahibinin uygulaması açık olmalı.', network: 'İnternet bağlantısı kurulamadı.', 'server-error': 'Bağlantı hizmetine ulaşılamadı, biraz sonra yeniden dene.', 'browser-incompatible': 'Bu tarayıcı arkadaş modunu desteklemiyor.' })[h?.type] || 'Bağlantı kurulamadı.';
 
 export class OdaSahibi {
-  constructor(ben, c) { this.ben = ben; this.c = c; this.ayar = { puan: ben.puan, sev: ben.sev, sure: 30 }; this.k = [{ ad: ben.ad, av: ben.av, id: ben.id }]; this.ac(0); this.nabiz = setInterval(() => this.yokla(), 4000); }
+  constructor(ben, c) { this.ben = ben; this.c = c; this.ayar = { oyun: ben.oyun, puan: ben.puan, tur: ben.tur, sev: ben.sev, sure: 30 }; this.k = [{ ad: ben.ad, av: ben.av, id: ben.id }]; this.ac(0); this.nabiz = setInterval(() => this.yokla(), 4000); }
   ac(n) {
     this.kod = String(10000 + crypto.getRandomValues(new Uint32Array(1))[0] % 90000); const p = this.p = new Peer(ON + this.kod, ayar());
     p.on('open', () => { this.acik = true; this.c.lobi(this.durum()); });
@@ -23,7 +23,7 @@ export class OdaSahibi {
         o = this.k.find(x => x.id === id && x !== this.k[0]);
         if (o) { const eski = o.b; o.b = b; if (eski && eski !== b) eski.close(); }
         else { if (this.s) { o = null; return red('Oyun başlamış. Bitmesini bekle ya da yeni oda kurun.'); } if (!id || this.k.length > 3) { o = null; return red('Masa dolu.'); } o = { id, ad: temiz(d.ad, 14) || 'Misafir', av: Math.min(8, Math.max(0, d.av | 0)), b }; this.k.push(o); }
-        o.gor = Date.now(); if (this.s) { const k = this.k.indexOf(o); b.send({ t: 'basla', k }); this.s.dondu(k); } this.lobiYay(); return;
+        o.gor = Date.now(); if (this.s) { const k = this.k.indexOf(o); b.send({ t: 'basla', k, o: this.ayar.oyun }); this.s.dondu(k); } this.lobiYay(); return;
       }
       if (o.b !== b) return; o.gor = Date.now(); const k = this.k.indexOf(o); if (k < 0) return;
       if (d.t === 'h' && this.s) { const n = this.s.al(k, d.h); if (n) b.send({ t: 'hata', n }); }
@@ -38,9 +38,11 @@ export class OdaSahibi {
   laf(k, i) { i |= 0; const o = this.k[k]; if (i < 0 || i > 11 || Date.now() - (o.laf || 0) < 1500) return; o.laf = Date.now(); this.c.laf(k, i); for (const x of this.k.slice(1)) if (x.b?.open) x.b.send({ t: 'laf', k, i }); }
   basla(botlar) {
     const koltuk = this.k.map(({ ad, av, id }) => ({ ad, av, id, bot: 0 })); while (koltuk.length < 4) koltuk.push({ ...botlar.shift(), bot: this.ayar.sev });
-    this.k.slice(1).forEach((o, i) => { if (o.b?.open) o.b.send({ t: 'basla', k: i + 1 }); }); this.c.basla(0);
-    this.s = new Sunucu({ koltuk, puan: this.ayar.puan, sure: this.ayar.sure, hiz: +q.get('hiz') || 1, yay: (k, m) => k ? this.k[k]?.b?.open && this.k[k].b.send(m) : this.c.masa(m.v) }); this.s.basla();
+    this.k.slice(1).forEach((o, i) => { if (o.b?.open) o.b.send({ t: 'basla', k: i + 1, o: this.ayar.oyun }); }); this.c.basla(0, this.ayar.oyun);
+    this.s = new Sunucu({ koltuk, oyun: this.ayar.oyun, ayar: this.ayar, sure: this.ayar.sure, hiz: +q.get('hiz') || 1, yay: (k, m) => k ? this.k[k]?.b?.open && this.k[k].b.send(m) : this.c.masa(m.v) }); this.s.basla();
   }
+  /** Masa kapanmadan lobiye: aynı oda, başka oyun */
+  odayaDon() { this.s?.kapat(); this.s = null; this.k = this.k.filter((o, i) => !i || o.b?.open); for (const o of this.k.slice(1)) o.b.send({ t: 'don' }); this.c.don(); this.lobiYay(); }
   hamle(h) { const n = this.s?.al(0, h); if (n) this.c.uyar(n); }
   soz(i) { this.laf(0, i); }
   kapat() { this.kapali = true; clearInterval(this.nabiz); this.s?.kapat(); for (const o of this.k.slice(1)) if (o.b?.open) o.b.send({ t: 'son' }); const p = this.p; setTimeout(() => p.destroy(), 500); }
@@ -58,7 +60,7 @@ export class Misafir {
       b.on('open', () => b.send({ t: 'merhaba', s: SURUM, id: this.ben.id, ad: this.ben.ad, av: this.ben.av }));
       b.on('data', d => {
         if (!oldu && d.t !== 'red') { oldu = true; clearTimeout(this.z); this.girdi = true; this.dene = 0; this.c.baglanti(true); } this.gor = Date.now();
-        if (d.t === 'lobi') this.c.lobi(d.d); else if (d.t === 'basla') this.c.basla(d.k); else if (d.t === 'm') this.c.masa(d.v); else if (d.t === 'laf') this.c.laf(d.k, d.i); else if (d.t === 'hata') this.c.uyar(d.n);
+        if (d.t === 'lobi') this.c.lobi(d.d); else if (d.t === 'basla') this.c.basla(d.k, d.o); else if (d.t === 'don') this.c.don(); else if (d.t === 'm') this.c.masa(d.v); else if (d.t === 'laf') this.c.laf(d.k, d.i); else if (d.t === 'hata') this.c.uyar(d.n);
         else if (d.t === 'red' || d.t === 'son') { this.kapat(); this.c.hata(d.n || 'Oda sahibi masayı kapattı.'); }
       });
       b.on('close', () => dustu('Oda sahibiyle bağlantı koptu.'));
@@ -70,8 +72,8 @@ export class Misafir {
 }
 /** Tek kişilik: ağ yok, oyun telefona kaydedilir */
 export class Tek {
-  constructor(c, koltuk, puan, kayit) { this.c = c; this.s = new Sunucu({ koltuk, puan, hiz: +q.get('hiz') || 1, yay: (k, m) => c.masa(m.v), sakla: m => localStorage.setItem('cb_masa', JSON.stringify(m)) }, kayit); }
-  basla() { this.c.basla(0); this.s.basla(); }
+  constructor(c, oyun, koltuk, ayar, kayit) { this.c = c; this.oyun = oyun; this.s = new Sunucu({ koltuk, oyun, ayar, hiz: +q.get('hiz') || 1, yay: (k, m) => c.masa(m.v), sakla: m => localStorage.setItem(oyun === 'okey' ? 'cb_masa' : 'cb_masa_' + oyun, JSON.stringify(m)) }, kayit); }
+  basla() { this.c.basla(0, this.oyun); this.s.basla(); }
   hamle(h) { const n = this.s.al(0, h); if (n) this.c.uyar(n); }
   soz(i) { this.c.laf(0, i); }
   kapat() { this.s.kapat(); }
