@@ -38,7 +38,7 @@ export class IstMasa {
     const w = ms => bekle(ms * h * hiz), A = k => this.ad(k), sen = o.k === this.v.ben, f = (a, b) => sen ? a : b;
     switch (o.t) {
       case 'sira': this.sahne.dataset.k = ''; this.zarD.classList.remove('ac'); break;
-      case 'zar': { await this.zarAt(o, w); this.duyur(`${A(o.k)}: ${o.a + o.b}` + (o.a === o.b ? ', çift!' : '')); if (o.a === o.b && olur(sen ? .8 : .4)) this.konus(amca('ciftz'), 1); await w(350); break; }
+      case 'zar': { await this.zarAt(o, w); this.duyur(`${A(o.k)}: ${o.a + o.b}` + (o.a === o.b ? ', çift!' : '')); if (o.a === o.b && olur(sen ? .8 : .4)) this.konus(amca('ciftz'), 1); await w(160); break; }
       case 'git': { await this.yuru(o, w); this.parla((o.a + o.n) % 40); await w(150); break; }
       case 'trafik': this.yer[o.k] = 13; this.piyonKoy(); this.duyur(`${A(o.k)} köprü trafiğine ${f('takıldın', 'takıldı')}`); cal('kayip'); this.konus(amca('trafik')); await w(900); break;
       case 'kaldi': this.duyur(`${A(o.k)} trafikte ${f('bekliyorsun', 'bekliyor')}`); await w(700); break; case 'cikti': this.duyur(`${A(o.k)} trafikten ${f('çıktın', 'çıktı')}`); await w(500); break;

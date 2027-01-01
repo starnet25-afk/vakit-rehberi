@@ -4,7 +4,7 @@ const OYUN = {
   okey: { kur: (k, a) => O.masaKur(k, a.puan), sirada: m => m.sira, bot: O.botHamle, hamle: O.hamle, gorunum: O.gorunum, anahtar: m => m.sira + '/' + m.hamle + '/' + m.el, bekle: m => (m.olay?.t === 'dagit' ? 1800 : m.faz === 'cek' ? 700 : 900) + Math.random() * 900, pay: () => 0,
     gec: (m, k) => { if (m.faz === 'cek') O.hamle(m, k, { t: 'cek' }); O.hamle(m, k, { t: 'at', id: m.eller[k].slice().reverse().find(t => O.deger(t, m.ok)) }); },
     yeni: m => { if (m.macBitti) { m.macBitti = false; m.o.forEach(o => { o.p = m.bas; }); m.el = 0; } O.elDagit(m); return m; } },
-  ist: { kur: (k, a) => I.kur(k, { tur: a.tur }), sirada: I.sirada, bot: I.botHamle, hamle: I.hamle, gorunum: I.gorunum, anahtar: m => m.no, bekle: I.bekle, pay: I.bekle, gec: (m, k) => I.hamle(m, k, I.gecistir(m, k)),
+  ist: { kur: (k, a) => I.kur(k, { tur: a.tur }), sirada: I.sirada, bot: I.botHamle, hamle: I.hamle, gorunum: I.gorunum, anahtar: m => m.no, bekle: I.bekle, canli: I.canli, pay: () => 0, gec: (m, k) => I.hamle(m, k, I.gecistir(m, k)),
     yeni: m => { const y = I.kur(m.o.map(({ ad, av, id, bot, kopuk, dalgin }) => ({ ad, av, id, bot, kopuk, dalgin })), m.ayar); y.ilk = y.sira = (m.ilk + 1) % y.o.length; y.el = (m.el || 1) + 1; return y; } },
 };
 export class Sunucu {
@@ -15,11 +15,12 @@ export class Sunucu {
   insan(k) { const o = this.m.o[k]; return !o.bot && !o.kopuk && !o.dalgin; }
   gonder(k) { const o = this.m.o[k]; if (!o.bot && !o.kopuk) this.yay(k, { t: 'm', v: { ...this.g.gorunum(this.m, k), kalan: this.son ? Math.max(0, Math.round((this.son - Date.now()) / 1000)) : 0, dalgin: !!o.dalgin, sure: this.sure } }); }
   ilerle() {
-    if (this.bitti) return; clearTimeout(this.z); const m = this.m; this.son = 0;
+    if (this.bitti) return; clearTimeout(this.z); const m = this.m; this.son = 0; // ekranda süren canlandırma ne zaman biter: bot tam o zaman oynar, geçmişte kalanı yeniden beklemez
+    const kalan = this.g.canli ? (this.mes = Math.max(Date.now(), this.mes || 0) + this.g.canli(m) * this.hiz) - Date.now() : 0;
     if (m.faz === 'bitti') { this.z = setTimeout(() => this.yeni(), (this.sure ? 25000 : 9e5) * this.hiz); this.son = this.sure ? Date.now() + 25000 * this.hiz : 0; }
-    else if (!this.insan(this.g.sirada(m))) this.z = setTimeout(() => { const k = this.g.sirada(m); if (this.g.hamle(m, k, this.g.bot(m, k))) this.g.gec(m, k); this.ilerle(); }, this.g.bekle(m) * this.hiz);
+    else if (!this.insan(this.g.sirada(m))) this.z = setTimeout(() => { const k = this.g.sirada(m); if (this.g.hamle(m, k, this.g.bot(m, k))) this.g.gec(m, k); this.ilerle(); }, this.g.bekle(m) * this.hiz + kalan);
     else if (this.sure) {
-      const a = this.g.anahtar(m); if (this.sureNo !== a) { this.sureNo = a; this.sureSon = Date.now() + (this.sure * 1000 + this.g.pay(m)) * this.hiz; }
+      const a = this.g.anahtar(m); if (this.sureNo !== a) { this.sureNo = a; this.sureSon = Date.now() + (this.sure * 1000 + this.g.pay(m)) * this.hiz + kalan; }
       this.son = this.sureSon; this.z = setTimeout(() => this.sureDoldu(), Math.max(0, this.son - Date.now()));
     }
     for (let k = 0; k < 4; k++) this.gonder(k);

@@ -169,4 +169,8 @@ export function botHamle(m, k) {
 }
 /** Süresi dolan oyuncu için en zararsız hamle */
 export const gecistir = (m, k) => m.teklif ? { t: 'red' } : m.faz === 'al' ? { t: 'gec' } : m.faz === 'soru' ? { t: 'cevap', i: -1 } : m.faz === 'borc' ? paraBul(m, k) : m.faz === 'bitir' ? { t: 'bitir' } : { t: 'zar' };
-export const bekle = m => { let t = 700; for (const o of m.olay) if (o.s > (m.beklendi || 0)) t += o.t === 'zar' ? 2100 : o.t === 'git' ? 500 + Math.min(o.n, 24) * 190 : o.t === 'kart' ? 2600 : o.t === 'cevap' ? 1600 : o.t === 'al' ? 1500 : ['kira', 'takas', 'iflas', 'trafik'].includes(o.t) ? 900 : 150; m.beklendi = m.sayac; return m.teklif || m.faz === 'soru' ? t + 1500 : t; };
+const CANLI = { zar: 1260, kart: 2420, cevap: 1420, al: 670, kira: 870, takas: 920, trafik: 920, iflas: 1220, zam: 1220, ode: 520, ver: 370, maas: 420, dik: 320, gec: 420, kaldi: 720, cikti: 520, borc: 520, teklif: 620, red: 720, yarim: 520, bedava: 420 };
+/** Son çağrıdan beri eklenen olayların ekranda kaç ms süreceği */
+export const canli = m => { let t = 0; for (const o of m.olay) if (o.s > (m.beklendi || 0)) t += o.t === 'git' ? 230 + o.n * Math.max(95, 185 - o.n * 4) : CANLI[o.t] || 0; m.beklendi = m.sayac; return t; };
+/** Botun düşünme payı */
+export const bekle = m => m.teklif ? 1600 : m.faz === 'soru' ? 2200 : m.faz === 'al' ? 650 : 260;

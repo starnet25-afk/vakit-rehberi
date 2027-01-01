@@ -1,6 +1,6 @@
 // Oda: telefonlar PeerJS ile birbirine bağlanır, kendi sunucumuz yoktur. Oda sahibi hakemdir.
 import { Sunucu } from './sunucu.js'; import { Yarisma } from './yarisma.js'; import { ATAR, CEVAP } from './sozler.js';
-const ON = 'caylarbenden-v1-', q = new URLSearchParams(location.search), SURUM = 3; const hakem = (a, kayit) => a.oyun === 'yar' ? new Yarisma(a) : new Sunucu(a, kayit);
+const ON = 'caylarbenden-v1-', q = new URLSearchParams(location.search), SURUM = 4; const hakem = (a, kayit) => a.oyun === 'yar' ? new Yarisma(a) : new Sunucu(a, kayit);
 const ayar = () => q.get('ph') ? { host: q.get('ph'), port: +q.get('pp'), path: '/', secure: false, config: { iceServers: [] } } : {};
 const temiz = (s, n) => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 const hataYazi = h => ({ 'peer-unavailable': 'Bu kodda oda yok. Kodu kontrol et, oda sahibinin uygulaması açık olmalı.', network: 'İnternet bağlantısı kurulamadı.', 'server-error': 'Bağlantı hizmetine ulaşılamadı, biraz sonra yeniden dene.', 'browser-incompatible': 'Bu tarayıcı arkadaş modunu desteklemiyor.' })[h?.type] || 'Bağlantı kurulamadı.';
@@ -11,7 +11,7 @@ class Lafci {
   constructor(s, oyun, at) { this.s = s; this.oyun = oyun; this.at = at; this.kur(9000); }
   kur(ms) { clearTimeout(this.z); this.z = setTimeout(() => this.bak(), ms * HZ); }
   botlar() { return (this.s.m?.o || this.s.o).map((o, k) => o.bot && !o.iflas ? k : -1).filter(k => k >= 0); }
-  bak() { const f = this.s.m?.faz || this.s.faz, b = this.botlar(); if (this.oyun === 'yar' ? !['cevap', 'hcevap', 'dcevap', 'patla', 'ozet'].includes(f) : f === 'bitti') return this.kur(700); if (b.length) this.at(biri(b), biri(ATAR[this.oyun])); this.kur(this.oyun === 'yar' ? 9000 + Math.random() * 9000 : 15000 + Math.random() * 18000); }
+  bak() { const f = this.s.m?.faz || this.s.faz, b = this.botlar(); if (this.oyun === 'yar' ? !['cevap', 'hcevap', 'dcevap', 'patla', 'ozet', 'bcevap'].includes(f) : f === 'bitti') return this.kur(700); if (b.length) this.at(biri(b), biri(ATAR[this.oyun])); this.kur(this.oyun === 'yar' ? 9000 + Math.random() * 9000 : 15000 + Math.random() * 18000); }
   duydu(i) { const b = this.botlar(); if (!b.length || Math.random() > .75) return; clearTimeout(this.c); this.c = setTimeout(() => this.at(biri(b), biri(CEVAP[i])), (1700 + Math.random() * 900) * HZ); }
   kapat() { clearTimeout(this.z); clearTimeout(this.c); }
 }
