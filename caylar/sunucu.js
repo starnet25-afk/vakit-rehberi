@@ -1,6 +1,7 @@
 // Masayı yöneten taraf: tek kişilikte bu telefon, arkadaş modunda oda sahibinin telefonu.
-import * as O from './okey.js'; import * as I from './istanbul.js'; import * as S from './satranc.js'; import * as L from './bilardo.js';
+import * as O from './okey.js'; import * as I from './istanbul.js'; import * as S from './satranc.js'; import * as L from './bilardo.js'; import * as Y from './yuzbir.js';
 const OYUN = {
+  yuz: { kur: (k, a) => Y.masaKur(k, a), sirada: m => m.sira, bot: Y.botHamle, hamle: Y.hamle, gorunum: Y.gorunum, anahtar: m => m.sira + '/' + m.hamle + '/' + m.el, bekle: m => (m.olay?.t === 'dagit' ? 1900 : m.olay?.t === 'ac' ? 1300 : m.olay?.t === 'isle' ? 620 : m.faz === 'cek' ? 650 : 850) + Math.random() * 500, pay: () => 20000, gec: Y.gecistir, yeni: Y.yeniEl },
   bil: { kur: (k, a) => L.masaKur(k, a), sirada: L.sirada, bot: L.botHamle, hamle: L.hamle, gorunum: L.gorunum, anahtar: m => m.sayac, canli: L.canli, bekle: () => 500 + Math.random() * 700, pay: () => 15000, gec: (m, k) => L.hamle(m, k, L.gecistir()), yeni: m => m.sonuc ? L.yeniEl(m) : m },
   sat: { suresiz: true, kur: (k, a) => S.masaKur(k, { dk: a.dk }), sirada: S.sirada, bot: S.botHamle, hamle: S.hamle, gorunum: S.gorunum, anahtar: m => m.sayac, bekle: m => m.yazi.length < 2 ? 900 : 750 + Math.random() * 900, pay: () => 0, gec: (m, k) => S.hamle(m, k, S.botHamle(m, k)), yeni: m => S.yeniEl(m) || m },
   okey: { kur: (k, a) => O.masaKur(k, a.puan), sirada: m => m.sira, bot: O.botHamle, hamle: O.hamle, gorunum: O.gorunum, anahtar: m => m.sira + '/' + m.hamle + '/' + m.el, bekle: m => (m.olay?.t === 'dagit' ? 1800 : m.faz === 'cek' ? 700 : 900) + Math.random() * 900, pay: () => 0,

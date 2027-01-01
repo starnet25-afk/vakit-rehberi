@@ -1,0 +1,52 @@
+// 101 ekranı: okey masasının üstüne kurulur; ortada açılan perler, ıstakanın üstünde Aç / İşle düğmeleri.
+import { e, $, ben, yaz, yuz, cal, bildir, pencere, kapat, unvan } from './ortak.js'; import { Masa, tas } from './masa.js'; import { deger } from './okey.js';
+import { enIyi, ciftler, perYap, perPuan, isler, sayisi, ESIK } from './yuzbir.js'; import { amca, olur } from './konus.js';
+export class YuzMasa extends Masa {
+  get N() { return 16; }
+  constructor(kok, s) { super(kok, s); this.d.classList.add('m101'); this.perD = e('div.perler', { role: 'group', 'aria-label': 'Açılan perler' }); this.hmk = e('div.hmk'); this.d.append(this.perD, this.hmk); this.boy2 = new ResizeObserver(() => this.sigdir()); this.boy2.observe(this.perD); }
+  kapat() { this.boy2?.disconnect(); super.kapat(); }
+  /** Istakada yan yana duran gruplardan tutan perler */
+  dizili() { const v = this.v, l = []; let g = []; const kap = () => { if (g.length) l.push(g); g = []; }; this.y.forEach((t, i) => { if (i % this.N === 0) kap(); if (t === null) kap(); else g.push(t); }); kap(); return l; }
+  hazir() {
+    const v = this.v, l = this.dizili(), ok = v.ok; if (v.ac[v.ben] !== 'cift') { const g = l.flatMap(x => perYap(x, ok) ? [x] : enIyi(x, ok).g), p = g.reduce((a, x) => a + perPuan(perYap(x, ok), ok), 0); if (g.length && (v.ac[v.ben] || p >= ESIK)) return { g, p }; if (v.ac[v.ben]) return null; const c = ciftler(v.elim, ok).g; if (c.length >= 5) return { g: c, cift: 1 }; return { p, g: null }; }
+    const c = ciftler(v.elim, ok).g; return c.length ? { g: c, cift: 1 } : null;
+  }
+  otoDiz() { const v = this.v; if (!v || v.faz === 'bitti') return; const b = enIyi(v.elim, v.ok), c = ciftler(v.elim, v.ok); this.dizle(v.ac[v.ben] === 'cift' || !v.ac[v.ben] && b.puan < ESIK && c.g.length >= 5, true); }
+  dizle(c, sessiz) {
+    if (!this.v) return; const ok = this.v.ok, N = this.N, b = c ? ciftler(this.v.elim, ok) : enIyi(this.v.elim, ok), y = Array(2 * N).fill(null); let p = 0; const sig = [], si = t => { const d = deger(t, ok); return d ? d.c * 13 + d.n : 99; };
+    const gr = b.g.map(g => perYap(g, ok, c)?.t || g).sort((a, z) => z.length - a.length); for (const g of gr) { let yer = -1; for (let s = 0; s < 2 * N && yer < 0; s++) if (s % N + g.length <= N && g.every((_, i) => y[s + i] === null) && (s % N === 0 || y[s - 1] === null) && (s % N + g.length === N || y[s + g.length] === null)) yer = s; if (yer < 0) sig.push(...g); else g.forEach((t, i) => { y[yer + i] = t; }); }
+    const kal = [...sig, ...b.kal].sort((a, z) => si(a) - si(z)); let s = 2 * N - 1; for (const t of kal.slice().reverse()) { while (s >= 0 && (y[s] !== null || s % N && y[s - 1] !== null && !kal.includes(y[s - 1]))) s--; if (s >= 0) y[s--] = t; else y[y.indexOf(null)] = t; }
+    this.y = y; this.sec = null; if (!sessiz) cal('koy'); this.yerles(); this.hmkCiz();
+  }
+  yerles() { super.yerles(); if (this.hmk && this.v) { this.hmkCiz(); this.parlat(); } }
+  parlat() { const v = this.v, t = this.sec, a = this.sira() && v.faz === 'at' && v.ac[v.ben] && t !== null && t !== undefined; [...this.perD.children].forEach((d, i) => d.classList.toggle('acik', !!(a && v.per[i] && isler(v.per[i], t, v.ok)))); }
+  at(t) {
+    const v = this.v; if (!this.sira() || v.faz !== 'at') return super.at(t); const [x, y, sur] = this.birak || []; this.birak = null; const acan = v.ac[v.ben], uygun = v.per.map((p, i) => isler(p, t, v.ok) ? i : -1).filter(i => i >= 0);
+    if (sur) { const i = [...this.perD.children].findIndex(d => this.ic(x, y, d, 4)); if (i >= 0) { if (!acan) return bildir('Taş işlemek için önce elini açman gerek'); return uygun.includes(i) ? this.isle(t, i) : bildir('Bu taş buraya işlemiyor'); } } else if (acan && uygun.length && v.elim.length > 1) return this.isle(t, uygun[0]);
+    const son = v.elim.length === 1, n = son ? '' : !deger(t, v.ok) ? 'Okey atıyorsun' : uygun.length ? 'Bu taş yerdeki bir pere işliyor' : ''; if (!n) return super.at(t); const p = pencere(n, e('p', acan && uygun.length ? 'Atarsan 101 ceza yazılır. İstersen pere işleyebilirsin.' : 'Atarsan 101 ceza yazılır. Başka bir taş atmak daha iyi.'), e('div.ikili', e('button', { onclick: () => { kapat(); super.at(t); } }, 'Yine de at'), e('button.ana', { onclick: () => { kapat(); if (acan && uygun.length) this.isle(t, uygun[0]); } }, acan && uygun.length ? 'İşle' : 'Vazgeç'))); p.classList.add('yatayP');
+  }
+  isle(t, p) { this.sec = null; this.g.hamle({ t: 'isle', id: t, p }); }
+  hepsiniIsle() { const v = this.v, e1 = v.elim; if (e1.length < 2) return; for (const t of e1.slice().sort((a, b) => sayisi(b, v.ok) - sayisi(a, v.ok))) { if (!deger(t, v.ok) && e1.length > 2) continue; const i = v.per.findIndex(p => isler(p, t, v.ok)); if (i >= 0) { this.isleA = true; return this.isle(t, i); } } this.isleA = false; }
+  hmkCiz() {
+    const v = this.v, h = this.hmk; if (!h) return; if (!this.sira() || v.faz !== 'at') { const b = v.faz === 'cek' && this.sira() || v.faz === 'bitti' || v.ac[v.ben] ? null : this.hazir(); h.replaceChildren(...(b && !b.g ? [e('span', `Dizili ${b.p} / 101`)] : [])); return; }
+    const a = this.hazir(), ac = v.ac[v.ben], sig = a?.g ? a.g.filter(x => x.length) : null, l = []; if (sig) { while (sig.flat().length >= v.elim.length) sig.pop(); } const yet = sig?.length && (ac || (a.cift ? sig.length >= 5 : sig.reduce((q, x) => q + perPuan(perYap(x, v.ok), v.ok), 0) >= ESIK));
+    if (v.iade) l.push(e('button', { onclick: () => this.g.hamle({ t: 'iade' }) }, 'Taşı geri bırak')); if (yet) l.push(e('button.ana', { onclick: () => this.g.hamle({ t: 'ac', g: sig }) }, a.cift ? (ac ? `${sig.length} çift aç` : `Çiftten aç (${sig.length})`) : ac ? 'Yeni per aç' : `Elini aç · ${a.p}`)); else if (!ac) l.push(e('span', `Dizili ${a?.p || 0} / 101`)); if (ac && v.elim.length > 1 && v.elim.some(t => deger(t, v.ok) && v.per.some(p => isler(p, t, v.ok)))) l.push(e('button', { onclick: () => this.hepsiniIsle() }, 'İşleyenleri koy')); h.replaceChildren(...l);
+  }
+  ciz() {
+    super.ciz(); const v = this.v; if (!this.perD) return; v.o.forEach((o, k) => { const s = $('.kim span', this.koltuk[this.bana(k)]); s.textContent = `${o.p} ceza\n${v.sayi[k]} taş`; this.koltuk[this.bana(k)].classList.toggle('acti', !!v.ac[k]); }); this.yerD.querySelector('em').textContent = v.yer; if (this.sira() && v.faz === 'at') this.ipucu.textContent = v.iade ? 'Yandan aldığın taşı açarak ya da işleyerek kullan' : v.ac[v.ben] ? 'Taşını perin üstüne sürükle ya da bir taş at' : 'Bir taş at';
+    const an = v.el + JSON.stringify(v.per.map(p => p.t)); if (this.perAn !== an) { this.perAn = an; this.perD.replaceChildren(...v.per.map((p, i) => { const s = v.olay?.p === i && v.olay.t === 'isle' ? v.olay.tas : null; return e('div.per', { title: v.o[p.k].ad, stil: `--k:${['#ffd76a', '#7fd0ff', '#ff9f8a', '#b9f08a'][this.bana(p.k)]}`, onclick: () => { if (this.sec !== null && this.sec !== undefined) { const t = this.sec; if (!v.ac[v.ben]) return bildir('Önce elini açman gerek'); isler(p, t, v.ok) ? this.isle(t, i) : bildir('Bu taş buraya işlemiyor'); } } }, p.t.map(t => { const x = tas(t, v.ok); if (t === s) x.classList.add('yeni'); return x; })); })); this.sigdir(); } this.hmkCiz(); this.parlat();
+  }
+  sigdir() { const d = this.perD; if (!d.clientHeight) return; let w = Math.min(44, this.tw || 30); for (; w > 13; w--) { d.style.setProperty('--tw', w + 'px'); d.style.setProperty('--th', Math.round(w * 1.34) + 'px'); if (d.scrollHeight <= d.clientHeight + 1 && d.scrollWidth <= d.clientWidth + 1) break; } }
+  olay(v, ilk) {
+    const o = v.olay || {}, ad = v.o[o.k]?.ad, ben_ = o.k === v.ben; if (ilk) { cal('dagit'); this.konus(amca('y_dagit')); this.isleA = false; }
+    else if (o.t === 'ac') { cal('kazan'); if (o.ilk) { bildir(`${ben_ ? 'Elini açtın' : ad + ' elini açtı'}: ${o.cift ? o.n + ' çift' : o.pu}`); this.konus(amca(o.cift ? 'y_cift' : 'y_ac')); } } else if (o.t === 'isle') { cal('koy'); if (o.okey) bildir(`${ben_ ? 'Yerdeki okeyi aldın' : ad + ' yerdeki okeyi aldı'}`); if (olur(.25)) this.konus(amca('y_isle'), 1); if (ben_ && this.isleA && v.faz === 'at') setTimeout(() => this.v === v && this.hepsiniIsle(), 260); } else if (o.t === 'at') { cal('at'); if (o.cz) { bildir(`${ben_ ? 'Sana' : ad + ':'} 101 ceza (${o.cz === 'okey' ? 'okey attı' : 'işleyen taş attı'})`.replace('Sana 101 ceza (okey attı)', 'Okey attın, 101 ceza').replace('Sana 101 ceza (işleyen taş attı)', 'İşleyen taş attın, 101 ceza')); this.konus(amca('y_ceza')); } else if (v.yer === 8) this.konus(amca('az')); } else if (o.t === 'cek' && !ben_) { cal('cek'); if (o.sol && olur(.3)) this.konus(amca('sol'), 1); }
+    if (v.faz === 'bitti') { this.sayimYap(v); setTimeout(() => this.v === v && this.sonuc(v), 900); } else if (this.sira() && v.faz === 'cek') cal('sira');
+  }
+  sayimYap(v) { const s = v.son.k === v.ben, once = unvan(ben.xp).ad, p = v.o.map(o => o.p); ben.yuzEl = (ben.yuzEl || 0) + 1; ben.xp += s ? 15 : v.ac[v.ben] ? 5 : 2; if (v.macBitti) { if (p[v.ben] === Math.min(...p)) { ben.yuzG = (ben.yuzG || 0) + 1; ben.xp += 40; } if (p[v.ben] === Math.max(...p)) ben.cay++; } yaz(); const u = unvan(ben.xp).ad; if (u !== once) setTimeout(() => bildir('Yeni unvanın: ' + u), 2000); }
+  sonuc(v) {
+    const s = v.son, kim = s.k >= 0 ? v.o[s.k] : null, ben_ = s.k === v.ben, sir = v.o.map((o, k) => ({ ...o, k })).sort((a, b) => a.p - b.p), cok = Math.max(...v.o.map(o => o.p)); cal(ben_ ? 'kazan' : kim ? 'kayip' : 'cay'); this.konus(amca(v.macBitti ? 'y_son' : !v.ac[v.ben] ? 'y_elde' : 'y_bitti')); $('.sonuc', this.katman)?.remove();
+    const dg = e('button.ana', { onclick: () => { dg.disabled = true; dg.textContent = 'Diğerleri bekleniyor'; this.g.hamle({ t: 'devam' }); } }, v.macBitti ? 'Yeni maç' : 'Sonraki el');
+    this.katman.append(e('div.sonuc', e('div.sonucic', e('h2', v.macBitti ? sir[0].ad + ' maçı kazandı' : kim ? (ben_ ? 'Eli sen bitirdin' : kim.ad + ' eli bitirdi') : 'Taş bitti, kalanlar sayıldı'), e('p', `${v.el}. el / ${v.elSay}. En az ceza yazan kazanır.` + (s.kat > 1 ? ` ${[s.okey ? 'Okey atarak' : '', s.elden ? 'elden' : ''].filter(Boolean).join(' ve ')} bitti, yazılanlar ${s.kat} katı.` : '')),
+      e('ol', sir.map(o => e('li' + (o.k === v.ben ? '.ben' : ''), yuz(o.av, 30), e('b', o.ad), v.macBitti && o.p === cok ? e('em', 'Çaylar ondan') : e('small', (s.y[o.k] > 0 ? '+' : '') + s.y[o.k] + (o.k === s.k ? ' bitti' : v.ac[o.k] ? '' : ' açamadı')), e('span', String(o.p))))), e('div.dugmeler', e('button', { onclick: () => this.g.cik() }, 'Masadan kalk'), dg))));
+  }
+}
