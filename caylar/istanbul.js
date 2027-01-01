@@ -77,7 +77,8 @@ function ode(m, k, n, kime = -1) {
 function iflas(m, k, kime) {
   const o = m.o[k]; for (const y of MULK) if (m.sah[y] === k) { if (m.kat[y]) o.para += m.kat[y] * GRUP[YER[y].g][1] / 2; m.kat[y] = 0; m.sah[y] = kime; if (kime < 0) m.ipo[y] = 0; }
   if (kime >= 0) { m.o[kime].para += o.para; m.o[kime].cik += o.cik; } o.para = 0; o.iflas = ++m.iflasSira || (m.iflasSira = 1); m.borc = null; m.cift = 0; ol(m, { t: 'iflas', k, kime });
-  if (m.o.filter(x => !x.iflas).length < 2) son(m); else m.faz = 'bitir';
+  const insan = m.o.filter(x => !x.bot); if (m.o.filter(x => !x.iflas).length < 2 || insan.length && insan.every(x => x.iflas)) son(m); // bütün insanlar battıysa botların oyunu izletilmez
+  else m.faz = 'bitir';
 }
 function son(m) { m.faz = 'bitti'; m.teklif = null; m.soru = null; m.sirala = m.o.map((o, k) => ({ k, s: servet(m, k), i: o.iflas || 99 })).sort((a, b) => b.i - a.i || b.s - a.s).map(({ k, s }) => ({ k, s })); ol(m, { t: 'son', k: m.sirala[0].k }); }
 function trafige(m, k) { m.o[k].y = 13; m.o[k].kal = 0; m.cift = 0; ol(m, { t: 'trafik', k }); }

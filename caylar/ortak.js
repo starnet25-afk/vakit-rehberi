@@ -9,8 +9,9 @@ export function e(t, o, ...c) {
 }
 export const A = window.Android;
 const oku = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch { return d; } };
-export const ben = oku('cb_ben', { id: '', ad: '', av: 1 + Math.floor(Math.random() * 8), xp: 0, el: 0, galip: 0, mac: 0, macGalip: 0, cay: 0, ses: 1, amca: 1, sev: 2, puan: 20, tur: 15, oyun: 'yar', oto: 1, mod: 'buyuk' });
+export const ben = oku('cb_ben', { id: '', ad: '', av: 1 + Math.floor(Math.random() * 8), xp: 0, el: 0, galip: 0, mac: 0, macGalip: 0, cay: 0, ses: 1, amca: 1, sev: 2, puan: 20, tur: 0, oyun: 'yar', oto: 1, mod: 'buyuk' });
 if (!ben.id) ben.id = Array.from(crypto.getRandomValues(new Uint8Array(9)), b => b.toString(36)).join('');
+if (!ben.klasik) { ben.klasik = 1; ben.tur = 0; try { const m = JSON.parse(localStorage.getItem('cb_masa_ist')); if (m?.turSon) { m.turSon = m.ayar.tur = 0; localStorage.setItem('cb_masa_ist', JSON.stringify(m)); } } catch { } } // 2.0: varsayılan oyun iflasa kadar
 export const yaz = () => localStorage.setItem('cb_ben', JSON.stringify(ben)); yaz();
 const UNVAN = [[0, 'Çırak'], [60, 'Kalfa'], [180, 'Usta'], [400, 'Masa Kurdu'], [800, 'Istaka Beyi'], [1500, 'Mahallenin Âlimi'], [3000, 'Kahvenin Ağası']];
 export function unvan(xp) { let i = 0; while (UNVAN[i + 1] && xp >= UNVAN[i + 1][0]) i++; const s = UNVAN[i + 1]; return { ad: UNVAN[i][1], yuzde: s ? Math.round(100 * (xp - UNVAN[i][0]) / (s[0] - UNVAN[i][0])) : 100, kalan: s ? s[0] - xp : 0, sonraki: s?.[1] }; }
