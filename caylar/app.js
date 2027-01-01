@@ -6,13 +6,19 @@ const botlar = () => { const b = BOT.filter(x => x[1] !== ben.av).sort(() => Mat
 const yon = y => { A?.yon?.(y); document.body.classList.toggle('yatay', y === 'yatay'); };
 const SEV = ['', 'Acemi', 'Normal', 'Usta'];
 
+const var_ = k => localStorage.getItem(k);
 function menu() {
-  ag?.kapat(); ag = null; masa?.kapat(); masa = null; yer = 'menu'; yon('dikey'); const u = unvan(ben.xp);
-  kok.replaceChildren(e('div.menu', e('button.profil', { onclick: profil }, yuz(ben.av, 48), e('span', e('b', ben.ad || 'Adını yaz'), e('small', u.ad + (u.sonraki ? ' · ' + u.sonraki + ' için ' + u.kalan + ' puan' : ''))), e('i', e('u', { stil: `width:${u.yuzde}%` }))), e('button.ayar', { onclick: ayarlar }, 'Ayarlar'),
-    e('div.masalar', e('h1', 'Çaylar Benden'), e('button.yarK', { onclick: yaris }, e('b', 'Bilgi yarışması'), e('small', 'Dört yarışmacı, beş tur, bir final'), e('img', { src: 'img/amca_sun.webp', alt: '' })), e('div.ikiM', e('button.masaK', { onclick: okey }, e('span.minitas', ['r0', 'r2', 'r3'].map((r, i) => e('div.tas.' + r, e('b', String(7 + i)), e('i')))), e('span', e('b', 'Okey'), e('small', localStorage.getItem('cb_masa') ? 'Yarım kalan masan duruyor' : 'Taşını diz, çayını iç'))),
-      e('button.masaK.istK', { onclick: istanbul }, e('span.ikon'), e('span', e('b', 'İstanbul'), e('small', localStorage.getItem('cb_masa_ist') ? 'Yarım kalan oyunun duruyor' : 'Semt al, kira topla, yalı dik')))),
-      e('div.yakin', e('h3', 'Sıradaki masalar'), e('div', ['Satranç', '101'].map(x => e('span', x)))), e('p.imza', 'Designed ByNoKTa', e('small', A ? 'Sürüm ' + A.appVersion() : 'Web sürümü')))));
-  if (bekGun) bekGun();
+  ag?.kapat(); ag = null; masa?.kapat(); masa = null; yer = 'menu'; yon('dikey'); const u = unvan(ben.xp), g = ben.gun?.g === bugun(), yl = (ben.kar || []).reduce((a, b) => a + (b || 0), 0), balon = e('p.mbalon', { role: 'status' }), laf = ses => { const m = amca('hos'); balon.textContent = m; balon.classList.remove('gel'); void balon.offsetWidth; balon.classList.add('gel'); if (ses) soyle(m); };
+  const kart = (c, ad, alt, f, yeni) => e('button.mk' + c, { onclick: f }, e('span.mkr'), yeni ? e('em', yeni) : null, e('span.mky', e('b', ad), e('small', alt)));
+  kok.replaceChildren(e('div.menu', e('div.mtoz', Array.from({ length: 16 }, (_, i) => e('i', { stil: `left:${(i * 61) % 100}%;animation-delay:${-i * 1.7}s;animation-duration:${14 + i % 5 * 3}s;--b:${2 + i % 3}px` }))),
+    e('header.must', e('button.profil', { onclick: profil }, yuz(ben.av, 48), e('span', e('b', ben.ad || 'Adını yaz'), e('small', u.ad + (u.sonraki ? ' · ' + u.sonraki + ' için ' + u.kalan + ' puan' : ''))), e('i', e('u', { stil: `width:${u.yuzde}%` }))), e('div.msag', e('button', { onclick: () => koda() }, 'Koda gir'), e('button.ayar', { onclick: ayarlar }, 'Ayarlar'))),
+    e('button.mamca', { 'aria-label': 'Kahveci amca: dokun, laf atsın', onclick: () => laf(true) }), balon,
+    e('div.mlogo', e('h1', e('span', 'Çaylar'), ' ', e('span', 'Benden')), e('p', 'Bil, diz, kur, kazan. Kaybeden ısmarlar.')),
+    e('nav.mkart', kart('.yarK', 'Bilgi yarışması', 'Dört yarışmacı, beş tur, bir final', yaris),
+      kart('.masaK.okK', 'Okey', var_('cb_masa') ? 'Yarım kalan masan duruyor' : 'Taşını diz, çayını iç', okey, var_('cb_masa') && 'Devam'), kart('.masaK.istK', 'İstanbul', var_('cb_masa_ist') ? 'Yarım kalan oyunun duruyor' : 'Semt al, yalı dik', istanbul, var_('cb_masa_ist') && 'Devam'),
+      ...[['.bitK', 'Bitki düellosu'], ['.satK', 'Satranç'], ['.bilK', 'Bilardo'], ['.yuzK', '101']].map(([c, a]) => kart('.yakinda' + c, a, 'Hazırlanıyor', () => bildir(a + ' hazırlanıyor, yakında burada'), 'Yakında'))),
+    e('footer.malt', e('button', { onclick: () => { if (!ben.ad) return profil(menu); g ? gunSonuc() : yarTek({ mod: 'gun', gun: bugun() }); } }, e('b', 'Günün yarışması'), e('small', g ? `Bugün ${ben.gun.p} puan` : 'Herkese aynı 10 soru')), e('button', { onclick: () => ben.ad ? kariyer() : profil(kariyer) }, e('b', 'Kariyer'), e('small', yl ? yl + ' yıldız' : BOLUM.length + ' bölüm')), e('p.imza', 'Designed ByNoKTa', e('small', A ? 'Sürüm ' + A.appVersion() : 'Web sürümü')))));
+  laf(false); if (bekGun) bekGun();
 }
 const secim = (ad, l, d, f) => { const k = e('div.secim', e('span', ad), e('div', l.map(([v, y]) => e('button' + (v === d ? '.sec' : ''), { onclick: x => { for (const b of k.querySelectorAll('button')) b.classList.remove('sec'); x.currentTarget.classList.add('sec'); f(v); } }, y)))); return k; };
 function okey() {
@@ -89,4 +95,4 @@ window.gunApk = ad => gun(() => { pencere('Yeni sürüm hazır', e('p', `Çaylar
 window.gunYok = () => { if (elle) bildir('En yeni sürümü kullanıyorsun'); elle = false; }; window.gunHata = () => { if (elle) bildir('Güncelleme sayfasına ulaşılamadı'); elle = false; };
 window.apkIzin = () => bildir('Açılan ekranda izin ver, sonra geri dön'); window.apkKuruluyor = () => bildir('Kuruluyor…'); window.apkHata = n => { pencere('Kurulamadı', e('p', n === 'izin' ? 'Telefon bu uygulamanın güncelleme kurmasına izin vermedi.' : 'Telefon kurulumu tamamlamadı.'), e('button.ana', { onclick: () => A.apkIndir() }, 'Tarayıcıdan indir')); };
 window.geriTus = () => { if (kapat()) return true; if (yer === 'masa') { kalk(); return true; } if (yer === 'lobi' || yer === 'yar') { menu(); return true; } if (yer === 'kariyer') { yaris(); return true; } return false; };
-menu(); addEventListener('click', () => { if (yer === 'menu') soyle(amca('hos')); }, { once: true }); A?.ready(); const gk = new URLSearchParams(location.search).get('k'); if (/^\d{5}$/.test(gk || '')) koda(gk); else if (!ben.ad) profil();
+menu(); addEventListener('click', x => { const b = $('.mbalon'); if (yer === 'menu' && b && !x.target.closest?.('.mamca')) soyle(b.textContent); }, { once: true }); A?.ready(); const gk = new URLSearchParams(location.search).get('k'); if (/^\d{5}$/.test(gk || '')) koda(gk); else if (!ben.ad) profil();
