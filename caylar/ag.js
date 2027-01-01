@@ -1,12 +1,12 @@
 // Oda: telefonlar PeerJS ile birbirine bağlanır, kendi sunucumuz yoktur. Oda sahibi hakemdir.
-import { Sunucu } from './sunucu.js';
-const ON = 'caylarbenden-v1-', q = new URLSearchParams(location.search), SURUM = 2;
+import { Sunucu } from './sunucu.js'; import { Yarisma } from './yarisma.js';
+const ON = 'caylarbenden-v1-', q = new URLSearchParams(location.search), SURUM = 3; const hakem = (a, kayit) => a.oyun === 'yar' ? new Yarisma(a) : new Sunucu(a, kayit);
 const ayar = () => q.get('ph') ? { host: q.get('ph'), port: +q.get('pp'), path: '/', secure: false, config: { iceServers: [] } } : {};
 const temiz = (s, n) => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 const hataYazi = h => ({ 'peer-unavailable': 'Bu kodda oda yok. Kodu kontrol et, oda sahibinin uygulaması açık olmalı.', network: 'İnternet bağlantısı kurulamadı.', 'server-error': 'Bağlantı hizmetine ulaşılamadı, biraz sonra yeniden dene.', 'browser-incompatible': 'Bu tarayıcı arkadaş modunu desteklemiyor.' })[h?.type] || 'Bağlantı kurulamadı.';
 
 export class OdaSahibi {
-  constructor(ben, c) { this.ben = ben; this.c = c; this.ayar = { oyun: ben.oyun, puan: ben.puan, tur: ben.tur, sev: ben.sev, sure: 30 }; this.k = [{ ad: ben.ad, av: ben.av, id: ben.id }]; this.ac(0); this.nabiz = setInterval(() => this.yokla(), 4000); }
+  constructor(ben, c) { this.ben = ben; this.c = c; this.ayar = { oyun: ben.oyun, puan: ben.puan, tur: ben.tur, mod: ben.mod, sev: ben.sev, sure: 30 }; this.k = [{ ad: ben.ad, av: ben.av, id: ben.id }]; this.ac(0); this.nabiz = setInterval(() => this.yokla(), 4000); }
   ac(n) {
     this.kod = String(10000 + crypto.getRandomValues(new Uint32Array(1))[0] % 90000); const p = this.p = new Peer(ON + this.kod, ayar());
     p.on('open', () => { this.acik = true; this.c.lobi(this.durum()); });
@@ -39,7 +39,7 @@ export class OdaSahibi {
   basla(botlar) {
     const koltuk = this.k.map(({ ad, av, id }) => ({ ad, av, id, bot: 0 })); while (koltuk.length < 4) koltuk.push({ ...botlar.shift(), bot: this.ayar.sev });
     this.k.slice(1).forEach((o, i) => { if (o.b?.open) o.b.send({ t: 'basla', k: i + 1, o: this.ayar.oyun }); }); this.c.basla(0, this.ayar.oyun);
-    this.s = new Sunucu({ koltuk, oyun: this.ayar.oyun, ayar: this.ayar, sure: this.ayar.sure, hiz: +q.get('hiz') || 1, yay: (k, m) => k ? this.k[k]?.b?.open && this.k[k].b.send(m) : this.c.masa(m.v) }); this.s.basla();
+    this.s = hakem({ koltuk, oyun: this.ayar.oyun, ayar: this.ayar, sure: this.ayar.sure, hiz: +q.get('hiz') || 1, yay: (k, m) => k ? this.k[k]?.b?.open && this.k[k].b.send(m) : this.c.masa(m.v) }); this.s.basla();
   }
   /** Masa kapanmadan lobiye: aynı oda, başka oyun */
   odayaDon() { this.s?.kapat(); this.s = null; this.k = this.k.filter((o, i) => !i || o.b?.open); for (const o of this.k.slice(1)) o.b.send({ t: 'don' }); this.c.don(); this.lobiYay(); }
@@ -72,7 +72,7 @@ export class Misafir {
 }
 /** Tek kişilik: ağ yok, oyun telefona kaydedilir */
 export class Tek {
-  constructor(c, oyun, koltuk, ayar, kayit) { this.c = c; this.oyun = oyun; this.s = new Sunucu({ koltuk, oyun, ayar, hiz: +q.get('hiz') || 1, yay: (k, m) => c.masa(m.v), sakla: m => localStorage.setItem(oyun === 'okey' ? 'cb_masa' : 'cb_masa_' + oyun, JSON.stringify(m)) }, kayit); }
+  constructor(c, oyun, koltuk, ayar, kayit) { this.c = c; this.oyun = oyun; this.s = hakem({ koltuk, oyun, ayar, hiz: +q.get('hiz') || 1, yay: (k, m) => c.masa(m.v), sakla: m => localStorage.setItem(oyun === 'okey' ? 'cb_masa' : 'cb_masa_' + oyun, JSON.stringify(m)) }, kayit); }
   basla() { this.c.basla(0, this.oyun); this.s.basla(); }
   hamle(h) { const n = this.s.al(0, h); if (n) this.c.uyar(n); }
   soz(i) { this.c.laf(0, i); }
