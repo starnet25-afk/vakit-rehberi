@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><script>try{window.Android=undefined}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>İkiz Blok</title>
+<meta name="claude:search" content="İkiz Blok, sayı birleştirme bulmaca oyunu. Oyuncu alttaki sayılı bloğu beş sütundan birine fırlatır; aynı sayılar birleşip ikiye katlanır, zincirler kombo yapar. Koyu mavi-yeşil zemin üzerinde renkli bloklar, çekiç, yer değiştir ve geri al güçlendiricileri var. 2048 tarzı blok atma ve birleştirme oyunu.">
+<link href="fonts.css" rel="stylesheet">
+<style>
+:root{--bg:#10262b;--bg2:#163238;--panel:#0b1c20;--ink:#f3f7f2;--mut:#9fb8b5;--acc:#ff7a59;--gold:#ffc94d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#1d4148 0%,var(--bg) 55%,#0a181b 100%);color:var(--ink);font:600 16px/1.3 Fredoka,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;align-items:center;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))}
+#top{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.pill{display:flex;align-items:center;gap:6px;background:var(--panel);border-radius:14px;padding:6px 12px;font-size:15px;width:max-content}
+.pill svg{width:18px;height:18px;flex:none}
+#coinsP{justify-self:start}#bestP{justify-self:end}
+#score{font-size:clamp(22px,8vw,34px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;text-align:center;letter-spacing:.5px}
+#goal{font-size:13px;color:var(--mut);margin:4px 0 8px;text-align:center;min-height:17px}
+#boardWrap{position:relative;flex:1;width:100%;display:flex;align-items:center;justify-content:center}
+canvas{display:block;touch-action:none;border-radius:18px}
+#dock{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:10px}
+#curBox{display:flex;align-items:flex-end;gap:10px;justify-self:center}
+#cur{width:76px;height:76px;border-radius:16px;border:3px solid rgba(255,255,255,.85);display:grid;place-items:center;padding:6px}
+#cur div,#nxt{border-radius:12px;display:grid;place-items:center;width:100%;height:100%;color:#fff;font-size:24px;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+#nxtW{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mut)}
+#nxt{width:40px;height:40px;font-size:14px;border-radius:9px}
+.ib{width:52px;height:52px;border-radius:14px;border:0;background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer;font:inherit}
+.ib svg{width:26px;height:26px}
+#pauseB{justify-self:end}
+#tools{display:flex;gap:10px;margin-top:10px;background:var(--panel);padding:8px 10px;border-radius:18px}
+.tool{position:relative;width:64px;height:56px;border-radius:14px;border:0;background:#17343a;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font:600 12px Fredoka,sans-serif}
+.tool svg{width:26px;height:26px}
+.tool .c{display:flex;align-items:center;gap:2px;color:var(--gold);font-size:12px}
+.tool .c svg{width:11px;height:11px}
+.tool.on{background:var(--acc);color:#fff}
+.tool.on .c{color:#fff}
+.tool:disabled{opacity:.4}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#hint{position:absolute;left:0;right:0;top:-2px;text-align:center;font-size:14px;color:var(--gold);pointer-events:none}
+.ov{position:fixed;inset:0;background:rgba(4,12,14,.78);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+.ov.show{display:flex}
+.card{background:var(--bg2);border-radius:22px;padding:22px 20px;width:min(340px,100%);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.card h2{margin:0 0 8px;font-size:30px;line-height:1.05}
+.card p{margin:6px 0;color:var(--mut);font-weight:500;font-size:15px}
+.big{display:block;width:100%;margin-top:10px;padding:13px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:700 18px Fredoka,sans-serif;cursor:pointer}
+.big.alt{background:#24474e}
+.rules{text-align:left;margin:8px 0 0;padding-left:18px;color:var(--ink);font-weight:500;font-size:15px}
+.rules li{margin:6px 0}
+.stats{display:flex;gap:10px;justify-content:center;margin:10px 0}
+.stats div{background:var(--panel);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--mut)}
+.stats b{display:block;color:var(--ink);font-size:20px}
+#toast{position:fixed;left:50%;top:18%;transform:translate(-50%,0);background:var(--gold);color:#3a2600;padding:10px 18px;border-radius:14px;font-size:17px;opacity:0;transition:opacity .25s, transform .25s;pointer-events:none;z-index:30;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,-6px)}
+@media (max-height:640px){#score{font-size:28px}#cur{width:64px;height:64px}.tool{height:48px}.ib{width:46px;height:46px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <div class="pill" id="coinsP"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#ffc94d"/><circle cx="10" cy="10" r="5" fill="none" stroke="#e09a1a" stroke-width="2"/></svg><span id="coins">0</span></div>
+    <div id="score">0</div>
+    <div class="pill" id="bestP"><svg viewBox="0 0 20 20"><path d="M2 15l2-9 4 4 2-6 2 6 4-4 2 9z" fill="#ffc94d"/></svg><span id="best">0</span></div>
+  </div>
+  <div id="goal"></div>
+  <div id="boardWrap"><div id="hint"></div><canvas id="cv"></canvas></div>
+  <div id="dock">
+    <div></div>
+    <div id="curBox">
+      <div id="cur"><div></div></div>
+      <div id="nxtW">sonra<div id="nxt"></div></div>
+    </div>
+    <button class="ib" id="pauseB" aria-label="Duraklat"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg></button>
+  </div>
+  <div id="tools">
+    <button class="tool" id="tHammer"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="12" height="7" rx="2" fill="#ff7a59" transform="rotate(-30 9 7.5)"/><rect x="10" y="9" width="3.4" height="12" rx="1.5" fill="#f2c178" transform="rotate(-30 11.7 15)"/></svg><span class="c"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#ffc94d"/></svg><span>120</span></span></button>
+    <button class="tool" id="tSwap"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="10" height="10" rx="2.5" fill="#4cc3a5"/><rect x="12" y="11" width="10" height="10" rx="2.5" fill="#ff7a59"/><path d="M15 4h3a2 2 0 012 2v2M9 20H6a2 2 0 01-2-2v-2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="c"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#ffc94d"/></svg><span>100</span></span></button>
+    <button class="tool" id="tUndo"><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5" stroke="#8fd3ff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 11h9a6 6 0 010 12h-2" stroke="#8fd3ff" stroke-width="3" fill="none" stroke-linecap="round"/></svg><span class="c"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#ffc94d"/></svg><span>80</span></span></button>
+  </div>
+</div>
+
+<div class="ov" id="ovHelp"><div class="card">
+  <h2>İkiz Blok</h2>
+  <ol class="rules">
+    <li>Bir sütuna dokun ya da parmağını kaydırıp bırak: blok yukarı fırlar.</li>
+    <li>Aynı sayılar birleşir ve ikiye katlanır. Üç tane yan yana gelirse dört katı olur.</li>
+    <li>Birleşmeler zincir yaparsa puan katlanır.</li>
+    <li>512 yapınca 2'ler, 1024 yapınca 4'ler tahtadan silinir.</li>
+    <li>Hiçbir sütuna atamazsan oyun biter.</li>
+  </ol>
+  <button class="big" id="helpOk">Başla</button>
+</div></div>
+
+<div class="ov" id="ovPause"><div class="card">
+  <h2>Duraklatıldı</h2>
+  <div class="stats"><div>Puan<b id="pScore">0</b></div><div>En büyük blok<b id="pTile">0</b></div></div>
+  <button class="big" id="resumeB">Devam et</button>
+  <button class="big alt" id="newB">Yeni oyun</button>
+  <button class="big alt" id="soundB">Ses: açık</button>
+  <button class="big alt" id="helpB">Nasıl oynanır</button>
+</div></div>
+
+<div class="ov" id="ovOver"><div class="card">
+  <h2>Tahta doldu</h2>
+  <p id="oMsg"></p>
+  <div class="stats"><div>Puan<b id="oScore">0</b></div><div>En iyi<b id="oBest">0</b></div></div>
+  <button class="big" id="contB">Çekiçle devam et (120)</button>
+  <button class="big alt" id="restartB">Yeniden başla</button>
+</div></div>
+
+<div id="toast"></div>
+
+<script>
+// İkiz Blok — oyun mantığı (saf, arayüzden bağımsız)
+const COLS = 5, ROWS = 7;
+let _id = 1;
+function tile(v) { return { id: _id++, v }; }
+function emptyGrid() { return Array.from({ length: COLS }, () => Array(ROWS).fill(null)); }
+function cloneGrid(g) { return g.map(col => col.map(t => t ? { id: t.id, v: t.v } : null)); }
+function gridValues(g) { return g.map(col => col.map(t => t ? t.v : 0)); }
+function gridFromValues(vals) { return vals.map(col => col.map(v => v ? tile(v) : null)); }
+function findPos(g, id) {
+  for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) if (g[c][r] && g[c][r].id === id) return [c, r];
+  return null;
+}
+function maxTile(g) { let m = 0; for (const col of g) for (const t of col) if (t && t.v > m) m = t.v; return m; }
+function landingRow(g, c) { for (let r = 0; r < ROWS; r++) if (!g[c][r]) return r; return -1; }
+// Bir sütuna atış yapılabilir mi: boş yer varsa ya da en alttaki blok aynıysa
+function canShoot(g, c, v) { return landingRow(g, c) >= 0 || (g[c][ROWS - 1] && g[c][ROWS - 1].v === v); }
+function isFull(g) { for (let c = 0; c < COLS; c++) if (!g[c][ROWS - 1]) return false; return true; }
+// Oyun sonu: tahta en alta kadar tamamen dolduysa ya da blok hiçbir yere atılamıyorsa
+function isOver(g, v) { return isFull(g) || !anyShot(g, v); }
+function anyShot(g, v) { for (let c = 0; c < COLS; c++) if (canShoot(g, c, v)) return true; return false; }
+// Boşlukları tavana doğru kapat (yerçekimi yukarı). Taşınan blokların listesini döndürür.
+function gravity(g) {
+  const moves = [];
+  for (let c = 0; c < COLS; c++) {
+    let w = 0;
+    for (let r = 0; r < ROWS; r++) {
+      const t = g[c][r];
+      if (!t) continue;
+      if (r !== w) { g[c][w] = t; g[c][r] = null; moves.push({ id: t.id, c, r: w }); }
+      w++;
+    }
+  }
+  return moves;
+}
+const NB = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+// Bir hücreden başlayarak birleşmeleri ve zincirleri çözer.
+// steps: animasyon adımları. Her birleşmede chain artar, puan = değer * zincir sırası.
+function resolve(g, checkIds, st) {
+  let list = checkIds.slice();
+  let guard = 0;
+  while (guard++ < 500) {
+    let merged = false;
+    for (let i = 0; i < list.length; i++) {
+      const id = list[i];
+      const p = findPos(g, id);
+      if (!p) continue;
+      const [c, r] = p, t = g[c][r];
+      const absorbed = [];
+      for (const [dc, dr] of NB) {
+        const nc = c + dc, nr = r + dr;
+        if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) continue;
+        const n = g[nc][nr];
+        if (n && n.v === t.v) absorbed.push(n);
+      }
+      if (!absorbed.length) continue;
+      for (const n of absorbed) { const q = findPos(g, n.id); g[q[0]][q[1]] = null; }
+      t.v = t.v * Math.pow(2, absorbed.length);
+      st.chain++;
+      st.score += t.v * st.chain;
+      st.steps.push({ t: 'merge', id: t.id, c, r, v: t.v, from: absorbed.map(n => n.id), chain: st.chain });
+      const moves = gravity(g);
+      if (moves.length) st.steps.push({ t: 'move', moves });
+      const rest = list.filter((x, j) => j !== i);
+      list = [t.id, ...moves.map(m => m.id).filter(x => x !== t.id), ...rest];
+      merged = true;
+      break;
+    }
+    if (!merged) break;
+  }
+}
+// Atış: v değerli bloğu c sütununa at. Geçersizse null döner.
+function shoot(g, c, v) {
+  const st = { steps: [], chain: 0, score: 0 };
+  const r = landingRow(g, c);
+  if (r >= 0) {
+    const t = tile(v);
+    g[c][r] = t;
+    st.steps.push({ t: 'land', id: t.id, c, r, v });
+    resolve(g, [t.id], st);
+  } else if (g[c][ROWS - 1] && g[c][ROWS - 1].v === v) {
+    // Dolu sütun: en alttaki aynı blokla birleşir
+    const b = g[c][ROWS - 1];
+    const t = tile(v);
+    st.steps.push({ t: 'land', id: t.id, c, r: ROWS, v, ghost: true });
+    b.v = v * 2; st.chain++; st.score += b.v;
+    st.steps.push({ t: 'merge', id: b.id, c, r: ROWS - 1, v: b.v, from: [t.id], chain: st.chain });
+    resolve(g, [b.id], st);
+  } else return null;
+  return st;
+}
+// Tahtadaki en büyük bloğa göre en küçük üretilecek değer: 512'de 2'ler, 1024'te 4'ler gider...
+function minFor(M) { let lo = 2; while (M >= lo * 256) lo *= 2; return lo; }
+// Küçük blokları sil, sonra boşlukları kapat ve zincirleri çöz
+function purge(g, lo, st) {
+  const ids = [];
+  for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) if (g[c][r] && g[c][r].v < lo) { ids.push(g[c][r].id); g[c][r] = null; }
+  if (!ids.length) return;
+  st.steps.push({ t: 'clear', ids });
+  const moves = gravity(g);
+  if (moves.length) { st.steps.push({ t: 'move', moves }); resolve(g, moves.map(m => m.id), st); }
+}
+// Sıradaki blok: lo..lo*32 aralığı, tahtadaki en büyüğü geçmez; küçükler daha sık.
+const WEIGHTS = [30, 26, 20, 13, 7, 4];
+function spawnOptions(lo, M) {
+  const top = Math.max(lo * 4, Math.min(lo * 32, M));
+  const out = [];
+  for (let v = lo, i = 0; v <= top && i < 6; v *= 2, i++) out.push([v, WEIGHTS[i]]);
+  return out;
+}
+function nextValue(lo, M, rnd = Math.random) {
+  const opts = spawnOptions(lo, M);
+  let s = opts.reduce((a, o) => a + o[1], 0) * rnd();
+  for (const [v, w] of opts) { if ((s -= w) < 0) return v; }
+  return opts[0][0];
+}
+function hammer(g, id) {
+  const st = { steps: [], chain: 0, score: 0 };
+  const p = findPos(g, id); if (!p) return null;
+  g[p[0]][p[1]] = null;
+  st.steps.push({ t: 'clear', ids: [id] });
+  const moves = gravity(g);
+  if (moves.length) { st.steps.push({ t: 'move', moves }); resolve(g, moves.map(m => m.id), st); }
+  return st;
+}
+function swapTiles(g, a, b) {
+  const st = { steps: [], chain: 0, score: 0 };
+  const pa = findPos(g, a), pb = findPos(g, b); if (!pa || !pb || a === b) return null;
+  const ta = g[pa[0]][pa[1]], tb = g[pb[0]][pb[1]];
+  g[pa[0]][pa[1]] = tb; g[pb[0]][pb[1]] = ta;
+  st.steps.push({ t: 'move', moves: [{ id: a, c: pb[0], r: pb[1] }, { id: b, c: pa[0], r: pa[1] }] });
+  resolve(g, [a, b], st);
+  return st;
+}
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+const COST = { hammer: 120, swap: 100, undo: 80 };
+const PAL = ['#5aa9e6','#3ccf91','#f6a13a','#ef5d60','#b46ee8','#2bb3b1','#e8579b','#8bc34a','#ff8a3d','#5c7cfa','#d6453d','#18a999','#c77dff','#f4b400','#e64980','#20c997','#fd7e14','#7950f2','#12b886','#fa5252'];
+function col(v) { return PAL[(Math.round(Math.log2(v)) - 1) % PAL.length]; }
+const SUF = ['', 'K', 'M', 'B', 'T'];
+function suf(i) { if (i < SUF.length) return SUF[i]; const k = i - SUF.length; return String.fromCharCode(97 + Math.floor(k / 26) % 26) + String.fromCharCode(97 + k % 26); }
+function fmt(v) {
+  if (v < 10000) return String(v);
+  let i = 0; while (v >= 1000 && i < 400) { v /= 1000; i++; }
+  return Math.floor(v) + suf(i);
+}
+function fmtScore(s) {
+  if (s < 100000) return String(Math.round(s));
+  let i = 0; while (s >= 1000 && i < 400) { s /= 1000; i++; }
+  return (s < 100 ? s.toFixed(1).replace('.', ',') : Math.floor(s)) + suf(i);
+}
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('ikiz_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('ikiz_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+// ---- durum ----
+let g, score, cur, nxt, lo, gameBest, undoSnap = null, busy = false, over = false;
+let coins = store.get('coins', 300), best = store.get('best', 0), sound = store.get('sound', true);
+let mode = null, swapA = null; // 'hammer' | 'swap'
+const disp = new Map(); // id -> {v,x,y,s,a}
+let parts = [], floats = [], aim = -1, beam = 0;
+
+function newGame() {
+  g = emptyGrid(); score = 0; lo = 2; gameBest = 0; undoSnap = null; over = false;
+  cur = nextValue(lo, 0); nxt = nextValue(lo, 0);
+  syncDisp(true); save(); ui();
+}
+function save() { store.set('state', { g: gridValues(g), score, cur, nxt, lo, gameBest }); store.set('coins', coins); store.set('best', best); }
+function load() {
+  const s = store.get('state', null);
+  if (!s || !s.g) return false;
+  g = gridFromValues(s.g); score = s.score; cur = s.cur; nxt = s.nxt; lo = s.lo || 2; gameBest = s.gameBest || maxTile(g);
+  syncDisp(true); return true;
+}
+
+// ---- yerleşim ----
+let W = 0, H = 0, cell = 0, gap = 0, pad = 0, dpr = 1;
+function layout() {
+  const wrap = $('boardWrap');
+  const aw = wrap.clientWidth, ah = wrap.clientHeight;
+  cell = Math.floor(Math.min(aw / 5.25, (ah - 6) / 7.35));
+  gap = Math.max(4, Math.round(cell * 0.07)); pad = gap;
+  W = cell * 5 + pad * 2; H = cell * 7 + pad * 2 + Math.round(cell * 0.3);
+  dpr = Math.min(window.devicePixelRatio || 1, 3);
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  syncDisp(true);
+}
+function cx(c) { return pad + c * cell + cell / 2; }
+function cy(r) { return pad + r * cell + cell / 2; }
+function syncDisp(hard) {
+  if (!g) return;
+  const seen = new Set();
+  for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) {
+    const t = g[c][r]; if (!t) continue; seen.add(t.id);
+    const d = disp.get(t.id);
+    if (!d || hard) disp.set(t.id, { v: t.v, x: cx(c), y: cy(r), s: 1, a: 1 });
+    else { d.v = t.v; d.x = cx(c); d.y = cy(r); d.s = 1; d.a = 1; }
+  }
+  for (const id of [...disp.keys()]) if (!seen.has(id)) disp.delete(id);
+}
+
+// ---- çizim ----
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+function drawTile(x, y, v, s, a, ghost) {
+  const sz = (cell - gap) * s, h = sz / 2;
+  ctx.globalAlpha = a;
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; rr(x - h, y - h + sz * 0.06, sz, sz, sz * 0.16); ctx.fill();
+  ctx.fillStyle = col(v); rr(x - h, y - h, sz, sz, sz * 0.16); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.16)'; rr(x - h, y - h, sz, sz * 0.45, sz * 0.16); ctx.fill();
+  if (ghost) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; rr(x - h, y - h, sz, sz, sz * 0.16); ctx.stroke(); }
+  const txt = fmt(v);
+  const fs = sz * (txt.length <= 2 ? 0.44 : txt.length === 3 ? 0.36 : 0.29);
+  ctx.font = `700 ${fs}px Fredoka, system-ui, sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillText(txt, x, y + fs * 0.08);
+  ctx.fillStyle = '#fff'; ctx.fillText(txt, x, y);
+  ctx.globalAlpha = 1;
+}
+function draw() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(5,16,19,.72)'; rr(0, 0, W, H, 18); ctx.fill();
+  for (let c = 0; c < COLS; c++) {
+    ctx.fillStyle = c % 2 ? 'rgba(255,255,255,.025)' : 'rgba(255,255,255,.05)';
+    rr(pad + c * cell + gap / 2, pad, cell - gap, cell * 7, 10); ctx.fill();
+  }
+  // nişan ışını
+  if (aim >= 0 && !over) {
+    const lr = landingRow(g, aim), okc = canShoot(g, aim, cur);
+    const x = pad + aim * cell + gap / 2, top = lr >= 0 ? pad + lr * cell : pad + 6 * cell;
+    const grd = ctx.createLinearGradient(0, H, 0, top);
+    grd.addColorStop(0, okc ? 'rgba(255,201,77,.42)' : 'rgba(255,80,80,.35)'); grd.addColorStop(1, 'rgba(255,201,77,0)');
+    ctx.fillStyle = grd; rr(x, top, cell - gap, H - top, 10); ctx.fill();
+    if (lr >= 0 && !busy) drawTile(cx(aim), cy(lr), cur, 1, .35, true);
+  }
+  // seçim vurgusu
+  for (const [id, d] of disp) drawTile(d.x, d.y, d.v, d.s, d.a);
+  if (mode === 'swap' && swapA) { const d = disp.get(swapA); if (d) { ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 4; const sz = cell - gap; rr(d.x - sz / 2 - 3, d.y - sz / 2 - 3, sz + 6, sz + 6, 12); ctx.stroke(); } }
+  // parçacıklar
+  for (const p of parts) { ctx.globalAlpha = Math.max(0, p.l); ctx.fillStyle = p.c; ctx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); }
+  ctx.globalAlpha = 1;
+  for (const f of floats) {
+    ctx.globalAlpha = Math.min(1, f.l * 2);
+    ctx.font = `700 ${f.fs}px Fredoka, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = f.fs * 0.18; ctx.strokeStyle = '#7a2a12'; ctx.strokeText(f.t, f.x, f.y);
+    ctx.fillStyle = f.c; ctx.fillText(f.t, f.x, f.y);
+  }
+  ctx.globalAlpha = 1;
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; p.l -= dt * 1.6; }
+  parts = parts.filter(p => p.l > 0);
+  for (const f of floats) { f.y -= 40 * dt; f.l -= dt * 0.8; }
+  floats = floats.filter(f => f.l > 0);
+  draw();
+  requestAnimationFrame(loop);
+}
+function burst(x, y, c, n = 14) {
+  for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, s = 80 + Math.random() * 220; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 120, l: 1, s: 4 + Math.random() * 5, c }); }
+}
+function floatText(t, x, y, c = '#ffc94d', fs) { floats.push({ t, x, y, c, l: 1.1, fs: fs || cell * 0.42 }); }
+
+// ---- animasyon ----
+const ease = t => 1 - (1 - t) ** 3;
+function tween(ms, fn) {
+  return new Promise(res => {
+    const t0 = performance.now();
+    const f = now => { const t = Math.min(1, (now - t0) / ms); fn(ease(t)); if (t < 1) requestAnimationFrame(f); else res(); };
+    requestAnimationFrame(f);
+  });
+}
+function moveTo(id, x, y) { const d = disp.get(id); return d ? { d, x0: d.x, y0: d.y, x, y } : null; }
+const COMBO = ['', '', 'Güzel!', 'Harika!', 'Süper!', 'Muhteşem!', 'İnanılmaz!'];
+async function play(steps) {
+  for (const s of steps) {
+    if (s.t === 'land') {
+      const yEnd = s.ghost ? cy(ROWS - 1) : cy(s.r);
+      const d = { v: s.v, x: cx(s.c), y: H + cell / 2, s: 1, a: 1 };
+      disp.set(s.id, d);
+      const y0 = d.y, dist = y0 - yEnd;
+      await tween(Math.max(110, Math.min(240, dist * 0.45)), t => { d.y = y0 + (yEnd - y0) * t; });
+      tone(220, 0.05, 'triangle');
+    } else if (s.t === 'merge') {
+      const tx = cx(s.c), ty = cy(s.r);
+      const ms = s.from.map(id => moveTo(id, tx, ty)).filter(Boolean);
+      const td = disp.get(s.id); if (td) { td.x = tx; td.y = ty; }
+      await tween(120, t => { for (const m of ms) { m.d.x = m.x0 + (m.x - m.x0) * t; m.d.y = m.y0 + (m.y - m.y0) * t; m.d.a = 1 - t * 0.5; } });
+      for (const id of s.from) disp.delete(id);
+      if (td) {
+        td.v = s.v; burst(tx, ty, col(s.v), 10 + s.from.length * 6);
+        tone(260 * Math.pow(1.06, Math.log2(s.v)), 0.09, 'sine'); buzz(12);
+        if (s.chain >= 2) floatText(COMBO[Math.min(s.chain, 6)], W / 2, ty - cell * 0.2, '#ffc94d', cell * (0.5 + Math.min(s.chain, 6) * 0.04));
+        else if (s.from.length >= 2) floatText('x' + (2 ** s.from.length), tx, ty - cell * 0.6, '#fff', cell * 0.38);
+        await tween(130, t => { td.s = 1 + 0.22 * Math.sin(t * Math.PI); });
+        td.s = 1;
+      }
+    } else if (s.t === 'move') {
+      const ms = s.moves.map(m => moveTo(m.id, cx(m.c), cy(m.r))).filter(Boolean);
+      await tween(110, t => { for (const m of ms) { m.d.x = m.x0 + (m.x - m.x0) * t; m.d.y = m.y0 + (m.y - m.y0) * t; } });
+    } else if (s.t === 'clear') {
+      const ds = s.ids.map(id => disp.get(id)).filter(Boolean);
+      for (const d of ds) burst(d.x, d.y, col(d.v), 12);
+      await tween(160, t => { for (const d of ds) { d.s = 1 - t; d.a = 1 - t; } });
+      for (const id of s.ids) disp.delete(id);
+    }
+  }
+  syncDisp(false);
+}
+
+// ---- ses ----
+let ac = null;
+function tone(f, d, type) {
+  if (!sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), gn = ac.createGain();
+    o.type = type; o.frequency.value = f; gn.gain.value = 0.08;
+    gn.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + d * 2);
+    o.connect(gn).connect(ac.destination); o.start(); o.stop(ac.currentTime + d * 2);
+  } catch (e) {}
+}
+function buzz(ms) { try { if (!sound) return; if (window.Android && Android.vibrate) Android.vibrate(ms); else if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+
+// ---- oyun akışı ----
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('show'), 1800); }
+async function after(st) {
+  score += st.score;
+  await play(st.steps);
+  // Rekor blok ödülü
+  const M = maxTile(g);
+  if (M > gameBest) {
+    if (M >= 128 && gameBest) { const gain = Math.round(Math.log2(M)) * 2; coins += gain; toast(`Yeni blok: ${fmt(M)}  +${gain}`); }
+    gameBest = M;
+  }
+  if (st.chain >= 3) coins += st.chain * 2;
+  // Küçük blokları sil
+  const nlo = minFor(M);
+  if (nlo > lo) {
+    const old = lo; lo = nlo;
+    const ps = { steps: [], chain: 0, score: 0 };
+    purge(g, lo, ps);
+    toast(`${fmt(old)}'ler tahtadan silindi!`);
+    score += ps.score;
+    await play(ps.steps);
+    if (cur < lo) cur = nextValue(lo, maxTile(g));
+    if (nxt < lo) nxt = nextValue(lo, maxTile(g));
+  }
+  if (score > best) best = score;
+  checkOver(); save(); ui();
+}
+function checkOver() {
+  over = isOver(g, cur);
+  if (over) {
+    $('oScore').textContent = fmtScore(score); $('oBest').textContent = fmtScore(best);
+    $('oMsg').textContent = isFull(g) ? 'Bloklar en alta ulaştı.' : `${fmt(cur)} bloğunu atacak yer kalmadı.`;
+    $('contB').disabled = coins < COST.hammer;
+    setTimeout(() => { if (over) $('ovOver').classList.add('show'); }, 450);
+  }
+}
+async function shootCol(c) {
+  if (busy || over || mode || isFull(g) || !canShoot(g, c, cur)) { if (!busy && !mode && !canShoot(g, c, cur)) toast('Bu sütun dolu'); return; }
+  busy = true;
+  undoSnap = { g: gridValues(g), score, cur, nxt, lo, gameBest };
+  const v = cur;
+  cur = nxt; nxt = nextValue(lo, maxTile(g));
+  ui();
+  const st = shoot(g, c, v);
+  await after(st);
+  busy = false; ui();
+}
+async function useHammer(id) {
+  if (coins < COST.hammer) return;
+  busy = true; coins -= COST.hammer; setMode(null);
+  undoSnap = null;
+  const st = hammer(g, id);
+  await after(st); busy = false; ui();
+}
+async function useSwap(a, b) {
+  if (coins < COST.swap) return;
+  busy = true; coins -= COST.swap; setMode(null);
+  undoSnap = null;
+  const st = swapTiles(g, a, b);
+  if (st) await after(st);
+  busy = false; ui();
+}
+function doUndo() {
+  if (busy || !undoSnap || coins < COST.undo) return;
+  coins -= COST.undo;
+  const s = undoSnap; undoSnap = null;
+  g = gridFromValues(s.g); score = s.score; cur = s.cur; nxt = s.nxt; lo = s.lo; gameBest = s.gameBest; over = false;
+  $('ovOver').classList.remove('show');
+  syncDisp(true); save(); ui(); toast('Son atış geri alındı');
+}
+function setMode(m) {
+  mode = m; swapA = null;
+  $('tHammer').classList.toggle('on', m === 'hammer');
+  $('tSwap').classList.toggle('on', m === 'swap');
+  $('hint').textContent = m === 'hammer' ? 'Kırmak istediğin bloğa dokun' : m === 'swap' ? 'Yer değiştirecek iki bloğa dokun' : '';
+}
+function ui() {
+  $('score').textContent = fmtScore(score);
+  $('best').textContent = fmtScore(best);
+  $('coins').textContent = coins;
+  const cd = $('cur').firstElementChild; cd.style.background = col(cur); cd.textContent = fmt(cur);
+  cd.style.fontSize = fmt(cur).length > 3 ? '19px' : '24px';
+  const nd = $('nxt'); nd.style.background = col(nxt); nd.textContent = fmt(nxt);
+  $('tHammer').disabled = coins < COST.hammer || busy;
+  $('tSwap').disabled = coins < COST.swap || busy;
+  $('tUndo').disabled = coins < COST.undo || !undoSnap || busy;
+  const M = maxTile(g);
+  let goal = 2 ** (Math.floor(Math.log2(Math.max(M, 32))) + 1);
+  const nextPurge = lo * 256;
+  $('goal').textContent = `Hedef: ${fmt(goal)} bloğu  ·  ${fmt(nextPurge)} yapınca ${fmt(lo)}'ler silinir`;
+}
+
+// ---- girdi ----
+function colAt(e) {
+  const r = cv.getBoundingClientRect();
+  const x = e.clientX - r.left - pad;
+  return Math.max(0, Math.min(COLS - 1, Math.floor(x / cell)));
+}
+function tileAt(e) {
+  const r = cv.getBoundingClientRect();
+  const c = Math.floor((e.clientX - r.left - pad) / cell), row = Math.floor((e.clientY - r.top - pad) / cell);
+  if (c < 0 || c >= COLS || row < 0 || row >= ROWS) return null;
+  return g[c][row];
+}
+let down = false;
+cv.addEventListener('pointerdown', e => {
+  if (ac && ac.state === 'suspended') ac.resume();
+  if (mode) {
+    const t = tileAt(e); if (!t || busy) return;
+    if (mode === 'hammer') useHammer(t.id);
+    else if (!swapA) swapA = t.id;
+    else if (swapA === t.id) swapA = null;
+    else useSwap(swapA, t.id);
+    return;
+  }
+  down = true; aim = colAt(e); cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove', e => { if (mode) return; if (down || e.pointerType === 'mouse') aim = colAt(e); });
+cv.addEventListener('pointerup', e => { if (!down) return; down = false; const c = colAt(e); if (e.pointerType !== 'mouse') aim = -1; shootCol(c); });
+cv.addEventListener('pointercancel', () => { down = false; aim = -1; });
+cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !down) aim = -1; });
+document.addEventListener('keydown', e => {
+  if (e.key >= '1' && e.key <= '5') shootCol(+e.key - 1);
+  if (e.key === 'Escape') setMode(null);
+});
+function toggle(m) { setMode(mode === m ? null : m); if (!mode && !busy && isOver(g, cur)) checkOver(); }
+$('tHammer').onclick = () => toggle('hammer');
+$('tSwap').onclick = () => toggle('swap');
+$('tUndo').onclick = doUndo;
+$('pauseB').onclick = () => { $('pScore').textContent = fmtScore(score); $('pTile').textContent = fmt(maxTile(g) || 0); $('newB').textContent = 'Yeni oyun'; $('ovPause').classList.add('show'); };
+$('resumeB').onclick = () => $('ovPause').classList.remove('show');
+$('newB').onclick = () => {
+  const b = $('newB');
+  if (b.textContent !== 'Emin misin? Tekrar dokun') { b.textContent = 'Emin misin? Tekrar dokun'; return; }
+  $('ovPause').classList.remove('show'); newGame();
+};
+function soundLbl() { $('soundB').textContent = 'Ses: ' + (sound ? 'açık' : 'kapalı'); }
+$('soundB').onclick = () => { sound = !sound; store.set('sound', sound); soundLbl(); };
+$('helpB').onclick = () => { $('ovPause').classList.remove('show'); $('ovHelp').classList.add('show'); };
+$('helpOk').onclick = () => { $('ovHelp').classList.remove('show'); store.set('seen', 1); };
+$('contB').onclick = () => { $('ovOver').classList.remove('show'); over = false; setMode('hammer'); ui(); };
+$('restartB').onclick = () => { $('ovOver').classList.remove('show'); newGame(); };
+window.androidBack = () => {
+  for (const id of ['ovHelp', 'ovPause']) if ($(id).classList.contains('show')) { $(id === 'ovHelp' ? 'helpOk' : 'resumeB').click(); return 1; }
+  if (mode) { toggle(mode); return 1; }
+  if ($('ovOver').classList.contains('show')) return 0;
+  $('pauseB').click(); return 1;
+};
+window.androidPause = () => { save(); if (!$('ovOver').classList.contains('show') && !$('ovHelp').classList.contains('show')) $('pauseB').click(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+window.addEventListener('resize', layout);
+
+// ---- başlat ----
+soundLbl();
+if (!load()) newGame();
+layout(); ui();
+if (!store.get('seen', 0)) $('ovHelp').classList.add('show');
+if (isOver(g, cur)) checkOver();
+if (document.fonts) document.fonts.ready.then(() => ui());
+requestAnimationFrame(loop);
+window.__ikiz = { get g() { return g; }, shootCol, get cur() { return cur; }, get busy() { return busy; }, get score() { return score; } };
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><script>try{window.Android=undefined}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Kelime Kâşifi</title>
+<link href="fonts.css" rel="stylesheet">
+<style>
+:root{--ink:#2b2a4c;--card:#fff;--soft:#f3efff;--acc:#ff7a3d;--acc2:#e8338c;--ok:#2fb36b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Baloo 2',system-ui,sans-serif;color:var(--ink);background:#7fd0f0}
+button{font-family:inherit;border:0;cursor:pointer}
+#bg{position:fixed;inset:0;z-index:0;transition:background .6s}
+#bg .stars{position:absolute;inset:0;opacity:0;transition:opacity .6s;background-image:radial-gradient(2px 2px at 10% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 8%,#fff,transparent),radial-gradient(2px 2px at 55% 15%,#fff,transparent),radial-gradient(1.5px 1.5px at 75% 30%,#fff,transparent),radial-gradient(2px 2px at 90% 10%,#fff,transparent),radial-gradient(1.5px 1.5px at 20% 40%,#fff,transparent),radial-gradient(1.5px 1.5px at 65% 45%,#fff,transparent),radial-gradient(2px 2px at 45% 33%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 52%,#fff,transparent),radial-gradient(1.5px 1.5px at 5% 60%,#fff,transparent)}
+#bg svg{position:absolute;left:0;bottom:0;width:100%;height:42%}
+#app{position:relative;z-index:1;height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+.scr{display:none;flex:1;flex-direction:column;min-height:0}
+.scr.on{display:flex}
+/* top bar */
+.top{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
+.ib{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.85);color:var(--ink);font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.coins{margin-left:auto;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.9);border-radius:20px;padding:4px 12px 2px 6px;font-weight:800;font-size:18px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.coin{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe37a,#f5b100 60%,#d98d00);display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:#8a5600;font-weight:800;margin-top:-2px}
+.lvl{font-weight:800;font-size:19px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+/* home */
+#home{align-items:center;justify-content:flex-start;padding:0 18px 18px;overflow:auto}
+.logo{margin:4vh 0 2vh;display:flex;flex-direction:column;align-items:center;gap:6px}
+.logo .row{display:flex;gap:5px}
+.logo .t{width:44px;height:48px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.18);animation:pop .5s backwards}
+.logo .row:first-child .t{color:#fff;background:linear-gradient(160deg,#ff8a3d,#e8338c)}
+.logo .row:last-child .t{color:#fff;background:linear-gradient(160deg,#5b7cfa,#8e44e0)}
+.sub{color:#fff;font-weight:700;font-size:16px;text-shadow:0 2px 0 rgba(0,0,0,.25);margin-top:4px}
+.mbtn{width:100%;max-width:400px;margin:8px 0;border-radius:22px;padding:14px 18px 12px;display:flex;align-items:center;gap:14px;color:#fff;text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.2);transition:transform .1s}
+.mbtn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.mbtn .ic{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:28px;flex:none}
+.mbtn b{display:block;font-size:22px;line-height:1.1}
+.mbtn small{font-size:15px;opacity:.95;font-weight:600}
+.b1{background:linear-gradient(135deg,#ff8a3d,#e8338c)}
+.b2{background:linear-gradient(135deg,#25b6a0,#2e7fd8)}
+.b3{background:linear-gradient(135deg,#8e44e0,#e8338c)}
+.hrow{display:flex;gap:10px;margin-top:10px}
+.sbtn{background:rgba(255,255,255,.88);border-radius:16px;padding:8px 14px 6px;font-weight:800;font-size:15px;color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.15)}
+/* game */
+#game{padding:0 6px 8px}
+.head{margin:4px 4px 0;border-radius:18px;background:var(--card);box-shadow:0 5px 0 rgba(0,0,0,.14);overflow:hidden;flex:none}
+.head .ht{color:#fff;text-align:center;font-weight:800;font-size:20px;padding:5px 8px 2px;letter-spacing:.5px}
+.wl{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;padding:8px 10px 8px;font-weight:800;font-size:20px;line-height:1.35;color:#1c1b3a}
+.wl span{transition:color .3s}
+.wl span.f{color:#b7b4c9;text-decoration:line-through;text-decoration-thickness:2px}
+.wl span.h{color:var(--acc2)}
+.sent{padding:10px 12px 10px;text-align:center;font-weight:600;font-size:19px;line-height:1.7}
+.bl{display:inline-block;border-bottom:3px solid var(--ink);margin:0 2px;line-height:1.1;text-align:center;color:transparent;min-width:40px}
+.bl.f{color:var(--ok);border-color:var(--ok);font-weight:800;animation:pop .4s}
+.pillw{height:38px;display:flex;align-items:center;justify-content:center;flex:none}
+.pill{padding:4px 18px 1px;border-radius:20px;color:#fff;font-weight:800;font-size:21px;letter-spacing:3px;box-shadow:0 3px 0 rgba(0,0,0,.18);opacity:0;transform:scale(.7);transition:opacity .15s,transform .15s}
+.pill.on{opacity:1;transform:scale(1)}
+.gw{flex:1;min-height:0;display:flex;align-items:flex-start;justify-content:center;padding-top:2px}
+.gcard{background:#fff;border-radius:20px;padding:6px;box-shadow:0 6px 0 rgba(0,0,0,.14)}
+.grid{position:relative;touch-action:none}
+.cell{position:absolute;display:flex;align-items:center;justify-content:center;font-weight:800;color:#1c1b3a;z-index:2;pointer-events:none;transition:color .2s}
+.cell.on{color:#fff}
+.cell.hint::after{content:'';position:absolute;inset:6%;border-radius:50%;border:3px solid var(--acc2);animation:pulse 1s infinite}
+.cap{position:absolute;z-index:1;border-radius:999px;pointer-events:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.cap.tmp{opacity:.55;box-shadow:none}
+.cap.new{animation:capin .3s}
+.bot{display:flex;align-items:center;justify-content:center;gap:12px;padding-top:10px;flex:none}
+.hb{background:linear-gradient(180deg,#ffd24a,#ffa41b);color:#6a3b00;border-radius:18px;padding:8px 16px 5px;font-weight:800;font-size:17px;display:flex;align-items:center;gap:6px;box-shadow:0 4px 0 #c97a00}
+.hb:active{transform:translateY(2px);box-shadow:0 2px 0 #c97a00}
+.prog{color:#fff;font-weight:800;font-size:17px;background:rgba(30,25,70,.45);border-radius:14px;padding:5px 12px 2px}
+/* daily path */
+.days{display:flex;gap:4px;justify-content:center;margin:6px 0 0}
+.day{width:42px;height:40px;border-radius:10px;background:#c9c6d8;color:#fff;font-weight:800;font-size:12px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.day b{font-size:17px}
+.day.d{background:var(--ok)}
+.day.c{background:#2e8bf0}
+.day.g{background:linear-gradient(180deg,#ffd24a,#ffa41b);font-size:22px}
+/* overlay */
+.ov{position:fixed;inset:0;z-index:20;background:rgba(20,15,50,.55);display:none;align-items:center;justify-content:center;padding:20px}
+.ov.on{display:flex}
+.box{background:#fff;border-radius:26px;padding:22px 22px 18px;width:100%;max-width:340px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.2);animation:pop .35s}
+.box h2{margin:0;font-size:32px;color:var(--acc2);line-height:1.1}
+.box p{margin:8px 0;font-size:17px;font-weight:600}
+.box .big{font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0}
+.box .soz{font-size:18px;font-weight:700;color:var(--ink);background:var(--soft);border-radius:14px;padding:10px;margin:10px 0}
+.ok{width:100%;margin-top:8px;border-radius:18px;padding:12px 10px 9px;font-weight:800;font-size:21px;color:#fff;background:linear-gradient(180deg,#3fd17e,#24a35c);box-shadow:0 5px 0 #1b7a45}
+.ok.gray{background:#d9d6e6;color:var(--ink);box-shadow:0 5px 0 #aaa6bd}
+.toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:30;background:rgba(30,25,60,.9);color:#fff;font-weight:700;padding:8px 18px 6px;border-radius:16px;font-size:17px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+.conf{position:fixed;top:-20px;width:10px;height:14px;z-index:25;pointer-events:none;animation:fall linear forwards}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.15);opacity:.5}}
+@keyframes capin{0%{transform-origin:left;filter:brightness(1.4)}100%{filter:none}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div id="bg"><div class="stars"></div><svg viewBox="0 0 400 200" preserveAspectRatio="none"><path id="h1" d="M0 120 Q60 60 130 100 T260 80 T400 95 V200 H0Z"/><path id="h2" d="M0 160 Q90 110 180 150 T400 140 V200 H0Z"/></svg></div>
+<div id="app">
+ <div class="scr on" id="home">
+  <div class="top" style="width:100%;padding:10px 0 0"><button class="ib" id="snd">🔊</button><div class="coins"><span class="coin">₺</span><span class="cn">0</span></div></div>
+  <div class="logo"><div class="row" id="lg1"></div><div class="row" id="lg2"></div><div class="sub">Kelimeleri bul, kâşif ol!</div></div>
+  <button class="mbtn b1" id="goCat"><span class="ic">🧭</span><span><b>Kategoriler</b><small id="catInfo"></small></span></button>
+  <button class="mbtn b2" id="goSoz"><span class="ic">📜</span><span><b>Atasözleri</b><small id="sozInfo"></small></span></button>
+  <button class="mbtn b3" id="goDay"><span class="ic">📅</span><span><b>Günün Bulmacası</b><small id="dayInfo"></small></span></button>
+  <div class="days" id="homeDays"></div>
+  <div class="hrow"><button class="sbtn" id="howBtn">Nasıl oynanır?</button></div>
+ </div>
+ <div class="scr" id="game">
+  <div class="top"><button class="ib" id="back">‹</button><span class="lvl" id="lvlT"></span><div class="coins"><span class="coin">₺</span><span class="cn">0</span></div></div>
+  <div class="head" id="head"><div class="ht" id="ht"></div><div id="hb"></div></div>
+  <div class="pillw"><div class="pill" id="pill"></div></div>
+  <div class="gw" id="gw"><div class="gcard"><div class="grid" id="grid"></div></div></div>
+  <div class="bot"><span class="prog" id="prog"></span><button class="hb" id="hint">💡 İpucu <span class="coin" style="width:20px;height:20px;font-size:11px">₺</span>20</button></div>
+ </div>
+</div>
+<div class="ov" id="ov"><div class="box" id="box"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const D={"cats":[["MEYVELER",["ELMA","ARMUT","ERİK","KİRAZ","VİŞNE","ÜZÜM","İNCİR","MUZ","NAR","AYVA","KAVUN","KARPUZ","ÇİLEK","MANDALİNA","PORTAKAL","LİMON","ŞEFTALİ","KAYISI","DUT","KİVİ","ANANAS","HURMA"]],["SEBZELER",["DOMATES","BİBER","PATLICAN","HAVUÇ","SOĞAN","SARIMSAK","PATATES","ISPANAK","PIRASA","LAHANA","KABAK","BEZELYE","FASULYE","BAMYA","MARUL","TURP","KEREVİZ","BROKOLİ","SALATALIK","ENGİNAR"]],["ŞEHİRLER",["ANKARA","İZMİR","BURSA","ADANA","KONYA","SAMSUN","TRABZON","MARDİN","VAN","SİVAS","ERZURUM","KARS","RİZE","EDİRNE","ANTALYA","MALATYA","KAYSERİ","DENİZLİ","AYDIN","MUĞLA","BOLU","ORDU","TOKAT","ÇORUM"]],["DÜNYA ŞEHİRLERİ",["PARİS","LONDRA","ROMA","MADRİD","BERLİN","VİYANA","PRAG","MOSKOVA","TOKYO","PEKİN","KAHİRE","BAKÜ","ATİNA","LİZBON","DUBLİN","OSLO","BERN","SOFYA","KİEV","MEKKE","MEDİNE","DUBAİ"]],["ÜLKELER",["TÜRKİYE","ALMANYA","FRANSA","İTALYA","İSPANYA","JAPONYA","ÇİN","HİNDİSTAN","MISIR","İRAN","IRAK","KATAR","KANADA","MEKSİKA","BREZİLYA","ŞİLİ","PERU","KÜBA","RUSYA","POLONYA","NORVEÇ","İSVEÇ","MACARİSTAN","YUNANİSTAN"]],["HAYVANLAR",["ASLAN","KAPLAN","ZÜRAFA","FİL","AYI","KURT","TİLKİ","TAVŞAN","SİNCAP","GEYİK","MAYMUN","ZEBRA","DEVE","EŞEK","İNEK","KOYUN","KEÇİ","KEDİ","KÖPEK","KAPLUMBAĞA","TİMSAH","PANDA","KANGURU"]],["KUŞLAR",["KARTAL","ŞAHİN","DOĞAN","BAYKUŞ","SERÇE","GÜVERCİN","KARGA","LEYLEK","MARTI","PAPAĞAN","KANARYA","BÜLBÜL","TAVUS","KUMRU","ÖRDEK","KAZ","HİNDİ","PELİKAN","FLAMİNGO","PENGUEN","AKBABA","KIRLANGIÇ"]],["DENİZ",["DALGA","KUM","KUMSAL","MİDYE","BALIK","YUNUS","AHTAPOT","YENGEÇ","MERCAN","İSKELE","TEKNE","GEMİ","LİMAN","FENER","ADA","KÖRFEZ","KIYI","SAHİL","YOSUN","KÜREK","YELKEN"]],["PİKNİK",["PARK","ÇAYIR","ÇİMEN","SEPET","ÖRTÜ","TERMOS","SEMAVER","MANGAL","KÖFTE","SUCUK","EKMEK","PEYNİR","ZEYTİN","KARPUZ","TOP","UÇURTMA","AĞAÇ","GÖLGE","BANK","ÇATAL","BIÇAK","TABAK","BARDAK","TURTA"]],["DOSTLUK",["ARKADAŞ","SADAKAT","GÜVEN","SEVGİ","SAYGI","PAYLAŞIM","YARDIM","SOHBET","GÜLMEK","AİLE","VEFA","DESTEK","SIRDAŞ","KARDEŞ","BERABER","HATIRA","ANLAYIŞ","SAMİMİYET","SEYAHAT","MÜZİK","ORTAK","DERT"]],["MUTFAK",["TENCERE","TAVA","KEPÇE","KAŞIK","ÇATAL","BIÇAK","TABAK","BARDAK","FİNCAN","DEMLİK","FIRIN","OCAK","EVYE","RENDE","SÜZGEÇ","MERDANE","HAVAN","SÜRAHİ","TEPSİ","KAVANOZ","ÇAYDANLIK","BUZDOLABI"]],["YEMEKLER",["KEBAP","KÖFTE","DOLMA","SARMA","PİLAV","MANTI","LAHMACUN","PİDE","BÖREK","ÇORBA","KURUFASULYE","MENEMEN","İMAMBAYILDI","KARNIYARIK","MUSAKKA","GÜVEÇ","KUMPİR","TARHANA","KISIR","İSKENDER","ÇİĞKÖFTE"]],["TATLILAR",["BAKLAVA","KÜNEFE","LOKUM","HELVA","SÜTLAÇ","AŞURE","REVANİ","KADAYIF","LOKMA","TULUMBA","PROFİTEROL","KAZANDİBİ","MUHALLEBİ","PUDİNG","PASTA","KURABİYE","DONDURMA","ŞEKERPARE","GÜLLAÇ","KEŞKÜL"]],["İÇECEKLER",["ÇAY","KAHVE","AYRAN","ŞALGAM","BOZA","SAHLEP","LİMONATA","KOMPOSTO","ŞERBET","MEYVESUYU","SÜT","KEFİR","SODA","MADENSUYU","ŞIRA","IHLAMUR","ADAÇAYI","KUŞBURNU","KAKAO"]],["OKUL",["ÖĞRETMEN","ÖĞRENCİ","SINIF","SIRA","TAHTA","KALEM","SİLGİ","DEFTER","KİTAP","ÇANTA","CETVEL","PERGEL","TEBEŞİR","ÖDEV","SINAV","KARNE","TENEFFÜS","ZİL","MÜDÜR","KANTİN","BAHÇE","DERS","TÖREN","FORMA"]],["MESLEKLER",["DOKTOR","HEMŞİRE","ÖĞRETMEN","AVUKAT","HAKİM","MÜHENDİS","MİMAR","ÇİFTÇİ","AŞÇI","BERBER","TERZİ","MARANGOZ","FIRINCI","KASAP","ŞOFÖR","PİLOT","POLİS","ASKER","İTFAİYECİ","ECZACI","GAZETECİ","RESSAM","KUYUMCU","ÇOBAN"]],["SPOR",["FUTBOL","BASKETBOL","VOLEYBOL","TENİS","YÜZME","GÜREŞ","BOKS","KOŞU","OKÇULUK","BİNİCİLİK","KAYAK","KÜREK","HENTBOL","GOLF","KARATE","JUDO","EŞKRİM","HALTER","BİSİKLET","SATRANÇ","DALIŞ"]],["FUTBOL",["KALE","KALECİ","GOL","TOP","FORVET","DEFANS","HAKEM","DÜDÜK","PENALTI","KORNER","OFSAYT","FAUL","KART","TRİBÜN","STAT","TARAFTAR","FORMA","KRAMPON","KAPTAN","ŞAMPİYON","KUPA","MAÇ","SAHA","FİLE"]],["MÜZİK",["NOTA","ŞARKI","TÜRKÜ","MELODİ","RİTİM","BESTE","KORO","SOLİST","ORKESTRA","SAZ","BAĞLAMA","KEMAN","PİYANO","GİTAR","DAVUL","ZURNA","KANUN","NEY","FLÜT","DARBUKA","KLARNET","AKORT","SAHNE"]],["RENKLER",["KIRMIZI","MAVİ","SARI","YEŞİL","MOR","TURUNCU","PEMBE","BEYAZ","SİYAH","GRİ","KAHVERENGİ","LACİVERT","BORDO","TURKUAZ","LİLA","BEJ","KREM","EFLATUN","ALTIN","GÜMÜŞ","FÜME","HAKİ"]],["DUYGULAR",["SEVİNÇ","MUTLULUK","HÜZÜN","ÖFKE","KORKU","ŞAŞKINLIK","MERAK","ÖZLEM","HEYECAN","HUZUR","UMUT","GURUR","UTANÇ","KISKANÇLIK","SEVGİ","ŞEFKAT","NEŞE","KEDER","PİŞMANLIK","MERHAMET","ÇOŞKU","SABIR"]],["DOĞA",["DAĞ","TEPE","VADİ","ORMAN","NEHİR","DERE","GÖL","ŞELALE","MAĞARA","KAYA","TOPRAK","ÇİÇEK","YAPRAK","DAL","KÖK","AĞAÇ","ÇAYIR","YAYLA","OVA","PINAR","KANYON","BULUT","RÜZGAR","GÜNEŞ"]],["HAVA DURUMU",["YAĞMUR","KAR","DOLU","SİS","BULUT","RÜZGAR","FIRTINA","ŞİMŞEK","GÖKKUŞAĞI","GÜNEŞ","AYAZ","KIRAĞI","ÇİSELEME","SAĞANAK","BORA","KASIRGA","SICAKLIK","NEM","TİPİ","BORAN","PUS"]],["MEVSİMLER VE ZAMAN",["İLKBAHAR","YAZ","SONBAHAR","KIŞ","SABAH","ÖĞLE","AKŞAM","GECE","GÜN","HAFTA","YIL","SAAT","DAKİKA","SANİYE","ASIR","BAYRAM","TATİL","MEVSİM","TAKVİM","ŞAFAK","GÜNDOĞUMU"]],["AYLAR",["OCAK","ŞUBAT","MART","NİSAN","MAYIS","HAZİRAN","TEMMUZ","AĞUSTOS","EYLÜL","EKİM","KASIM","ARALIK","PAZARTESİ","SALI","ÇARŞAMBA","PERŞEMBE","CUMA","CUMARTESİ","PAZAR"]],["VÜCUT",["BAŞ","SAÇ","ALIN","GÖZ","KAŞ","KİRPİK","BURUN","KULAK","AĞIZ","DUDAK","DİŞ","DİL","ÇENE","BOYUN","OMUZ","KOL","DİRSEK","BİLEK","PARMAK","TIRNAK","BACAK","DİZ","AYAK","TOPUK","KALP"]],["GİYSİLER",["GÖMLEK","PANTOLON","ETEK","ELBİSE","CEKET","MONT","PALTO","KAZAK","HIRKA","YELEK","TİŞÖRT","ŞORT","ÇORAP","AYAKKABI","ÇİZME","TERLİK","ŞAPKA","BERE","ATKI","ELDİVEN","KRAVAT","KEMER","PİJAMA","EŞARP"]],["EV",["SALON","MUTFAK","BANYO","BALKON","KORİDOR","ODA","KAPI","PENCERE","PERDE","HALI","KOLTUK","MASA","SANDALYE","YATAK","DOLAP","LAMBA","AYNA","RAF","DUVAR","TAVAN","ÇATI","BACA","MERDİVEN","BAHÇE"]],["ULAŞIM",["ARABA","OTOBÜS","MİNİBÜS","TAKSİ","KAMYON","TREN","METRO","TRAMVAY","UÇAK","HELİKOPTER","GEMİ","VAPUR","FERİBOT","TEKNE","BİSİKLET","MOTOSİKLET","KAYIK","TELEFERİK","FAYTON","ROKET","DOLMUŞ","YAT"]],["TRAFİK",["YOL","KAVŞAK","IŞIK","KORNA","FREN","DİREKSİYON","LASTİK","BENZİN","EHLİYET","PLAKA","KÖPRÜ","TÜNEL","OTOYOL","ŞERİT","DURAK","OTOPARK","KASK","EMNİYET","GİŞE","HIZ","VİRAJ","YAYA"]],["UZAY",["GÜNEŞ","DÜNYA","MARS","VENÜS","JÜPİTER","SATÜRN","MERKÜR","URANÜS","NEPTÜN","YILDIZ","GEZEGEN","GALAKSİ","METEOR","ROKET","ASTRONOT","TELESKOP","YÖRÜNGE","UYDU","KARADELİK","NEBULA"]],["ÇİÇEKLER",["GÜL","LALE","PAPATYA","MENEKŞE","KARANFİL","SÜMBÜL","NERGİS","ORKİDE","ZAMBAK","MANOLYA","LEYLAK","AÇELYA","BEGONYA","SARDUNYA","KAKTÜS","GELİNCİK","AYÇİÇEĞİ","YASEMİN","HANIMELİ","FULYA","KAMELYA","ÇİĞDEM"]],["AĞAÇLAR",["ÇINAR","MEŞE","ÇAM","KAVAK","SÖĞÜT","AKASYA","IHLAMUR","ARDIÇ","SEDİR","SELVİ","KESTANE","CEVİZ","ZEYTİN","DUT","KAYIN","GÜRGEN","LADİN","FINDIK","PALMİYE","ERGUVAN","DİŞBUDAK"]],["BAHÇE",["ÇİÇEK","ÇİMEN","SAKSI","TOHUM","FİDAN","GÜBRE","TIRMIK","KÜREK","ÇAPA","HORTUM","SULAMA","ÇİT","KAMELYA","SALINCAK","HAVUZ","ÇEŞME","ARI","KELEBEK","UĞURBÖCEĞİ","SERA","MEYVE","TOPRAK"]],["TATİL",["OTEL","PLAJ","HAVLU","ŞEMSİYE","MAYO","GÜNEŞ","DENİZ","BAVUL","BİLET","PASAPORT","HARİTA","REHBER","KAMP","ÇADIR","FOTOĞRAF","HATIRA","TUR","PANSİYON","VALİZ","DONDURMA","GÖZLÜK","YÜZME"]],["KAMP",["ÇADIR","UYKUTULUMU","FENER","ATEŞ","ODUN","KİBRİT","ÇAKMAK","MATARA","PUSULA","HARİTA","SIRTÇANTASI","ORMAN","DERE","YILDIZ","KÜREK","ÇAKI","KAMPÇI","MANGAL","BAYKUŞ","GECE","TIRMANIŞ","PATİKA"]],["DOĞUM GÜNÜ",["PASTA","MUM","HEDİYE","BALON","PARTİ","DAVET","KUTLAMA","ŞARKI","DİLEK","KONFETİ","ŞAPKA","MÜZİK","DANS","ARKADAŞ","AİLE","KURDELE","FOTOĞRAF","KEK","SÜRPRİZ","ALKIŞ","YAŞ"]],["DÜĞÜN",["GELİN","DAMAT","NİKAH","YÜZÜK","DUVAK","KINA","DAVUL","ZURNA","HALAY","GELİNLİK","DAVETİYE","ÇİÇEK","PASTA","TAKI","ALTIN","SALON","MÜZİK","DANS","AKRABA","ŞAHİT","BALAYI","ÇEYİZ"]],["AİLE",["ANNE","BABA","KARDEŞ","ABLA","AĞABEY","DEDE","NİNE","BABAANNE","ANNEANNE","AMCA","DAYI","HALA","TEYZE","KUZEN","YEĞEN","TORUN","ÇOCUK","OĞUL","KIZ","ENİŞTE","YENGE","GELİN","DAMAT"]],["BAYRAM",["ŞEKER","LOKUM","BAYRAMLIK","HARÇLIK","ZİYARET","KURBAN","KUTLAMA","TEBRİK","AKRABA","KOMŞU","MİSAFİR","SOFRA","BAKLAVA","ARİFE","NAMAZ","SEVİNÇ","ÖPMEK","HEDİYE","KOLONYA","ÇİKOLATA","SEVGİ"]],["RAMAZAN",["ORUÇ","İFTAR","SAHUR","TERAVİH","PİDE","HURMA","DAVULCU","MAHYA","ZEKAT","FİTRE","SADAKA","MUKABELE","KANDİL","DUA","SABIR","BEREKET","SOFRA","GÜLLAÇ","ŞERBET","MİSAFİR","İMSAK","EZAN"]],["KAHVALTI",["PEYNİR","ZEYTİN","BAL","KAYMAK","TEREYAĞI","REÇEL","YUMURTA","SUCUK","MENEMEN","DOMATES","SALATALIK","SİMİT","POĞAÇA","EKMEK","ÇAY","TAHİN","PEKMEZ","OMLET","BÖREK","GÖZLEME","HELVA","KAHVE"]],["PAZAR YERİ",["TEZGAH","SATICI","MÜŞTERİ","TERAZİ","FİYAT","PAZARLIK","FİLE","SEPET","POŞET","DOMATES","MEYVE","SEBZE","PARA","BOZUK","ÇARŞI","DÜKKAN","KASA","İNDİRİM","KİLO","TAZE","BAHARAT","KUMAŞ"]],["HASTANE",["DOKTOR","HEMŞİRE","HASTA","İLAÇ","ŞIRINGA","AŞI","REÇETE","MUAYENE","AMELİYAT","SEDYE","AMBULANS","ACİL","SERUM","ATEŞ","TANSİYON","RÖNTGEN","BANDAJ","ALÇI","ECZANE","KLİNİK","SAĞLIK","TEDAVİ"]],["TEKNOLOJİ",["BİLGİSAYAR","TELEFON","TABLET","EKRAN","KLAVYE","FARE","YAZICI","KAMERA","İNTERNET","ŞARJ","KABLO","UYGULAMA","OYUN","MESAJ","ŞİFRE","BATARYA","HOPARLÖR","KULAKLIK","ROBOT","YAZILIM","DOSYA","VİDEO"]],["MÜZE VE SANAT",["TABLO","RESİM","HEYKEL","FIRÇA","BOYA","TUVAL","SERGİ","MÜZE","GALERİ","PORTRE","MANZARA","ÇİNİ","EBRU","HAT","MİNYATÜR","SERAMİK","MOZAİK","KİLİM","SANATÇI","ESER","ÇERÇEVE","KOLEKSİYON"]],["KİTAPLAR",["ROMAN","ŞİİR","HİKAYE","MASAL","DESTAN","YAZAR","ŞAİR","SAYFA","KAPAK","BÖLÜM","KÜTÜPHANE","OKUR","KAHRAMAN","KONU","ÖZET","DERGİ","GAZETE","SÖZLÜK","ANSİKLOPEDİ","KİTAPÇI","YAYINEVİ","MİSRA"]],["MASALLAR",["PERİ","DEV","CÜCE","EJDERHA","PRENSES","PRENS","KRAL","SARAY","BÜYÜ","SİHİR","CADI","KALE","HAZİNE","ORMAN","KELOĞLAN","PADİŞAH","DİLEK","KÜLKEDİSİ","SÜPÜRGE","ASA","TAÇ","ZÜMRÜT"]],["ORMAN",["AĞAÇ","YAPRAK","DAL","KÖK","MANTAR","YOSUN","SİNCAP","GEYİK","AYI","KURT","TİLKİ","BAYKUŞ","AĞAÇKAKAN","PATİKA","DERE","KOZALAK","PALAMUT","ÇALI","EĞRELTİ","GÖLGE","KÜTÜK","ODUNCU"]],["ÇİFTLİK",["AHIR","AMBAR","TRAKTÖR","PULLUK","TARLA","BUĞDAY","ARPA","MISIR","SAMAN","İNEK","BOĞA","TAVUK","HOROZ","CİVCİV","KOYUN","KEÇİ","KUZU","KUYU","ÇOBAN","ÇİT","HASAT","YEM","ÇİFTÇİ"]],["BÖCEKLER",["ARI","KARINCA","KELEBEK","UĞURBÖCEĞİ","SİNEK","SİVRİSİNEK","ÇEKİRGE","HAMAMBÖCEĞİ","ÖRÜMCEK","SOLUCAN","SALYANGOZ","YUSUFÇUK","ATEŞBÖCEĞİ","TIRTIL","BİT","PİRE","AKREP","KENE","GÜVE"]],["DENİZ CANLILARI",["BALİNA","YUNUS","KÖPEKBALIĞI","AHTAPOT","KALAMAR","MÜREN","VATOZ","DENİZATI","DENİZANASI","YENGEÇ","ISTAKOZ","KARİDES","MİDYE","İSTİRİDYE","FOK","MORS","MERCAN","HAMSİ","LEVREK","ÇUPRA","PALAMUT","LÜFER"]],["ALETLER",["ÇEKİÇ","TORNAVİDA","PENSE","ANAHTAR","TESTERE","MATKAP","ÇİVİ","VİDA","CIVATA","SOMUN","MENGENE","ZIMPARA","KESER","BALTA","KÜREK","KAZMA","MALA","METRE","EĞE","KERPETEN","TUTKAL","MERDİVEN"]],["MATEMATİK",["SAYI","RAKAM","TOPLAMA","ÇIKARMA","ÇARPMA","BÖLME","KESİR","ORAN","YÜZDE","KARE","KÜP","ÜÇGEN","DAİRE","AÇI","ÇEMBER","DİKDÖRTGEN","DENKLEM","GRAFİK","TOPLAM","SIFIR","EŞİT","HESAP"]],["BİLİM",["DENEY","LABORATUVAR","MİKROSKOP","ATOM","MOLEKÜL","HÜCRE","ENERJİ","IŞIK","SES","ISI","MIKNATIS","ELEKTRİK","KİMYA","FİZİK","BİYOLOJİ","GEN","VİRÜS","BAKTERİ","FORMÜL","TEORİ","BULUŞ","GÖZLEM"]],["TARİH",["PADİŞAH","SULTAN","SARAY","KALE","ORDU","FETİH","ZAFER","ANTLAŞMA","CUMHURİYET","MECLİS","ANAYASA","DEVLET","MÜZE","ARŞİV","HARABE","HİTİT","SELÇUKLU","OSMANLI","UYGARLIK","YAZIT","SİKKE"]],["İSTANBUL",["BOĞAZ","KÖPRÜ","VAPUR","MARTI","SİMİT","GALATA","KIZKULESİ","EMİNÖNÜ","ÜSKÜDAR","BEŞİKTAŞ","KADIKÖY","SARIYER","BEYKOZ","FATİH","EYÜP","ADALAR","TOPKAPI","ÇARŞI","CAMİ","HALİÇ","BEBEK","ORTAKÖY"]],["KARADENİZ",["HAMSİ","ÇAY","FINDIK","YAYLA","HORON","KEMENÇE","TULUM","MUHLAMA","KUYMAK","YAĞMUR","SİS","DERE","ORMAN","RİZE","TRABZON","ARTVİN","GİRESUN","SAMSUN","ORDU","SİNOP","KUŞBURNU","LAZ"]],["ÖRNEK DAVRANIŞLAR",["SAYGI","SEVGİ","NEZAKET","DÜRÜSTLÜK","CÖMERTLİK","SABIR","AZİM","ÇALIŞKANLIK","TEMİZLİK","YARDIM","ADALET","HOŞGÖRÜ","TEŞEKKÜR","ÖZÜR","SELAM","MERHAMET","PAYLAŞMAK","VEFA","EMEK","SÖZ","TEVAZU","EDEP"]],["OYUNCAKLAR",["TOP","BEBEK","ARABA","TREN","UÇURTMA","BALON","YOYO","TOPAÇ","MİSKET","ROBOT","DÜDÜK","DAVUL","AYICIK","KÜP","KUKLA","KALEM","BOYAMA","SALINCAK","KAYDIRAK"]],["OYUNLAR",["SAKLAMBAÇ","KÖREBE","YAKARTOP","İSTOP","SEKSEK","MİSKET","TOPAÇ","ÇELİKÇOMAK","AKKÖPRÜ","MENDİL","TAVLA","SATRANÇ","DAMA","OKEY","BİLMECE","BULMACA","MANGALA","DOMİNO","KUKLA","YARIŞ"]],["BİLMECE KELİMELERİ",["SIR","İPUCU","CEVAP","SORU","TAHMİN","ŞİFRE","GİZEM","BİLGİ","MANTIK","ZEKA","AKIL","HAFIZA","DİKKAT","ODAK","ÇÖZÜM","BULMACA","KELİME","HARF","ANAHTAR","KİLİT","KAPI"]],["DUYULAR",["GÖRMEK","DUYMAK","KOKLAMAK","TATMAK","DOKUNMAK","TATLI","TUZLU","EKŞİ","ACI","SICAK","SOĞUK","YUMUŞAK","SERT","PÜRÜZSÜZ","PARLAK","KARANLIK","SESSİZ","GÜRÜLTÜ","KOKU","LEZZET","RENK","IŞIK"]],["BAHARATLAR",["KİMYON","KEKİK","NANE","PULBİBER","KARABİBER","TARÇIN","ZENCEFİL","ZERDEÇAL","SUMAK","KARANFİL","DEFNE","REYHAN","ÇÖREKOTU","SUSAM","ANASON","VANİLYA","HARDAL","TUZ","FESLEĞEN","BİBERİYE","KİŞNİŞ","MAYDANOZ"]],["KUYUMCU",["ALTIN","GÜMÜŞ","PIRLANTA","ELMAS","YAKUT","ZÜMRÜT","SAFİR","İNCİ","YÜZÜK","KÜPE","KOLYE","BİLEZİK","BROŞ","HALHAL","TAÇ","ZİNCİR","MADALYON","SAAT","KARAT","GRAM","TAKI","AYAR"]],["KIŞ",["KAR","BUZ","AYAZ","SOBA","ŞÖMİNE","ODUN","BATTANİYE","ATKI","ELDİVEN","BERE","MONT","KAYAK","KIZAK","SALEP","KESTANE","BOZA","TİPİ","FIRTINA","ÇORBA","PALTO"]],["YAZ",["GÜNEŞ","DENİZ","PLAJ","KUMSAL","DONDURMA","KARPUZ","KAVUN","ŞEMSİYE","MAYO","TATİL","TERLİK","ŞORT","GÖZLÜK","YELPAZE","SICAK","LİMONATA","HAVUZ","KAMP","BİSİKLET","ŞAPKA","TEMMUZ","AĞUSTOS"]],["SONBAHAR",["YAPRAK","RÜZGAR","YAĞMUR","ŞEMSİYE","ÇİZME","KESTANE","CEVİZ","NAR","AYVA","MANTAR","HASAT","BAĞ","ÜZÜM","PEKMEZ","OKUL","EYLÜL","EKİM","KASIM","GÖÇ","LEYLEK","HÜZÜN","SARI"]],["İLKBAHAR",["ÇİÇEK","TOMURCUK","FİDAN","ÇİMEN","KELEBEK","ARI","KIRLANGIÇ","YAĞMUR","GÖKKUŞAĞI","LALE","PAPATYA","ERİK","ÇİLEK","MART","NİSAN","MAYIS","BAHAR","HIDRELLEZ","BAYRAM","YEŞİL","KUZU","BULUT"]]],"soz":["Damlaya damlaya [göl] olur.","Ağaç yaşken [eğilir].","Sakla samanı, gelir [zamanı].","Komşu komşunun [külüne] muhtaçtır.","Bugünün işini [yarına] bırakma.","Ayağını [yorganına] göre uzat.","Bin bilsen de bir bilene [danış].","Söz [gümüşse] sükut altındır.","Tatlı dil yılanı [deliğinden] çıkarır.","Bir elin [nesi] var, iki elin sesi var.","Birlikten [kuvvet] doğar.","Dost kara günde [belli] olur.","Emek olmadan [yemek] olmaz.","Erken kalkan yol [alır].","Gülü seven [dikenine] katlanır.","Hatasız [kul] olmaz.","İşleyen [demir] ışıldar.","Keskin sirke [küpüne] zarardır.","Mum dibine [ışık] vermez.","Öfkeyle kalkan [zararla] oturur.","Sabrın sonu [selamettir].","Su testisi su yolunda [kırılır].","Üzüm üzüme baka baka [kararır].","Yalancının mumu yatsıya kadar [yanar].","Az veren candan, çok veren [maldan].","Akıl akıldan [üstündür].","Ağlamayan çocuğa [meme] vermezler.","Balık baştan [kokar].","Bir fincan kahvenin kırk yıl [hatırı] vardır.","Cahile söz [anlatmak], deveye hendek atlatmaktan güçtür.","Çok bilen çok [yanılır].","Dağ dağa kavuşmaz, [insan] insana kavuşur.","Dost acı [söyler].","El elden [üstündür].","Görünen köy [kılavuz] istemez.","Güneş balçıkla [sıvanmaz].","Her işte bir [hayır] vardır.","Her kuşun eti [yenmez].","İnsan yedisinde neyse [yetmişinde] de odur.","İyilik eden iyilik [bulur].","Kaz gelecek yerden [tavuk] esirgenmez.","Kervan yolda [düzülür].","Kol kırılır, [yen] içinde.","Laf ile [peynir] gemisi yürümez.","Nerde birlik, orada [dirlik].","Ne ekersen onu [biçersin].","Olmaz olmaz, olmaz [deme].","Önce iş, sonra [eğlence].","Sona kalan [dona] kalır.","Sütten ağzı yanan [yoğurdu] üfleyerek yer.","Tilkinin dönüp dolaşıp geleceği yer [kürkçü] dükkanıdır.","Üzüm yemek mi istersin, [bağcıyı] dövmek mi?","Yuvayı dişi [kuş] yapar.","Zahmetsiz [rahmet] olmaz.","Ak akçe kara gün [içindir].","Atın ölümü [arpadan] olsun.","Aç ayı [oynamaz].","Bal tutan [parmağını] yalar.","Bin işit, bir [söyle].","Bir musibet bin [nasihatten] yeğdir.","Boş çuval dik [durmaz].","Can boğazdan [gelir].","Damdan düşen [halimden] anlar.","Davulun sesi uzaktan hoş [gelir].","Deveye [boynun] eğri demişler, nerem doğru ki demiş.","Dilin kemiği [yoktur].","Doğru söyleyeni dokuz [köyden] kovarlar.","Dut yemiş [bülbül] gibi.","Eski dost [düşman] olmaz.","Fazla mal göz [çıkarmaz].","Gönül ne kahve ister ne [kahvehane], gönül sohbet ister kahve bahane.","Gülme komşuna, gelir [başına].","Hayır dile [komşuna], hayır gele başına.","Isıracak it [dişini] göstermez.","İki karpuz bir koltuğa [sığmaz].","İt ürür, kervan [yürür].","Kedi uzanamadığı [ciğere] mundar der.","Kötü komşu insanı [ev] sahibi yapar.","Meyve veren ağacı [taşlarlar].","Misafir umduğunu değil, [bulduğunu] yer.","Ne doğrarsan aşına, o [gelir] kaşığına.","Söz ola kese [savaşı].","Söyleyenden [dinleyen] arif gerek.","Taş yerinde [ağırdır].","Tek taştan [duvar] olmaz.","Yavaş yavaş [yürüyen], tez yol alır.","Yerin kulağı [vardır].","Yuvarlanan taş [yosun] tutmaz.","Zaman her şeyin [ilacıdır].","Güvenme varlığa, düşersin [darlığa].","Kızım sana söylüyorum, [gelinim] sen anla.","Ateş düştüğü yeri [yakar].","Bakarsan [bağ] olur, bakmazsan dağ olur.","Bilmemek ayıp değil, [öğrenmemek] ayıp.","Çalışan [kazanır].","Dereyi görmeden [paçaları] sıvama.","Eşek hoşaftan ne [anlar].","Gelen gideni [aratır].","Her yokuşun bir [inişi] vardır.","İsteyenin bir yüzü kara, [vermeyenin] iki yüzü.","Kadir bilmeze [kantar] ile bal az gelir.","Korkunun [ecele] faydası yoktur.","Sabır acıdır, [meyvesi] tatlıdır.","Ummadığın taş baş [yarar].","Yazın gölge hoş, kışın [çuha].","Dostun attığı taş [baş] yarmaz.","Bir [elma] ile yaz gelmez, bir çiçekle bahar.","Her [kışın] bir baharı, her [gecenin] bir sabahı vardır.","Çivi çiviyi [söker].","Kurt dumanlı [havayı] sever.","Söz ağızdan bir kez [çıkar].","Yolu bilen [sürçmez].","Akıllı düşmanı akılsız [dosta] tercih et.","İlim ilim bilmektir, ilim [kendin] bilmektir.","Gönül kimi severse [güzel] odur.","Ekmeğini taştan [çıkarır].","Az olsun, [öz] olsun.","Gün doğmadan neler [doğar].","Her şeyin yenisi, [dostun] eskisi.","Ayinesi [iştir] kişinin lafa bakılmaz.","Okumak [insanı] olgunlaştırır.","Kitap insanın en iyi [dostudur]."]};
+const HINT=20;
+const COLORS=['#2e8bf0','#2fb36b','#f28c1b','#e8473f','#9b4ddb','#14b3b0','#e8338c','#6c5ce7','#d4a017','#00a3e0','#ff6b6b','#20bf6b'];
+const THEMES=[
+ {n:'Yeşil Vadi',sky:'linear-gradient(180deg,#6fd0f5,#bfeefc 60%,#e8fbff)',h:['#7cc95b','#4fa83d'],st:0},
+ {n:'Gün Batımı',sky:'linear-gradient(180deg,#5a4fcf,#c86dd7 45%,#ffb38a 85%)',h:['#7a4a8c','#4f2f63'],st:0},
+ {n:'Yıldızlı Gece',sky:'linear-gradient(180deg,#141a4a,#3a2c7a 60%,#6b4bb0)',h:['#2c2560','#1c1842'],st:1},
+ {n:'Altın Çöl',sky:'linear-gradient(180deg,#f7a65a,#ffd08a 55%,#fff0c9)',h:['#e9b465','#cf8f3e'],st:0},
+ {n:'Kış Masalı',sky:'linear-gradient(180deg,#7fb2e6,#cfe4f7 60%,#f5fbff)',h:['#ffffff','#dbe9f6'],st:0},
+ {n:'Mavi Kıyı',sky:'linear-gradient(180deg,#2aa7d8,#7fd6ee 55%,#d7f6ff)',h:['#1f8fc0','#f3dc9b'],st:0},
+ {n:'Mor Dağlar',sky:'linear-gradient(180deg,#3b2a8a,#7a5bd0 50%,#e2a6e0)',h:['#5b3a9a','#3a2470'],st:1},
+ {n:'Sonbahar',sky:'linear-gradient(180deg,#e88a4a,#f6c27a 55%,#fde8c2)',h:['#c8642f','#9b4722'],st:0}
+];
+const HEAD=['linear-gradient(90deg,#1faa4f,#39c46a)','linear-gradient(90deg,#ff7a3d,#ff9a52)','linear-gradient(90deg,#6c4be0,#8e6cf0)','linear-gradient(90deg,#e8338c,#ff5fa2)','linear-gradient(90deg,#1f8ad6,#3fb0f0)','linear-gradient(90deg,#14a39a,#2fc5b4)'];
+const FREQ='AAAAAAAAAAAAEEEEEEEEEİİİİİİİİNNNNNNNRRRRRRRLLLLLLIIIIIKKKKKDDDDDMMMMYYYUUUTTTSSSBBBOOÜÜŞŞZZGGÇHHĞVCPÖF';
+const $=id=>document.getElementById(id);
+function up(s){return s.replace(/i/g,'İ').replace(/ı/g,'I').toUpperCase()}
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuf(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+// save
+let S={coins:100,cat:1,soz:1,snd:1,vib:1,daily:{last:'',streak:0},cur:null,seen:0};
+try{const o=JSON.parse(localStorage.getItem('kasif_save')||'null');if(o&&o.v===1)S=Object.assign(S,o);if(o.cur&&o.dv!==2)S.cur=null}catch(e){}
+function save(){S.v=1;S.dv=2;try{localStorage.setItem('kasif_save',JSON.stringify(S))}catch(e){}}
+// audio
+let AC=null;
+function tone(f,d,t,v){if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function sTick(i){tone(520+i*45,.06,'triangle',.05)}
+function sOk(){tone(660,.12,'sine',.14);setTimeout(()=>tone(880,.16,'sine',.14),90)}
+function sBad(){tone(200,.15,'square',.04)}
+function sWin(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25,'sine',.13),i*120))}
+function vib(ms){if(!S.vib)return;try{if(window.Android&&Android.vibrate)Android.vibrate(ms);else if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1500)}
+function coinsUI(){document.querySelectorAll('.cn').forEach(e=>e.textContent=S.coins)}
+function setTheme(i){const t=THEMES[i%THEMES.length];$('bg').style.background=t.sky;$('h1').setAttribute('fill',t.h[0]);$('h2').setAttribute('fill',t.h[1]);document.querySelector('#bg .stars').style.opacity=t.st}
+// ---------- puzzle generator ----------
+const DR={R:[0,1],D:[1,0],DR:[1,1],UR:[-1,1]};
+const REV={R:[0,-1],D:[-1,0],DR:[-1,-1],UR:[1,-1]};
+function place(words,size,dirs,rev,r,dec){
+ for(let att=0;att<60;att++){
+  const g=Array.from({length:size},()=>Array(size).fill(''));const pl=[];let ok=true;
+  const ord=words.map((w,i)=>i).sort((a,b)=>words[b].length-words[a].length);
+  for(const wi of ord){
+   const w=words[wi];let best=null,bs=-1;
+   for(let k=0;k<220;k++){
+    const dn=dirs[Math.floor(r()*dirs.length)];const d=(r()<rev?REV:DR)[dn];
+    const r0=Math.floor(r()*size),c0=Math.floor(r()*size);
+    const r1=r0+d[0]*(w.length-1),c1=c0+d[1]*(w.length-1);
+    if(r1<0||r1>=size||c1<0||c1>=size)continue;
+    let sc=0,bad=false;
+    for(let i=0;i<w.length;i++){const ch=g[r0+d[0]*i][c0+d[1]*i];if(ch){if(ch!==w[i]){bad=true;break}sc++}}
+    if(bad||sc===w.length)continue;
+    const s=sc*2+r();if(s>bs){bs=s;best={r:r0,c:c0,d,w}}
+    if(k>60&&best)break;
+   }
+   if(!best){ok=false;break}
+   for(let i=0;i<w.length;i++)g[best.r+best.d[0]*i][best.c+best.d[1]*i]=w[i];
+   pl[wi]=best;
+  }
+  if(!ok)continue;
+  // decoys: word fragments to confuse
+  for(let q=0;q<(dec||0);q++){const w0=words[Math.floor(r()*words.length)];const L=Math.max(2,w0.length-1-Math.floor(r()*2));const w=w0.slice(0,L);
+   for(let k=0;k<40;k++){const dn=dirs[Math.floor(r()*dirs.length)];const d=(r()<.5?REV:DR)[dn];const r0=Math.floor(r()*size),c0=Math.floor(r()*size);
+    let ok2=true;for(let i=0;i<L;i++){const a=r0+d[0]*i,b=c0+d[1]*i;if(a<0||b<0||a>=size||b>=size||(g[a][b]&&g[a][b]!==w[i])){ok2=false;break}}
+    if(ok2){for(let i=0;i<L;i++){const a=r0+d[0]*i,b=c0+d[1]*i;if(!g[a][b])g[a][b]=w[i]}break}}}
+  for(let i=0;i<size;i++)for(let j=0;j<size;j++)if(!g[i][j])g[i][j]=FREQ[Math.floor(r()*FREQ.length)];
+  // avoid accidental second copies of targets
+  if(att<45&&dupCheck(g,words,size))continue;
+  return {g,pl};
+ }
+ return null;
+}
+function dupCheck(g,words,size){
+ const set=new Set(words);let cnt={};
+ const dd=[[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];
+ for(const w of set){let n=0;
+  for(let i=0;i<size;i++)for(let j=0;j<size;j++){if(g[i][j]!==w[0])continue;
+   for(const d of dd){let k=0;for(;k<w.length;k++){const a=i+d[0]*k,b=j+d[1]*k;if(a<0||b<0||a>=size||b>=size||g[a][b]!==w[k])break}if(k===w.length)n++}}
+  const rw=w.split('').reverse().join('');let need=0;for(const t of words){for(let q=0;q+w.length<=t.length;q++){const sub=t.substr(q,w.length);if(sub===w||sub===rw)need++}}if(w===rw)need*=2;
+  if(n>need)return true}
+ return false}
+function cfgDirs(n){
+ const dirs=n<=2?['R','D','DR']:['R','D','DR','UR'];
+ const rev=n<=3?0:Math.min(.5,.15+(n-4)*.035);return{dirs,rev}}
+const ORD=shuf(D.cats.map((c,i)=>i),rng(777));
+const ORD2=shuf(D.soz.map((c,i)=>i),rng(555));
+function makeCat(n,seed,fix){
+ const r=rng(seed);
+ const size=fix?fix.size:Math.min(12,7+Math.floor((n-1)/3));
+ const cnt=fix?fix.cnt:Math.min(14,size+1,5+Math.floor((n-1)/2));
+ const ci=fix?Math.floor(r()*D.cats.length):ORD[(n-1)%ORD.length];
+ const cat=D.cats[ci];
+ const {dirs,rev}=fix?{dirs:['R','D','DR','UR'],rev:.4}:cfgDirs(n);const dec=fix?5:Math.min(8,Math.floor(n/2));
+ let pool=shuf(cat[1].filter(w=>w.length<=size),r);
+ let words=pool.slice(0,cnt),res=null;
+ while(words.length&&!(res=place(words,size,dirs,rev,r,dec)))words=words.slice(0,-1);
+ return {type:'cat',title:cat[0],size,words,g:res.g,pl:res.pl};
+}
+function makeSoz(n,seed,fix){
+ const r=rng(seed);
+ const si=fix?Math.floor(r()*D.soz.length):ORD2[(n-1)%ORD2.length];
+ const raw=D.soz[si];
+ const want=fix?4:n<=2?2:n<=6?3:n<=14?4:5;
+ // tokens
+ const toks=[];raw.replace(/\[([^\]]+)\]|([A-Za-zÇĞİÖŞÜçğıöşüÂâ]+)|([^A-Za-zÇĞİÖŞÜçğıöşüÂâ\[]+)/g,(m,a,b,c)=>{if(a)toks.push({t:a,w:1,p:1});else if(b)toks.push({t:b,w:1});else toks.push({t:c});return m});
+ let bl=toks.filter(t=>t.p);
+ const extra=shuf(toks.filter(t=>t.w&&!t.p&&t.t.length>=3&&t.t.length<=9),r);
+ while(bl.length<want&&extra.length){const e=extra.pop();e.p=1;bl.push(e)}
+ const words=bl.map(t=>up(t.t));bl.forEach((t,i)=>t.id=i);
+ const base=fix?10:Math.min(12,7+Math.floor((n-1)/3));
+ let size=Math.max(base,...words.map(w=>w.length));
+ const {dirs,rev}=fix?{dirs:['R','D','DR','UR'],rev:.4}:cfgDirs(n);const dec=fix?5:Math.min(8,1+Math.floor(n/2));
+ let res=null;while(!(res=place(words,size,dirs,rev,r,dec)))size++;
+ return {type:'soz',title:'ATASÖZÜ',toks,size,words,g:res.g,pl:res.pl};
+}
+// ---------- dates ----------
+function dkey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function yest(){const d=new Date();d.setDate(d.getDate()-1);return dkey(d)}
+function dnum(k){const[a,b,c]=k.split('-').map(Number);return Math.round(Date.UTC(a,b-1,c)/864e5)}
+function streakNow(){const s=S.daily;if(s.last===dkey()||s.last===yest())return s.streak;return 0}
+function daysHTML(){const st=streakNow(),done=S.daily.last===dkey();const cur=done?((st-1)%7):(st%7);let h='';
+ for(let i=0;i<7;i++){const cls=i<cur||(done&&i===cur)?'d':i===cur?'c':'';
+  h+=i===6?`<div class="day g ${cls}">${cls==='d'?'✓':'🎁'}</div>`:`<div class="day ${cls}">${cls==='d'?'<b>✓</b>':'GÜN<b>'+(i+1)+'</b>'}</div>`}
+ return h}
+// ---------- game ----------
+let P=null,G={mode:'',n:0,key:'',found:[],hints:[]};
+function startGame(mode){
+ let n,seed,p;
+ if(mode==='cat'){n=S.cat;p=makeCat(n,n*7919+13);G.key='c'+n}
+ else if(mode==='soz'){n=S.soz;p=makeSoz(n,n*104729+7);G.key='s'+n}
+ else{const k=dkey();n=dnum(k);p=(n%2?makeSoz:makeCat)(n,n*31337,{size:10,cnt:10});G.key='d'+k}
+ P=p;G.mode=mode;G.n=n;
+ if(S.cur&&S.cur.key===G.key){G.found=S.cur.found.slice();G.hints=S.cur.hints.slice()}else{G.found=[];G.hints=[]}
+ setTheme(mode==='daily'?n%THEMES.length:Math.floor((n-1)/10)+(mode==='soz'?3:0));
+ $('lvlT').textContent=mode==='daily'?'Günün Bulmacası':(mode==='cat'?'Bölüm ':'Atasözü ')+n;
+ show('game');render();
+}
+function show(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));if(id==='home')homeUI()}
+let CS=30,CW=30,CH=30;
+function render(){
+ const hi=G.mode==='daily'?0:(G.n-1)%HEAD.length;
+ $('ht').style.background=HEAD[G.mode==='soz'?(hi+3)%HEAD.length:hi];
+ $('ht').textContent=P.title;
+ if(P.type==='cat')$('hb').innerHTML='<div class="wl">'+P.words.map((w,i)=>`<span id="w${i}">${w}</span>`).join('')+'</div>';
+ else $('hb').innerHTML='<div class="sent">'+P.toks.map(t=>t.p?`<span class="bl" id="w${t.id}" style="min-width:${Math.max(2.2,t.t.length*.62)}em">${t.t}</span>`:t.t).join('')+'</div>';
+ if(G.mode==='daily'){$('hb').insertAdjacentHTML('beforeend','<div class="days" style="margin:0 0 8px">'+daysHTML()+'</div>')}
+ layout();updWords();coinsUI();
+}
+function layout(){
+ const gw=$('gw'),grid=$('grid');
+ const avW=Math.min(gw.clientWidth,548)-12,avH=gw.clientHeight-14;
+ CW=Math.max(18,Math.min(66,Math.floor(avW/P.size)));CH=Math.max(18,Math.floor(Math.min(avH/P.size,CW*1.3)));CS=Math.min(CW,CH);
+ grid.style.width=CW*P.size+'px';grid.style.height=CH*P.size+'px';
+ const fs=Math.round(Math.min(CW*.72,CH*.66));
+ let h='';for(let i=0;i<P.size;i++)for(let j=0;j<P.size;j++)h+=`<div class="cell" id="c${i}_${j}" style="left:${j*CW}px;top:${i*CH}px;width:${CW}px;height:${CH}px;font-size:${fs}px">${P.g[i][j]}</div>`;
+ grid.innerHTML=h;
+ G.found.forEach((wi,k)=>drawCap(P.pl[wi],COLORS[k%COLORS.length],false,true));
+ G.hints.forEach(wi=>{if(!G.found.includes(wi)){const p=P.pl[wi];const c=$('c'+p.r+'_'+p.c);c&&c.classList.add('hint')}});
+}
+function capEl(r0,c0,r1,c1,col,tmp){
+ const e=document.createElement('div');e.className='cap'+(tmp?' tmp':'');
+ const dy=(r1-r0)*CH,dx=(c1-c0)*CW,len=Math.hypot(dx,dy),th=CS*.84;
+ e.style.cssText+=`left:${(c0+.5)*CW-th/2}px;top:${(r0+.5)*CH-th/2}px;width:${len+th}px;height:${th}px;background:${col};transform-origin:${th/2}px ${th/2}px;transform:rotate(${Math.atan2(dy,dx)}rad)`;
+ return e}
+function drawCap(p,col,anim,init){
+ const n=p.w.length-1;const e=capEl(p.r,p.c,p.r+p.d[0]*n,p.c+p.d[1]*n,col);if(anim)e.classList.add('new');$('grid').appendChild(e);
+ for(let i=0;i<=n;i++){const c=$('c'+(p.r+p.d[0]*i)+'_'+(p.c+p.d[1]*i));c&&c.classList.add('on')}}
+function updWords(){
+ P.words.forEach((w,i)=>{const e=$('w'+i);if(!e)return;e.classList.toggle('f',G.found.includes(i));e.classList.toggle('h',!G.found.includes(i)&&G.hints.includes(i))});
+ $('prog').textContent=G.found.length+' / '+P.words.length;
+}
+// input
+let sel=null;
+function cellAt(x,y){const b=$('grid').getBoundingClientRect();const j=Math.floor((x-b.left)/CW),i=Math.floor((y-b.top)/CH);return[i,j]}
+function selCells(){const{r0,c0,r1,c1}=sel;const dr=r1-r0,dc=c1-c0;if(!dr&&!dc)return{cells:[[r0,c0]],d:[0,0]};
+ const k=Math.round(Math.atan2(dr*CH,dc*CW)/(Math.PI/4));const a=k*Math.PI/4;const d=[Math.round(Math.sin(a)),Math.round(Math.cos(a))];
+ let L=Math.round((dr*d[0]+dc*d[1])/(d[0]*d[0]+d[1]*d[1]));if(L<0)L=0;
+ while(L>0){const r=r0+d[0]*L,c=c0+d[1]*L;if(r>=0&&c>=0&&r<P.size&&c<P.size)break;L--}
+ const cells=[];for(let i=0;i<=L;i++)cells.push([r0+d[0]*i,c0+d[1]*i]);return{cells,d}}
+let tmpCap=null,lastLen=0,selCol=COLORS[0];
+function drawSel(){const{cells}=selCells();tmpCap&&tmpCap.remove();const a=cells[0],b=cells[cells.length-1];tmpCap=capEl(a[0],a[1],b[0],b[1],selCol,true);$('grid').appendChild(tmpCap);
+ const s=cells.map(c=>P.g[c[0]][c[1]]).join('');const pl=$('pill');pl.textContent=s;pl.style.background=selCol;pl.classList.add('on');
+ if(cells.length!==lastLen){lastLen=cells.length;sTick(cells.length);vib(8)}}
+$('grid').addEventListener('pointerdown',e=>{if(!P)return;const[i,j]=cellAt(e.clientX,e.clientY);if(i<0||j<0||i>=P.size||j>=P.size)return;
+ try{$('grid').setPointerCapture(e.pointerId)}catch(_){}
+ selCol=COLORS[G.found.length%COLORS.length];sel={r0:i,c0:j,r1:i,c1:j};lastLen=0;drawSel();e.preventDefault()});
+$('grid').addEventListener('pointermove',e=>{if(!sel)return;const[i,j]=cellAt(e.clientX,e.clientY);if(i===sel.r1&&j===sel.c1)return;sel.r1=i;sel.c1=j;drawSel()});
+function endSel(){if(!sel)return;const{cells,d}=selCells();sel=null;tmpCap&&tmpCap.remove();tmpCap=null;$('pill').classList.remove('on');
+ if(cells.length<2)return;
+ const s=cells.map(c=>P.g[c[0]][c[1]]).join(''),rs=s.split('').reverse().join('');
+ let wi=-1;
+ // exact placement first
+ for(let i=0;i<P.words.length;i++){if(G.found.includes(i))continue;const p=P.pl[i],n=p.w.length-1;const a=cells[0],b=cells[cells.length-1];
+  if(cells.length===p.w.length&&((a[0]===p.r&&a[1]===p.c&&b[0]===p.r+p.d[0]*n&&b[1]===p.c+p.d[1]*n)||(b[0]===p.r&&b[1]===p.c&&a[0]===p.r+p.d[0]*n&&a[1]===p.c+p.d[1]*n))){wi=i;break}}
+ if(wi<0){for(let i=0;i<P.words.length;i++){if(!G.found.includes(i)&&(P.words[i]===s||P.words[i]===rs)){wi=i;
+   // move placement to where user found it
+   const fw=P.words[i]===s;P.pl[i]={r:fw?cells[0][0]:cells[cells.length-1][0],c:fw?cells[0][1]:cells[cells.length-1][1],d:fw?d:[-d[0],-d[1]],w:P.words[i]};break}}}
+ if(wi<0){if(P.words.some((w,i)=>G.found.includes(i)&&(w===s||w===rs)))toast('Bu kelimeyi zaten buldun');else{sBad();vib(30)}return}
+ G.found.push(wi);drawCap(P.pl[wi],selCol,true);
+ const hp=P.pl[wi];const hc=$('c'+hp.r+'_'+hp.c);hc&&hc.classList.remove('hint');
+ sOk();vib(25);updWords();
+ S.cur={key:G.key,found:G.found,hints:G.hints};save();
+ if(G.found.length===P.words.length)setTimeout(win,650);
+}
+$('grid').addEventListener('pointerup',endSel);$('grid').addEventListener('pointercancel',endSel);
+$('hint').onclick=()=>{
+ const left=P.words.map((w,i)=>i).filter(i=>!G.found.includes(i)&&!G.hints.includes(i));
+ if(!left.length){toast('İpucu verilen kelimeler kaldı');return}
+ if(S.coins<HINT){toast('Yeterli jeton yok');sBad();return}
+ S.coins-=HINT;const wi=left[0];G.hints.push(wi);S.cur={key:G.key,found:G.found,hints:G.hints};save();coinsUI();
+ const p=P.pl[wi];$('c'+p.r+'_'+p.c).classList.add('hint');updWords();tone(990,.15,'sine',.1)};
+function confetti(){for(let i=0;i<40;i++){const e=document.createElement('div');e.className='conf';e.style.left=Math.random()*100+'vw';e.style.background=COLORS[i%COLORS.length];e.style.animationDuration=(1.6+Math.random()*1.4)+'s';e.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3500)}}
+function win(){
+ sWin();confetti();vib(60);S.cur=null;
+ let gain=10,extra='',btn='Devam Et',msg='';
+ if(G.mode==='cat'){S.cat++;gain=10+Math.min(10,Math.floor(G.n/10))}
+ else if(G.mode==='soz'){S.soz++;gain=12;const t=P.toks.map(t=>t.t).join('');extra=`<div class="soz">“${t}”</div>`}
+ else{const k=dkey();if(S.daily.last!==k){S.daily.streak=S.daily.last===yest()?S.daily.streak+1:1;S.daily.last=k}
+  const slot=(S.daily.streak-1)%7;gain=slot===6?100:25;msg=slot===6?'<p>🎁 7. gün hediyesi!</p>':`<p>Seri: ${S.daily.streak} gün 🔥</p>`;btn='Ana Menü';
+  if(P.type==='soz')extra=`<div class="soz">“${P.toks.map(t=>t.t).join('')}”</div>`}
+ S.coins+=gain;save();coinsUI();
+ const regionUp=G.mode==='cat'&&(S.cat-1)%10===0;
+ $('box').innerHTML=`<h2>${['Harika!','Süper!','Muhteşem!','Bravo!','Mükemmel!'][G.n%5]}</h2>${extra}${msg}<div class="big">+${gain} <span class="coin">₺</span></div>${regionUp?'<p>Yeni manzara açıldı: <b>'+THEMES[Math.floor((S.cat-1)/10)%THEMES.length].n+'</b></p>':''}<button class="ok" id="nx">${btn}</button>${G.mode!=='daily'?'<button class="ok gray" id="hm">Ana Menü</button>':''}`;
+ $('ov').classList.add('on');
+ $('nx').onclick=()=>{$('ov').classList.remove('on');if(G.mode==='daily')show('home');else startGame(G.mode)};
+ const hm=$('hm');if(hm)hm.onclick=()=>{$('ov').classList.remove('on');show('home')};
+}
+function homeUI(){coinsUI();setTheme(Math.floor((S.cat-1)/10));
+ $('catInfo').textContent='Bölüm '+S.cat+' · '+THEMES[Math.floor((S.cat-1)/10)%THEMES.length].n;
+ $('sozInfo').textContent='Bölüm '+S.soz+' · boşlukları doldur';
+ const done=S.daily.last===dkey();$('dayInfo').textContent=done?'Bugünkü tamam ✓ · Seri '+streakNow()+' gün':'Yeni bulmaca hazır! · Seri '+streakNow()+' gün';
+ $('homeDays').innerHTML=daysHTML();$('snd').textContent=S.snd?'🔊':'🔇'}
+function how(){$('box').innerHTML=`<h2>Nasıl Oynanır?</h2><p style="text-align:left">• Parmağını ilk harften son harfe <b>kaydırarak</b> kelimeyi seç.<br>• Kelimeler yatay, dikey, çapraz ve ilerleyen bölümlerde <b>ters</b> olabilir.<br>• <b>Atasözleri</b> modunda boşluklara gelen kelimeleri bul.<br>• Takılırsan 💡 ipucu kelimenin ilk harfini gösterir.<br>• Her gün yeni bulmacayı çöz, serini büyüt; 7. gün hediye!</p><button class="ok" id="nx">Anladım</button>`;$('ov').classList.add('on');$('nx').onclick=()=>{$('ov').classList.remove('on');S.seen=1;save()}}
+// logo
+'KELİME'.split('').forEach((c,i)=>$('lg1').insertAdjacentHTML('beforeend',`<div class="t" style="animation-delay:${i*.05}s">${c}</div>`));
+'KÂŞİFİ'.split('').forEach((c,i)=>$('lg2').insertAdjacentHTML('beforeend',`<div class="t" style="animation-delay:${.3+i*.05}s">${c}</div>`));
+$('goCat').onclick=()=>startGame('cat');$('goSoz').onclick=()=>startGame('soz');$('goDay').onclick=()=>startGame('daily');
+$('back').onclick=()=>show('home');$('howBtn').onclick=how;
+$('snd').onclick=()=>{S.snd=S.snd?0:1;save();homeUI()};
+window.androidBack=function(){if($('ov').classList.contains('on')){$('ov').classList.remove('on');return 1}if($('game').classList.contains('on')){show('home');return 1}return 0};
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(P&&$('game').classList.contains('on'))layout()},150)});
+homeUI();if(!S.seen)setTimeout(how,400);
+</script>
+</body>
+</html>
