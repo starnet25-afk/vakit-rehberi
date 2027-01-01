@@ -76,4 +76,4 @@ export class Yerel {
   async bitir(id, y, p, s) { if (p < ESIK[y[0]]) return 'olmadi'; const e = this.yerOku(y), b = this.ben, d = this.il.get(ilOf(y)), al = o => { d[y] = { u: 'ben', a: b.ad, y: b.y, p, s, t: Date.now(), o, d: '' }; this.yaz(); }; if (!e) { al(''); return 'aldin'; } this.rakip = [5 + Math.floor(Math.random() * 5), 50 + Math.floor(Math.random() * 60)]; if (yen(p, s, ...this.rakip)) { al(e.a); return 'aldin'; } e.t = Date.now(); this.yaz(); return 'yenildin'; }
   async birak(y) { delete this.il.get(ilOf(y))[y]; this.yaz(); } cik() { localStorage.removeItem(SAKLA + '_d'); this.ben = null; }
 }
-export const depo = () => AYAR || window.FB_TEST ? new Bulut(window.FB_TEST || AYAR) : new Yerel();
+export const depo = () => !window.FET_DENEME && (AYAR || window.FB_TEST) ? new Bulut(window.FB_TEST || AYAR) : new Yerel();
