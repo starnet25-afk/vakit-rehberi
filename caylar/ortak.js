@@ -15,7 +15,9 @@ if (!ben.klasik) { ben.klasik = 1; ben.tur = 0; try { const m = JSON.parse(local
 export const yaz = () => localStorage.setItem('cb_ben', JSON.stringify(ben)); yaz();
 const UNVAN = [[0, 'Çırak'], [60, 'Kalfa'], [180, 'Usta'], [400, 'Masa Kurdu'], [800, 'Istaka Beyi'], [1500, 'Mahallenin Âlimi'], [3000, 'Kahvenin Ağası']];
 export function unvan(xp) { let i = 0; while (UNVAN[i + 1] && xp >= UNVAN[i + 1][0]) i++; const s = UNVAN[i + 1]; return { ad: UNVAN[i][1], yuzde: s ? Math.round(100 * (xp - UNVAN[i][0]) / (s[0] - UNVAN[i][0])) : 100, kalan: s ? s[0] - xp : 0, sonraki: s?.[1] }; }
-export const yuz = (i, b = 44) => e('span.yuz', { stil: `width:${b}px;height:${b}px;background-position:${(i % 3) * 50}% ${Math.floor(i / 3) * 50}%` });
+/** Kişinin kendi resmi: yalnız küçük JPEG'in harfleri; başka her şey yok sayılır */
+export const resimMi = f => typeof f === 'string' && f.length <= 24000 && /^\/9j\/[A-Za-z0-9+/=]+$/.test(f);
+export const yuz = (i, b = 44, f = '') => e('span.yuz', { stil: `width:${b}px;height:${b}px;` + (resimMi(f) ? `background:url(data:image/jpeg;base64,${f}) center/cover` : `background-position:${(i % 3) * 50}% ${Math.floor(i / 3) * 50}%`) });
 let bz; export function bildir(m) { const b = $('#bildir'); b.textContent = m; b.classList.add('ac'); clearTimeout(bz); bz = setTimeout(() => b.classList.remove('ac'), 2600); }
 export function pencere(baslik, ...ic) { kapat(); const ac = Date.now(), k = e('div.perde', { onclick: v => { if (v.target === k && !k.dataset.kal && Date.now() - ac > 400) kapat(); } }, e('div.pencere', e('h2', baslik), ...ic)); $('#ust').append(k); return k; }
 export const kapat = () => { const a = $('#ust .perde'); a?.remove(); return !!a; };

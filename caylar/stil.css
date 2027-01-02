@@ -229,3 +229,11 @@ body:has(.bil) #bildir,body:has(.sat) #bildir{top:auto;bottom:calc(150px + env(s
 
 .filc{grid-template-columns:repeat(auto-fill,minmax(146px,1fr))}.filc .fkym{white-space:normal}.filc .fkym b{display:inline;font-size:inherit;white-space:normal}.filc .fkk small{display:flex;gap:4px;white-space:pre}.fkk span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .pencere .fcbut{background:var(--murekkep);color:var(--krem)}
+
+/* sade harita: isimliklerin rengi haritadaki arazi rengidir */
+.fkim button.fsah{background:var(--r);color:var(--y);border-color:#fff8;font-size:15px}.fkim button.fsah small{font-weight:600;opacity:1}.fkim em{display:block;font-style:normal;font-weight:500}
+.filc .fkk small{background:var(--r)}
+
+.fkirp{width:100%;height:auto;touch-action:none;border-radius:12px;box-shadow:0 0 0 2px #2b1c1240;cursor:grab}.fkirp.yuvar{border-radius:50%;max-width:270px;justify-self:center}.fsur{width:100%;min-height:40px;padding:0;accent-color:var(--cay)}
+.fsayac{display:grid;gap:6px;background:#ffffff12;border-radius:14px;padding:10px 12px}.fsy{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;text-align:center}.fsy b{display:block;font-size:24px;line-height:1;color:#ffcf5a}.fsy small{display:block;font-size:13px;line-height:1.15;margin-top:3px}.fsayac p{font-size:15.5px;line-height:1.25;text-align:center}.fsayac .fyuz{margin-top:0}.fkal{color:#ffcf5a}
+.falt{grid-auto-rows:max-content}
