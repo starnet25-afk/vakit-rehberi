@@ -20,7 +20,10 @@ export class Bulut {
   async vt(yol, g, ek) { return this.iste(this.VT + yol, g, { ...ek, headers: { authorization: 'Bearer ' + await this.jeton() } }); }
   yazma(w) { return this.vt(':commit', { writes: w }).then(r => { this.fark = Date.parse(r.commitTime) - Date.now(); return r; }); }
   yol(...p) { return this.YOL + '/' + p.join('/'); }
-  async sor(k, kos) { const r = await this.vt(':runQuery', { structuredQuery: { from: [{ collectionId: k }], where: kos.length === 1 ? kos[0] : { compositeFilter: { op: 'AND', filters: kos } } } }); if (r[0]?.readTime) this.fark = Date.parse(r[0].readTime) - Date.now(); return r.filter(x => x.document).map(x => ({ id: x.document.name.split('/').pop(), ...ac(x.document.fields) })); }
+  alan(o) { return alan(o); } saat(a) { return { fieldPath: a, setToServerValue: 'REQUEST_TIME' }; }
+  /** Tek belge; yoksa null. basHam: sunucunun tam saati, aynen geri yazmak için */
+  async belge(...p) { try { const d = await this.vt('/' + p.join('/'), undefined, { method: 'GET' }); return { id: p[1], ...ac(d.fields), basHam: d.fields?.bas }; } catch (h) { if (h.durum === 'NOT_FOUND') return null; throw h; } }
+  async sor(k, kos, sira, en) { const r = await this.vt(':runQuery', { structuredQuery: { ...(sira && { orderBy: sira }), ...(en && { limit: en }), from: [{ collectionId: k }], where: kos.length === 1 ? kos[0] : { compositeFilter: { op: 'AND', filters: kos } } } }); if (r[0]?.readTime) this.fark = Date.parse(r[0].readTime) - Date.now(); return r.filter(x => x.document).map(x => ({ id: x.document.name.split('/').pop(), ...ac(x.document.fields) })); }
   kos(a, v, op = 'EQUAL') { return { fieldFilter: { field: { fieldPath: a }, op, value: ver(v) } }; }
   // ---- üyelik
   oturum(r, ben) { this.o = { j: r.idToken, r: r.refreshToken, bit: Date.now() + r.expiresIn * 1e3, ben }; this.ben = ben; koy(SAKLA + '_o', this.o); }
@@ -38,7 +41,7 @@ export class Bulut {
   }
   unuttum(posta) { return this.iste(`${this.KIM}sendOobCode?key=${this.a.apiKey}`, { requestType: 'PASSWORD_RESET', email: posta }, { headers: { 'X-Firebase-Locale': 'tr' } }); }
   cik() { localStorage.removeItem(SAKLA + '_o'); if (this.ben) localStorage.removeItem(SAKLA + '_h_' + this.ben.id); this.o = this.ben = null; this.il = new Map(); this.son = null; }
-  async sil() { await this.tazele(); for (const [y] of this.hepsi().filter(([, d]) => d.u === this.ben.id)) await this.birak(y); await this.yazma([{ delete: this.yol('adlar', adK(this.ben.ad)) }, { delete: this.yol('oyuncu', this.ben.id) }]); await this.iste(`${this.KIM}delete?key=${this.a.apiKey}`, { idToken: await this.jeton() }); this.cik(); }
+  async sil() { await this.tazele(); for (const [y] of this.hepsi().filter(([, d]) => d.u === this.ben.id)) await this.birak(y); for (const k of ['cevrim', 'vspuan', 'davet']) await this.yazma([{ delete: this.yol(k, this.ben.id) }]).catch(() => { }); await this.yazma([{ delete: this.yol('adlar', adK(this.ben.ad)) }, { delete: this.yol('oyuncu', this.ben.id) }]); await this.iste(`${this.KIM}delete?key=${this.a.apiKey}`, { idToken: await this.jeton() }); this.cik(); }
   // ---- harita
   hepsi() { const o = []; for (const d of this.il.values()) for (const k in d) if (d[k]?.u) o.push([k, d[k]]); return o; }
   yerOku(y) { return this.il.get(ilOf(y))?.[y] || null; }

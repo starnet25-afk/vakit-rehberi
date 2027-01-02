@@ -1,0 +1,77 @@
+// Türkiye fethi, canlı VS: kim çevrimiçi, davet, iki kişi aynı anda 5 soru · Designed ByNoKTa
+// Kayıtlar Firestore'da: cevrim/<üye> (kalp atışı), davet/<hedef üye>, vs/<id>, vspuan/<üye>. Hakem sunucu/firestore.rules.
+import { e, $, yuz, bildir, pencere, kapat, cal, soyle } from './ortak.js'; import { amca } from './konus.js'; import { yerSorulari } from './fetsoru.js';
+export const VSN = 5, VSS = 12, SON = 104e3, ATIS = 45e3, CANLI = 1e5, BEKLE = 45e3;
+const bekle = ms => new Promise(r => setTimeout(r, ms));
+/** 1: a kazandı, -1: b kazandı, 0: berabere, null: bitmedi. Kurallardaki hesapla aynı olmalı */
+export const sonuc = (v, t) => { const A = v.na === VSN, B = v.nb === VSN; if (!(A && B) && !(t > v.bas + 1e5)) return null; if (A !== B) return A ? 1 : -1; if (!A) return 0; return v.pa !== v.pb ? v.pa > v.pb ? 1 : -1 : v.sa !== v.sb ? v.sa < v.sb ? 1 : -1 : 0; };
+
+/** Sunucu işleri; D = fetdepo Bulut */
+export class VsAg {
+  constructor(D) { this.D = D; }
+  oku(...p) { return this.D.belge(...p); }
+  atis(il, mes) { const D = this.D, b = D.ben; return D.yazma([{ update: { name: D.yol('cevrim', b.id), fields: D.alan({ ad: b.ad, y: b.y, il, mes }) }, updateTransforms: [D.saat('t')] }]); }
+  ayril() { return this.D.yazma([{ delete: this.D.yol('cevrim', this.D.ben.id) }]); }
+  async canli() { const t = this.D.simdi(); return (await this.D.sor('cevrim', [this.D.kos('t', new Date(t - CANLI), 'GREATER_THAN')])).filter(x => x.id !== this.D.ben.id).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')); }
+  async davet(o, so, ya) {
+    const D = this.D, b = D.ben, id = `${b.id}_${Date.now().toString(36)}`; await D.yazma([{ update: { name: D.yol('vs', id), fields: D.alan({ a: b.id, aA: b.ad, aY: b.y, b: o.id, bA: o.ad, bY: o.y, so: JSON.stringify(so), drm: 'bekle', na: 0, nb: 0, pa: 0, pb: 0, sa: 0, sb: 0, ya, yb: '' }) }, updateTransforms: [D.saat('t')], currentDocument: { exists: false } },
+      { update: { name: D.yol('davet', o.id), fields: D.alan({ u: b.id, a: b.ad, y: b.y, vs: id }) }, updateTransforms: [D.saat('t')] }]); return id;
+  }
+  async gelen() { const d = await this.oku('davet', this.D.ben.id); return d && d.t > this.D.simdi() - BEKLE ? d : null; }
+  davetSil(k = this.D.ben.id) { return this.D.yazma([{ delete: this.D.yol('davet', k) }]).catch(() => { }); }
+  kabul(id, yb) { const D = this.D; return D.yazma([{ update: { name: D.yol('vs', id), fields: D.alan({ drm: 'oyna', yb }) }, updateMask: { fieldPaths: ['drm', 'yb'] }, updateTransforms: [D.saat('bas')], currentDocument: { exists: true } }]); }
+  red(id) { const D = this.D; return D.yazma([{ update: { name: D.yol('vs', id), fields: D.alan({ drm: 'red' }) }, updateMask: { fieldPaths: ['drm'] }, currentDocument: { exists: true } }]).catch(() => { }); }
+  ilerle(id, h, n, p, s) { const D = this.D; return D.yazma([{ update: { name: D.yol('vs', id), fields: D.alan({ ['n' + h]: n, ['p' + h]: p, ['s' + h]: s }) }, updateMask: { fieldPaths: ['n' + h, 'p' + h, 's' + h] }, currentDocument: { exists: true } }]); }
+  /** Maç bitince herkes kendi karnesini yazar, kazanan rakibin köyünü de alır; sunucu maçı okuyup doğrular. Köy o arada el değiştirdiyse yalnız karne yazılır. */
+  async puanla(id, v, kazandi) { const D = this.D, b = D.ben, e = await this.oku('vspuan', b.id); if (e && e.vt >= v.bas) return { ...e, eski: true }; const o = { ad: b.ad, y: b.y, g: (e?.g || 0) + (kazandi ? 1 : 0), m: (e?.m || 0) + 1, son: id, vt: new Date(v.bas) }; const w = { update: { name: D.yol('vspuan', b.id), fields: { ...D.alan(o), vt: v.basHam } } }; if (kazandi) { const y = v.a === b.id ? v.yb : v.ya; await D.tazele(); const q = D.yerOku(y); if (q && q.u === (v.a === b.id ? v.b : v.a) && !q.d) try { await D.yazma([w, D.ilYaz(y, { u: b.id, a: b.ad, y: b.y, p: q.p, s: q.s, o: q.a, d: '' }, ['t'])]); await D.tazele().catch(() => { }); return { ...o, aldi: y }; } catch (h) { if (h.kod !== 'izin') throw h; } } await D.yazma([w]); return o; }
+  sira() { return this.D.sor('vspuan', [this.D.kos('g', 0, 'GREATER_THAN')], [{ field: { fieldPath: 'g' }, direction: 'DESCENDING' }], 20); }
+}
+
+/** Haritaya eklenen kısım; F = Fetih ekranı */
+export class Vs {
+  constructor(F) { this.F = F; this.ag = new VsAg(F.D); this.l = []; this.el = e('div.fcev', { hidden: '' }); this.gor = ''; this.tek = 0; this.yarim(); this.dongu(); this.gizle = () => { if (!document.hidden) this.dongu(); }; document.addEventListener('visibilitychange', this.gizle); this.gider = () => this.ag.ayril().catch(() => { }); addEventListener('pagehide', this.gider); }
+  kapat() { this.bitti = true; clearTimeout(this.z); document.removeEventListener('visibilitychange', this.gizle); removeEventListener('pagehide', this.gider); this.gider(); }
+  /** Uygulama maç biterken kapandıysa kazanılan köy sonraki açılışta alınır */
+  async yarim() { const id = localStorage.getItem('cb_vs'); if (!id) return; try { const v = await this.ag.oku('vs', id), h = v?.a === this.F.D.ben.id ? 1 : -1, s = v?.bas ? sonuc(v, this.F.D.simdi()) : 0; if (s === null) return; if (s * h) { const p = await this.ag.puanla(id, v, s * h > 0); if (p.aldi) { await this.F.koyler(p.aldi.slice(2, 4)); bildir(`VS'den kazandığın köy senin: ${this.F.ad(p.aldi)}`); this.F.sonra(); } } localStorage.removeItem('cb_vs'); } catch (h) { if (h.kod !== 'ag') localStorage.removeItem('cb_vs'); } }
+  koylerim(u = this.F.D.ben.id) { return this.F.D.hepsi().filter(([y, d]) => y[0] === 'k' && d.u === u && !d.d).map(x => x[0]); }
+  /** Ortaya konacak köyü seçtirir; ilk sırada bu ildekiler */
+  async secim(baslik) { const il = this.F.ils?.il, l = this.koylerim().sort((a, b) => (b.slice(2, 4) === il) - (a.slice(2, 4) === il) || a.localeCompare(b)); for (const i of new Set(l.map(y => y.slice(2, 4)))) await this.F.koyler(i); const s = e('select', { 'aria-label': baslik }, l.map(y => e('option', { value: y }, this.F.ad(y)))); return { s, el: e('label.fsec', baslik, s) }; }
+  get mesgul() { return !!this.F.q || !!this.oyun; }
+  /** Kalp atışı, çevrimiçi listesi (30 sn) ve gelen davet (6 sn). Kurallar sunucuda yoksa sessizce kapanır. */
+  async dongu() {
+    clearTimeout(this.z); const k = ++this.tek; if (this.bitti || this.kapali) return; if (document.hidden) return; const t = Date.now(), il = this.F.ils?.il || '', m = this.mesgul;
+    try {
+      if (t - (this.ta || 0) > ATIS || il !== this.sil || m !== this.smes) { if (t - (this.ta || 0) > 5e3) { await this.ag.atis(il, m); this.ta = t; this.sil = il; this.smes = m; } }
+      if (t - (this.tl || 0) > 3e4 && !m) { this.tl = t; this.liste(await this.ag.canli()); } if (!m && !this.sordu) { const d = await this.ag.gelen(); if (d && d.vs !== this.gor && !this.bitti) { if (!this.davetli || d.u === this.davetli && d.u < this.F.D.ben.id) this.soru(d); } }
+    } catch (h) { if (h.kod === 'izin') { this.kapali = true; return; } }
+    if (k === this.tek && !this.bitti) this.z = setTimeout(() => this.dongu(), this.davetli ? 3e3 : 6e3);
+  }
+  yeri(o) { if (o.il) return o.il; const l = this.F.D.hepsi().filter(([, d]) => d.u === o.id).sort((a, b) => b[1].t - a[1].t)[0]; return l ? l[0].slice(2, 4) : ''; }
+  liste(l) {
+    const F = this.F, es = new Map(this.l.map(o => [o.id, o])); this.l = l; this.el.hidden = !l.length; this.el.replaceChildren(e('b', l.length + ' kişi haritada'), ...l.slice(0, 6).map(o => e('button', { onclick: () => this.kisi(o), 'aria-label': o.ad }, yuz(o.y, 34), e('span', o.ad))));
+    const ben = F.ils?.il, y = l.find(o => ben && o.il === ben && es.get(o.id)?.il !== ben && !o.mes); if (y) { cal('cay'); bildir(`${y.ad} da şu an ${F.ils.ad} haritasında. Yüzüne dokun, VS at!`); } F.ciz();
+  }
+  async kisi(o) { const sc = await this.secim('Ortaya koyacağın köy').catch(() => null); if (!sc) return bildir('İnternete ulaşılamadı.'); const d = this.F.D.hepsi().filter(([, d]) => d.u === o.id), n = h => d.filter(x => x[0][0] === h).length; pencere(o.ad, e('div.fvsk', yuz(o.y, 84), e('p', e('b', 'Şu an çevrimiçi'), e('br'), `${n('v')} il, ${n('c')} ilçe, ${n('k')} köy`)), o.mes ? e('p.fneden', 'Şu an yarışıyor. Bitince VS atabilirsin.') : !this.koylerim().length ? e('p.fneden', 'VS için ortaya koyacak bir köyün olmalı. Önce haritadan bir köy al.') : !this.koylerim(o.id).length ? e('p.fneden', `${o.ad} henüz köy almamış, ortaya koyacak bir şeyi yok.`) : [e('p', `${VSN} soru, ikiniz aynı anda. Çok bilen, eşitlikte hızlı olan rakibin köyünü alır. Berabere biterse kimse kaybetmez.`), sc.el, e('button.ana', { onclick: () => this.at(o, sc.s.value) }, 'VS at')], e('button.link', { onclick: kapat }, 'Kapat')); }
+  sorular() { const F = this.F, p = F.ils?.il || F.evimIl?.() || String(1 + Math.floor(Math.random() * 81)).padStart(2, '0'); return yerSorulari(F.harita, `k_${p}00_0`, []).slice(0, VSN); }
+  async at(o, ya) {
+    if (this.davetli || this.oyun) return; this.davetli = o.id; let id, v = null; const bit = () => { this.davetli = null; }; const w = pencere(`${o.ad} bekleniyor`, e('div.fvsk.sal', yuz(o.y, 84), e('p', `VS davetin gitti, ortada ${this.F.ad(ya)} var. 45 saniye içinde cevap verecek.`)), e('button.link', { onclick: () => { this.vaz = true; kapat(); } }, 'Vazgeç')); w.dataset.kal = 1; this.vaz = false; cal('sira');
+    try { id = await this.ag.davet(o, this.sorular(), ya); this.dongu(); const t0 = Date.now(); while (!this.vaz && !this.bitti && this.davetli && Date.now() - t0 < BEKLE + 3e3) { await bekle(1500); v = await this.ag.oku('vs', id).catch(() => null) || v; if (v && v.drm !== 'bekle') break; } } catch (h) { bit(); kapat(); return bildir(h.kod === 'izin' ? 'Davet gitmedi: köyün kuşatma altında olabilir ya da rakibin başka davete bakıyor. Biraz sonra dene.' : h.message); }
+    if (!this.davetli || this.bitti) return; bit(); if (v?.drm === 'oyna') return this.oyna(id, 'a'); this.ag.davetSil(o.id); if (this.vaz) return void this.ag.red(id); kapat(); pencere(v?.drm === 'red' ? `${o.ad} kaçtı!` : `${o.ad} cevap vermedi`, e('p', v?.drm === 'red' ? 'Şimdi olmaz dedi. Çayını içsin, sonra yine dene.' : 'Belki çay dolduruyordur. Biraz sonra tekrar dene.'), e('button.ana', { onclick: kapat }, 'Tamam')); this.ag.red(id);
+  }
+  async soru(d) {
+    this.gor = d.vs; this.sordu = true; let v, sc; try { v = await this.ag.oku('vs', d.vs); sc = await this.secim('Sen ne koyuyorsun?'); await this.F.koyler(v.ya.slice(2, 4)); } catch { this.sordu = false; return; } if (v.drm !== 'bekle' || this.bitti || this.mesgul) { this.sordu = false; return; } const var_ = this.koylerim().length; cal('sira'); navigator.vibrate?.([80, 60, 80]); this.davetli = null; const kal = e('i'), son = d.t + BEKLE - 2e3, bit = () => { clearInterval(z); this.sordu = false; }, z = setInterval(() => { const k = (son - this.F.D.simdi()) / BEKLE; kal.style.width = Math.max(0, k * 100) + '%'; if (!w.isConnected) return bit(); if (k <= 0) { bit(); kapat(); } }, 200);
+    const w = pencere(`${d.a} sana VS atıyor!`, e('div.fvsk.sal', yuz(d.y, 84), e('p', e('b', `Ortaya ${this.F.ad(v.ya)} koydu.`), e('br'), `${VSN} soru, aynı anda. Kazanan ötekinin köyünü alır.`)), var_ ? sc.el : e('p.fneden', 'Kabul etmek için ortaya koyacak bir köyün olmalı.'), e('div.fsure', kal), e('div.ikili', e('button', { onclick: () => { bit(); kapat(); this.ag.red(d.vs); this.ag.davetSil(); } }, 'Şimdi olmaz'), var_ ? e('button.ana', { onclick: async x => { x.currentTarget.disabled = true; bit(); try { await this.ag.kabul(d.vs, sc.s.value); this.ag.davetSil(); this.oyna(d.vs, 'b'); } catch (h) { kapat(); bildir(h.kod === 'izin' ? 'Davet kapanmış ya da köyün kuşatma altında.' : h.message); } } }, 'Kabul et') : null)); w.dataset.kal = 1;
+  }
+  async oyna(id, h) {
+    this.oyun = true; kapat(); const F = this.F, D = F.D, r = h === 'a' ? 'b' : 'a'; let v = null; for (let i = 0; i < 8 && !v?.bas; i++) { v = await this.ag.oku('vs', id).catch(() => null); if (!v?.bas) await bekle(700); } if (!v?.bas || this.bitti) { this.oyun = false; return this.bitti || bildir('VS başlayamadı, tekrar dene.'); }
+    localStorage.setItem('cb_vs', id); for (const k of [v.ya, v.yb]) await F.koyler(k.slice(2, 4)).catch(() => { }); const rk = { ad: v[r + 'A'], y: v[r + 'Y'], id: v[r] }, bn = { ad: v[h + 'A'], y: v[h + 'Y'] }, perde = e('div.fsoru.fvsb', e('div.fvs', e('div', yuz(bn.y, 110), e('b', bn.ad), e('small', F.ad(v['y' + h]))), e('strong', 'VS'), e('div', yuz(rk.y, 110), e('b', rk.ad), e('small', F.ad(v['y' + r])))), e('div.fsay')); document.body.append(perde); cal('dagit'); this.dongu();
+    for (let k; (k = Math.ceil((v.bas + 5500 - D.simdi()) / 1e3)) > 0 && !this.bitti;) { const s = $('.fsay', perde), y = String(Math.min(5, k)); if (s.textContent !== y) { s.textContent = y; cal('at'); } await bekle(100); } perde.remove(); if (this.bitti) return;
+    const nok = e('div.fiz'), kim = e('div.frak', yuz(rk.y, 34), e('span', rk.ad), nok), ciz = () => nok.replaceChildren(...Array.from({ length: VSN }, (_, i) => e('i' + (i < v['p' + r] ? '.d' : i < v['n' + r] ? '.y' : '')))); ciz(); let bitir = false; const izle = (async () => { while (!bitir && !this.bitti) { const y = await this.ag.oku('vs', id).catch(() => null); if (y) { v = { ...y }; ciz(); if (sonuc(v, D.simdi() - 4e3) !== null) break; } await bekle(1400); } })();
+    let zn = Promise.resolve(), hata = null; const yolla = (n, p, s) => { zn = zn.then(async () => { for (let i = 0; i < 5; i++) try { return void await this.ag.ilerle(id, h, n, p, s); } catch (x) { hata = x; if (x.kod !== 'ag') return; await bekle(1200); } }); };
+    await F.yaris(JSON.parse(v.so), 'VS', 0, { el: kim, sure: VSS, cevap: yolla }); if (this.bitti) return; F.q = true; const bp = e('div.fsoru.fvsb', kim, e('h2', `${rk.ad} bitirsin, bakalım`)); document.body.append(bp); await zn; while (!this.bitti && sonuc(v, D.simdi() - 4e3) === null) await bekle(300); bitir = true; await izle; bp.remove(); F.q = false; this.oyun = false; F.sonra(); if (this.bitti) return;
+    const s = sonuc(v, D.simdi()) * (h === 'a' ? 1 : -1), pu = s ? await this.ag.puanla(id, v, s > 0).catch(() => null) : null; if (pu || !s) localStorage.removeItem('cb_vs'); if (s < 0) await D.tazele().catch(() => { }); F.sonra(); cal(s > 0 ? 'kazan' : s ? 'kayip' : 'sira'); soyle(amca(s > 0 ? 'dogru' : s ? 'yanlis' : 'hos')); const st = (o, x) => e('div' + (s * (x === h ? 1 : -1) > 0 ? '.gal' : ''), yuz(o.y, 72), e('b', o.ad), e('span', `${v['p' + x]}/${VSN}`), e('small', v['n' + x] < VSN ? 'yarıda bıraktı' : v['s' + x] + ' saniye'));
+    const sz = s > 0 ? pu?.aldi ? `${F.ad(pu.aldi)} artık senin!` : 'Köy devri tamamlanamadı, haritaya yeniden girince tekrar denenir.' : s ? `${F.ad(v['y' + h])} rakibine geçti.` : 'Köyler yerinde kaldı.';
+    const w = pencere(s > 0 ? 'Kazandın!' : s ? `${rk.ad} kazandı` : 'Berabere!', e('div.fvs.kucuk', st(bn, h), e('strong', 'VS'), st(rk, r)), e('p', e('b', sz)), pu ? e('p', `VS karnen: ${pu.m} maçta ${pu.g} galibiyet.`) : null, e('button.ana', { onclick: () => { kapat(); this.kisi(rk); } }, 'Rövanş'), e('button.link', { onclick: kapat }, 'Haritaya dön')); w.dataset.kal = 1; this.dongu();
+  }
+  async sira(ust) { const me = this.F.D.ben.id, l = await this.ag.sira().catch(() => []); pencere('Sıralama', ust, l.length ? e('ol.fsira', l.map((o, n) => e('li' + (o.id === me ? '.ben' : ''), e('b', n + 1), yuz(o.y, 34), e('span', e('b', o.ad), e('small', o.m + ' maç')), e('strong', o.g)))) : e('p', 'Henüz VS kazanan yok. İlk sen ol.'), e('p.not', 'Haritada çevrimiçi birinin yüzüne dokunup VS at.'), e('button.link', { onclick: kapat }, 'Kapat')); }
+}
