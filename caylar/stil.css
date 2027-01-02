@@ -197,3 +197,17 @@ body:has(.bil) #bildir,body:has(.sat) #bildir{top:auto;bottom:calc(150px + env(s
 @media (max-height:480px){.ftus{grid-template-columns:repeat(6,1fr);width:100%}.ftus button{min-height:44px}.ftah{min-height:44px;padding:4px;font-size:26px}}
 
 .fyuz{display:block;height:8px;border-radius:4px;margin-top:7px;background:linear-gradient(#ffc53d,#ffc53d) 0/var(--y) 100% no-repeat #ffffff26}
+
+/* yazı ölçeği örneği (olcek.js) */
+.olc{position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;letter-spacing:0;font:500 100px Baloo}
+
+/* menü: fetih en önde, dar ekranda yazılar sığsın */
+.profil>span{min-width:0}.profil b,.profil small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fetK .mkr{background-position:50% 30%}
+@media (max-width:799px),(max-aspect-ratio:1/1){.must{gap:6px}.profil{flex:0 1 auto;padding-right:14px;gap:0 8px}.msag button{padding-inline:10px}.mbalon{top:92px}.mlogo{padding-top:27vh}
+.fetK{min-height:176px;box-shadow:0 0 0 2.5px #ffcf5a,0 0 34px #ffb33c66,0 12px 28px #000a}.fetK::after{background:linear-gradient(#0000 38%,#1c0e04f2 96%)}.fetK .mky{left:16px;bottom:13px}.fetK .mky b{font-size:35px}.fetK .mky small{font-size:15px;margin-top:5px}.fetK em{font-size:13px}
+.yarK{min-height:104px;box-shadow:0 0 0 1.5px #f8eedb33,0 10px 24px #0009}.yarK .mky{bottom:12px}.yarK .mky b{font-size:25px}.yarK .mky small{font-size:13.5px;margin-top:5px}}
+@media (max-width:399px){.must .yuz{width:40px!important;height:40px!important}.profil{padding-right:12px;gap:0 7px}.profil small{font-size:12.5px}}
+@media (max-width:345px){.kln{display:none}.must .yuz{width:40px!important;height:40px!important}.msag button{padding-inline:8px;font-size:13px}.profil{padding-right:10px}.profil small{font-size:12px}}
+@media (min-width:800px) and (min-aspect-ratio:1/1){.fetK{box-shadow:0 0 0 2.5px #ffcf5a,0 0 34px #ffb33c66,0 12px 28px #000a}.fetK .mky b{font-size:clamp(28px,3vw,54px)!important}.fetK .mky{left:24px;bottom:22px}.fetK .mky small{font-size:clamp(14px,1.15vw,20px)!important}.yarK{box-shadow:0 0 0 1.5px #f8eedb33,0 10px 24px #0009}.yarK::after{background:linear-gradient(#0000 30%,#2a0f45 92%)!important}.yarK .mkr{background-position:72% 30%}.yarK .mky{left:10px;right:8px;bottom:9px}.yarK .mky b{font-size:clamp(18px,1.55vw,30px)}.yarK .mky small{font-size:clamp(12px,.9vw,16px);margin-top:3px}}
+@media (min-width:800px) and (max-width:1399px) and (min-aspect-ratio:1/1){.yarK{grid-row:auto}.mkart .fetK{grid-row:span 2}}
+@media (max-width:420px){.fust{gap:4px;padding-inline:6px}.fust>button{padding-inline:10px;font-size:14px}.fust .fkunye{padding-right:8px;gap:6px}}
