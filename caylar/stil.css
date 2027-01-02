@@ -221,3 +221,11 @@ body:has(.bil) #bildir,body:has(.sat) #bildir{top:auto;bottom:calc(150px + env(s
 .fsatir{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.fsatir input{background:#fff;border:2px solid #c9b48d;padding:10px 12px;user-select:text;-webkit-user-select:text;min-width:0;width:100%}.fkod{font-size:27px;letter-spacing:.06em;line-height:1.1;user-select:text;-webkit-user-select:text}.ftkr{width:28px;height:28px;border-radius:8px;box-shadow:0 0 0 1px #0004}.fcik{min-height:44px;padding:4px 12px;font-size:14px}
 
 .filc .fkym{color:#ffd979;opacity:1;font-size:12px}
+
+/* kim kimde, çizim tahtası */
+.fkk{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}.filc .fkk small{border-radius:8px;padding:1px 7px;background:color-mix(in srgb,var(--r) 55%,#0b1719);opacity:1;font-weight:650;max-width:100%}.fkim button.fsah{min-height:44px;padding:4px 14px 4px 5px;line-height:1.1}.fvsat{background:#1d6b4a!important;color:#fff!important;font-size:18px}.pencere .fkoy .acik small{background:var(--cay);color:#fff;opacity:1;border-radius:10px;padding:4px 10px;font-weight:650;white-space:nowrap}
+.fciz{width:100%;height:auto;aspect-ratio:3/2;touch-action:none;border-radius:12px;box-shadow:0 0 0 2px #2b1c1240;cursor:crosshair}.fcarac{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fcarac .sec{background:var(--cay);color:#fff}.frenk i{font-style:normal;font-size:13px;display:grid;place-items:center;color:#2b1c12}.fcbut{line-height:1.15;background:var(--murekkep);color:var(--krem)}.fcbut b,.fcbut small{display:block}.fcbut small{font-weight:500;opacity:.85;font-size:13.5px}
+.falt .ikili button{background:#ffffff1f}
+
+.filc{grid-template-columns:repeat(auto-fill,minmax(146px,1fr))}.filc .fkym{white-space:normal}.filc .fkym b{display:inline;font-size:inherit;white-space:normal}.filc .fkk small{display:flex;gap:4px;white-space:pre}.fkk span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pencere .fcbut{background:var(--murekkep);color:var(--krem)}

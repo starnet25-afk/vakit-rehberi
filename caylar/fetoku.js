@@ -7,9 +7,9 @@ const BOLUM = [
   ['🧭', 'Nereye saldırabilirim?', ['İlk bayrağını istediğin köye dikersin.', 'Sonra kendi ilçendeki ve sınır komşusu ilçelerdeki köylere gidersin. Sarı çizgi bu cepheyi gösterir.', 'Günde bir uzak sefer hakkın var: sınırın dışındaki bir köyü daha zor sorularla denersin. Alırsan orada yeni cephen açılır.', 'Hiç yerin kalmazsa yine istediğin yerden başlarsın. Adalar ve boğazlar köprü ya da vapurla bağlıdır.']],
   ['🛡️', 'Sahipli yere saldırmak, savunmak', ['Başkasının yerine saldırınca o da aynı 10 soruyu çözer. Bunun için 24 saati vardır.', 'Çok bilen kazanır, eşitlikte hızlı olan. Gelmezse yeri alırkenki puanı onun yerine savunur.', 'Yeni alınan ya da korunan yer 24 saat saldırıya kapalıdır.']],
   ['🔥', 'İntikam', ['Köyünü kaybettiysen 24 saat içinde geri almayı deneyebilirsin.', 'İntikamda sınır ve koruma sayılmaz. Meydan okuman bir kez savunulursa intikam hakkın biter.', 'Dikkat: geri aldığın köy için rakibinin de intikam hakkı doğar.']],
-  ['⚔️', 'VS atmak', ['Haritada yeşil halkalı yüz o an çevrimiçidir. Dokun, VS at.', 'İkiniz de ortaya birer köy koyarsınız. 5 soruyu aynı anda çözersiniz, kazanan ötekinin köyünü alır.', '5 sorunun 2\'si sayı sorusudur. İkiniz de bilemezseniz en yakın tahmin puanı alır.', 'Berabere biterse köyler yerinde kalır.']],
+  ['⚔️', 'VS atmak', ['Haritada yeşil halkalı yüz o an çevrimiçidir. Dokun, VS at.', 'İkiniz de ortaya birer köy koyarsınız. 5 soruyu aynı anda çözersiniz, kazanan ötekinin köyünü alır.', '5 sorunun 2\'si sayı sorusudur. İkiniz de bilemezseniz en yakın tahmin puanı alır.', 'Berabere biterse köyler yerinde kalır. Rakibin yerine dokununca da çevrimiçiyse VS düğmesi çıkar.']],
   ['🤝', 'Takım', ['En çok 5 kişi olursunuz. Menüden Takım\'a gir, kur ve kodu arkadaşına gönder.', 'Topraklarınız tek renge boyanır. İlçe için yüzde 75\'i, il için 3 ilçeyi birlikte doldurursunuz.', 'Birbirinizin sınırından da ilerlersiniz. Takım arkadaşının yerine saldıramazsın.']],
-  ['🎨', 'Bayrağın', ['Menüden Bayrağım\'a gir; rengini, desenini, simgesini seç. Herkes haritada onu görür.', 'Takımdaysan rengi takımın kurucusu seçer.']]
+  ['🎨', 'Bayrağın', ['Bayrağım\'a gir: rengini, desenini, simgesini seç ya da "Kendi bayrağını çiz" ile parmağınla resmini yap.', 'Aldığın köylere bayrağın dikilir, aldığın ilçe ve il bayrağınla boyanır. Herkes görür.', 'Takımdaysan rengi takımın kurucusu seçer.']]
 ];
 /** ilk: oyuna ilk girişte kendiliğinden açılır */
 export function beniOku(ilk) {
@@ -23,7 +23,7 @@ const TIYO = [
   ['savun', 'Kuşatılan yerini savunmayı unutma. Gelmezsen alırkenki puanın savunur.', F => F.du?.some(d => d.sav === F.D.ben.id)],
   ['uzak', 'Uzak sefer hakkın duruyor. Günde bir kez sınırının dışında yeni cephe açabilirsin.', F => F.benim().length && !F.D.hak.u],
   ['takim', 'Yüzde 75 tek başına uzun sürer. Menüden takım kur, köyleri birlikte toplayın.', F => !F.D.deneme && F.benim().length > 1 && !F.D.takim(F.D.ben.id)],
-  ['bayrak', 'Bayrağını kendin tasarla: Menü, sonra Bayrağım.', F => F.benim().length && !F.D.by.has(F.D.ben.id)],
+  ['bayrak', 'Bayrağını kendin çizebilirsin: Bayrağım, sonra Kendi bayrağını çiz.', F => F.benim().length && !F.D.by.has(F.D.ben.id)],
   ['vs', 'Haritada yeşil halkalı biri var. Yüzüne dokun, VS at, köyünü kap.', F => F.vs?.l?.length && F.benim().length],
   ['hiz', 'Eşitlikte hızlı olan kazanır. Bildiğin soruda oyalanma.', () => 1],
   ['bos', 'Bilmiyorsan da bir şık işaretle: boş bırakmak da yanlış sayılır.', () => 1],
