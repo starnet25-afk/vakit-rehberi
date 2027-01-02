@@ -15,7 +15,7 @@ export function yerel(T, p, r = Math.random) {
     v && yap(ad, `${ad} hangi coğrafi bölgededir?`, v.b, karma([...new Set(IL.map(i => i.b))].filter(b => b !== v.b), r).slice(0, 3), r)];
   return karma(o.filter(q => q && q.c.length === 4 && q.c.every(Boolean) && new Set(q.c).size === 4), r);
 }
-export function yerSorulari(T, yer, gor = [], r = Math.random) {
-  const zor = { k: 2, c: 4, v: 6 }[yer[0]], g = new Set(gor), sec = (l, n) => { const t = karma(l.filter(q => !g.has(q[1])), r), o = []; for (const q of t) { if (o.length === n) break; if (o.filter(x => x[0] === q[0]).length < 2) o.push(q); } while (o.length < n) { const q = karma(l, r).find(x => !o.includes(x)); o.push(q); } return o; };
+export function yerSorulari(T, yer, gor = [], r = Math.random, uzak = false) {
+  const zor = uzak ? 6 : { k: 2, c: 4, v: 6 }[yer[0]], g = new Set(gor), sec = (l, n) => { const t = karma(l.filter(q => !g.has(q[1])), r), o = []; for (const q of t) { if (o.length === n) break; if (o.filter(x => x[0] === q[0]).length < 2) o.push(q); } while (o.length < n) { const q = karma(l, r).find(x => !o.includes(x)); o.push(q); } return o; };
   const b = [...sec(HAZIR.filter(q => !ZORLAR.has(q[1])), 7 - zor), ...sec(HAZIR.filter(q => ZORLAR.has(q[1])), zor)].map(q => yap(q[0], q[1], q[2], q.slice(3), r)); return karma([...b, ...yerel(T, +yer.slice(2, 4), r).slice(0, 3)], r);
 }
