@@ -192,3 +192,8 @@ body:has(.bil) #bildir,body:has(.sat) #bildir{top:auto;bottom:calc(150px + env(s
 .fsec{display:grid;gap:5px;font-weight:650;font-size:15px}.fsec select{font:inherit;font-size:17px;min-height:48px;border-radius:12px;border:2px solid #c9b48d;background:#fff;color:var(--murekkep);padding:6px 10px;width:100%}.fvs small{font-size:14px;opacity:.9}
 
 .filc button.cep{outline:2px solid #ffc53d;outline-offset:-2px}.fcep{color:#ffd979;font-weight:700}
+
+.ftah{display:block;text-align:center;font-size:34px;font-weight:800;line-height:1.15;background:#ffffff1a;border-radius:16px;padding:10px 12px;min-height:60px}.ftah.d{background:#2f9e5b}.ftah.y{background:#c8452f;font-size:24px}.fipu{text-align:center;font-size:15px;opacity:.9;margin:0}.ftus{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,380px);margin:0 auto}.ftus button{min-height:56px;font-size:24px;font-weight:800;border-radius:14px;background:#fff;color:#1d0d33;border:0}.ftus button.ana{background:var(--cay);color:#fff;font-size:19px}.ftus button:disabled{opacity:.5}.ftahl{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:15px}.ftahl li{display:grid;padding:7px 10px;border-radius:10px;background:#2b1c120d}
+@media (max-height:480px){.ftus{grid-template-columns:repeat(6,1fr);width:100%}.ftus button{min-height:44px}.ftah{min-height:44px;padding:4px;font-size:26px}}
+
+.fyuz{display:block;height:8px;border-radius:4px;margin-top:7px;background:linear-gradient(#ffc53d,#ffc53d) 0/var(--y) 100% no-repeat #ffffff26}

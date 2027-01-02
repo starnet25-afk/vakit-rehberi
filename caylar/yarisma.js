@@ -1,5 +1,5 @@
 // Bilgi yarışması: dört kişi aynı anda oynar, kimse elenmez. Hakem bu sınıftır (tek kişilikte bu cihaz, odada sahibin cihazı).
-import { sorular, tohum, karma, HAZIR } from './banka.js'; import { bitkiSor } from './bitki.js'; import { IL, BILINEN } from './veri.js'; import { KATEGORI } from './kategori.js';
+import { sorular, tohum, karma, HAZIR } from './banka.js'; import { bitkiSor } from './bitki.js'; import { GOR } from './gor.js'; import { IL, BILINEN } from './veri.js'; import { KATEGORI } from './kategori.js';
 export const buyut = s => String(s ?? '').replace(/i/g, 'İ').replace(/ı/g, 'I').toUpperCase().replace(/Â/g, 'A').replace(/Î/g, 'İ').replace(/Û/g, 'U').replace(/[^A-ZÇĞİÖŞÜ ]/g, '').replace(/ +/g, ' ').trim();
 export const duz = s => s.replace(/[ÇĞİÖŞÜ ]/g, h => ({ Ç: 'C', Ğ: 'G', İ: 'I', Ö: 'O', Ş: 'S', Ü: 'U', ' ': '' })[h]);
 const BUYUK = [{ t: 'soru', n: 5 }, { t: 'duello', n: 1 }, { t: 'harita', n: 3 }, { t: 'bomba', n: 3 }, { t: 'final', n: 1 }];
@@ -17,7 +17,7 @@ const BILGI = [0, .42, .6, .8], HIZ = [0, 7600, 5600, 3900];
 
 export class Yarisma {
   constructor({ koltuk, ayar = {}, sure = 0, yay, hiz = 1 }) {
-    this.yay = yay; this.hiz = hiz; this.sure = sure; this.ayar = ayar; this.z = []; this.hazir = new Set(); this.gordu = []; this.o = koltuk.map(x => ({ ...x }));
+    this.yay = yay; this.hiz = hiz; this.sure = sure; this.ayar = ayar; this.z = []; this.hazir = new Set(); this.o = koltuk.map(x => ({ ...x }));
     if (!sozluk && typeof fetch === 'function' && typeof document !== 'undefined') fetch('sozluk.txt').then(r => r.ok ? r.text() : Promise.reject()).then(sozlukKur).catch(() => { });
     this.kur();
   }
@@ -33,7 +33,7 @@ export class Yarisma {
   hep() { this.o.forEach((o, k) => this.gonder(k)); }
   gonder(k) { const o = this.o[k]; if (!o.bot && !o.kopuk) this.yay(k, { t: 'm', v: this.gorunum(k) }); }
   get tur() { return this.turlar[this.ti]; }
-  sonrakiTur() { if (++this.ti >= this.turlar.length) return this.bitir(); this.i = 0; const t = this.tur; if (t.t === 'soru' || t.t === 'final') { this.sl = (t.kat ? karma(HAZIR.filter(q => q[0] === t.kat), this.r).slice(0, t.n).map(q => { const c = karma(q.slice(2), this.r); return { k: q[0], s: q[1], c, d: c.indexOf(q[2]) }; }) : sorular(t.n, this.r, this.ayar.mod === 'gun' ? [] : this.gordu)); this.gordu.push(...this.sl.map(q => q.s)); this.gordu = this.gordu.slice(-160); }
+  sonrakiTur() { if (++this.ti >= this.turlar.length) return this.bitir(); this.i = 0; const t = this.tur; if (t.t === 'soru' || t.t === 'final') { this.sl = (t.kat ? (l => { const t = l.filter(q => !GOR.has(q[1])); return [...karma(t, this.r), ...karma(l.filter(q => !t.includes(q)), this.r)]; })(HAZIR.filter(q => q[0] === t.kat)).slice(0, t.n).map(q => { const c = karma(q.slice(2), this.r); return { k: q[0], s: q[1], c, d: c.indexOf(q[2]) }; }) : sorular(t.n, this.r, this.ayar.mod === 'gun' ? [] : GOR)); GOR.ekle(this.sl.map(q => q.s)); }
     if (t.t === 'bitki') { this.sl = bitkiSor(t.n, this.r, this.gorB ||= []); this.gorB = [...this.gorB, ...this.sl.map(q => q.b)].slice(-40); }
     if (t.t === 'duello') this.kl = karma(Object.keys(KATEGORILER)).slice(0, t.n); if (t.t === 'harita') this.il = karma(IL.map((_, i) => i)).slice(0, t.n); this.faza('tanit'); this.hep(); this.sonra(SURE.tanit, () => this.oyna()); }
   sonraki() { if (++this.i >= this.tur.n) { if (this.turlar.length > 1 && this.ti < this.turlar.length - 1) { this.faza('ozet'); this.hep(); this.sonra(SURE.ozet, () => this.sonrakiTur()); } else this.sonrakiTur(); } else this.oyna(); }
@@ -94,7 +94,7 @@ export class Yarisma {
   patla() { const d = this.d, kz = {}; this.o.forEach((_, k) => { kz[k] = this.ver(k, k === d.k ? -40 : 30); }); const a = BILINEN.filter(w => duz(w)[0] === duz(d.h) && !d.l.some(x => x.w === w)); this.faza('patla', { ...d, kz, oneri: a.length ? sec(a) : '' }); this.hep(); this.sonra(SURE.patla, () => this.sonraki()); }
   // ---- 30 saniye: herkes kendi sorularını çözer, dördü de aynı sırayla aynı soruları görür
   hizli() {
-    this.sl = sorular(50, this.r, this.gordu); this.faza('hizli', { n: [0, 0, 0, 0], s: [0, 0, 0, 0], kz: [0, 0, 0, 0], g: [null, null, null, null] });
+    this.sl = sorular(50, this.r, GOR); GOR.ekle(this.sl.slice(0, 20).map(q => q.s)); this.faza('hizli', { n: [0, 0, 0, 0], s: [0, 0, 0, 0], kz: [0, 0, 0, 0], g: [null, null, null, null] });
     const at = (k, b) => this.sonra(1700 + Math.random() * (5400 - b * 1100), () => { const q = this.sl[this.d.n[k]]; if (q) this.hizCevap(k, Math.random() < BILGI[b] ? q.d : (q.d + 1) % 4); at(k, b); }); this.botlar(at); this.sonra(SURE.hizli + 250, () => this.sonraki()); this.hep();
   }
   hizCevap(k, i) { const d = this.d, q = this.sl[d.n[k]]; if (!q || i !== (i | 0) || i < 0 || i > 3) return null; const dogru = i === q.d; d.n[k]++; d.g[k] = { dogru, c: q.c[q.d], n: d.n[k] }; if (dogru) { d.s[k]++; this.o[k].bilen++; d.kz[k] += this.ver(k, 40 + Math.min(5, d.s[k] - 1) * 10); } else { d.s[k] = 0; d.kz[k] += this.ver(k, -10); } this.hep(); return null; }
